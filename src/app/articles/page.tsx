@@ -27,12 +27,12 @@ export default function ArticlesPage() {
               <time dateTime={a.date} className="text-zinc-500 dark:text-zinc-400 tabular-nums">
                 {a.date.replaceAll('-', '.')}
               </time>
-              <span className="px-2 py-0.5 rounded-full font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink">
-                {a.media}
-              </span>
               {a.type && (
                 <span className="px-2 py-0.5 rounded-full font-bold bg-brand-cream text-brand-ink">{a.type}</span>
               )}
+              <span className="px-2 py-0.5 rounded-full font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink">
+                {a.media}
+              </span>
             </div>
             <h2 className="mt-2 font-bold leading-relaxed">
               {a.slug ? (
