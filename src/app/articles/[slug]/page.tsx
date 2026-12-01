@@ -30,12 +30,12 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           <time dateTime={article.date} className="text-zinc-500 dark:text-zinc-400 tabular-nums">
             {article.date.replaceAll('-', '.')}
           </time>
-          <span className="px-2 py-0.5 rounded-full font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink">
-            {article.media}
-          </span>
           {article.type && (
             <span className="px-2 py-0.5 rounded-full font-bold bg-brand-cream text-brand-ink">{article.type}</span>
           )}
+          <span className="px-2 py-0.5 rounded-full font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink">
+            {article.media}
+          </span>
         </div>
         <h1 className="mt-3 text-2xl sm:text-3xl font-black leading-snug">{article.title}</h1>
         <div className="mt-3 flex gap-4 text-sm">
