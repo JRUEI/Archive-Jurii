@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { getArticles } from '@/lib/articles';
 
 export const metadata: Metadata = {
@@ -33,11 +34,24 @@ export default function ArticlesPage() {
                 <span className="px-2 py-0.5 rounded-full font-bold bg-brand-cream text-brand-ink">{a.type}</span>
               )}
             </div>
-            <h2 className="mt-2 font-bold leading-relaxed">{a.title}</h2>
+            <h2 className="mt-2 font-bold leading-relaxed">
+              {a.slug ? (
+                <Link href={`/articles/${a.slug}`} className="hover:text-brand-ochre dark:hover:text-brand-yellow">
+                  {a.title}
+                </Link>
+              ) : (
+                a.title
+              )}
+            </h2>
             {a.summary && (
               <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">{a.summary}</p>
             )}
             <div className="mt-2 flex gap-4 text-sm">
+              {a.slug && (
+                <Link href={`/articles/${a.slug}`} className="font-bold text-brand-yellow hover:underline underline-offset-4">
+                  中文整理
+                </Link>
+              )}
               <a href={a.url} target="_blank" rel="noopener noreferrer" className="font-bold text-brand-yellow hover:underline underline-offset-4">
                 讀原文 ↗
               </a>
