@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>報導索引頁：三種樣式</title>
+<style>
+  /* 色值抄自 src/app/globals.css 的 --color-brand-*，只供 demo 用 */
+  :root {
+    --bg: #ffffff; --fg: #111111; --muted: #6b6258; --line: #eadfd2; --soft: #faf6ef;
+    --yellow: #A97C2B; --ochre: #8A6A4B; --brown: #5C4433; --cream: #F3E3A6; --tan: #D9B48F; --ink: #2E2118;
+  }
+  .dark {
+    --bg: #09090b; --fg: #fafafa; --muted: #a39a8f; --line: #2a241e; --soft: #15120f;
+    --yellow: #E8C97A; --ochre: #D2B48C; --brown: #8A6647; --tan: #C9A27E;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Helvetica Neue", "Microsoft JhengHei", sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 16px 80px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 24px; margin: 0; }
+  .lead { color: var(--muted); font-size: 14px; line-height: 1.7; }
+  button.mode { border: 1px solid var(--line); background: var(--soft); color: var(--fg); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-top: 24px; }
+  .option { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .option > header { padding: 14px 16px; background: var(--soft); border-bottom: 1px solid var(--line); }
+  .option > header b { color: var(--yellow); }
+  .option > header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  /* 模擬手機畫面寬度 */
+  .phone { max-width: 390px; margin: 16px auto; padding: 0 14px 16px; }
+  .ptitle { font-size: 20px; font-weight: 800; margin: 8px 0 12px; }
+  .chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .chip.media { background: var(--brown); color: #fff; }
+  .chip.type { background: var(--cream); color: var(--ink); }
+  .chip.me { background: var(--tan); color: var(--ink); }
+  .links { display: flex; gap: 14px; margin-top: 8px; font-size: 13px; }
+  .links a { color: var(--yellow); font-weight: 700; text-decoration: none; }
+  .links a.sub { color: var(--muted); font-weight: 400; }
+  .sum { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; }
+  .ttl { font-weight: 700; line-height: 1.5; margin-top: 6px; }
+
+  /* A：時間軸 */
+  .tl { border-left: 2px solid var(--line); margin-left: 6px; }
+  .tl .item { position: relative; padding: 0 0 20px 18px; }
+  .tl .item::before { content: ""; position: absolute; left: -7px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--yellow); border: 2px solid var(--bg); }
+  .tl time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* B：卡片 */
+  .cards { display: grid; gap: 12px; }
+  .card { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .card .band { height: 6px; background: var(--brown); }
+  .card .body { padding: 12px 14px 14px; }
+  .card .meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+
+  /* C：精簡清單 + 篩選 */
+  .filters { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
+  .filters span { flex: none; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); }
+  .filters span.on { background: var(--brown); border-color: var(--brown); color: #fff; }
+  .year { font-size: 12px; font-weight: 800; color: var(--ochre); margin: 14px 0 4px; letter-spacing: .1em; }
+  .row { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .row .d { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
+  .row .t { font-size: 14px; font-weight: 700; line-height: 1.5; }
+  .row .m { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .note { margin-top: 32px; font-size: 13px; color: var(--muted); line-height: 1.8; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>報導索引頁：三種樣式</h1>
+    <button class="mode" onclick="document.documentElement.classList.toggle('dark')">切換深色</button>
+  </div>
+  <p class="lead">三種樣式都只放標題、媒體、日期、出場成員、自己寫的短摘要，加上「原文」和「存檔」兩個連結，不轉載全文和照片。每欄都是手機寬度（390px）的模擬畫面。<br>
+  第一筆是你給的 Natalie 文章：那頁要過人機驗證，所以標題、日期、摘要都還是<strong>暫填</strong>，其他筆是假資料。</p>
+
+  <div class="grid">
+    <!-- A -->
+    <section class="option">
+      <header><b>A　時間軸</b><p>沿用網站集數列表的時間感，一條線往下讀。摘要完整顯示，適合文章不多、想每篇都看得到重點。</p></header>
+      <div class="phone">
+        <div class="ptitle">報導・訪談</div>
+        <div class="tl">
+          <div class="item">
+            <time>2026.11.??</time> <span class="chip media">音樂ナタリー</span> <span class="chip type">專訪</span>
+            <div class="ttl">≒JOY「ロックスター様」特集（暫填標題）</div>
+            <p class="sum">（這裡放你自己寫的 2～3 句中文摘要，例如這篇談到什麼、珠里依說了哪件事。）</p>
+            <div class="links"><a href="https://natalie.mu/music/pp/nearlyequaljoy-rockstarsama">讀原文 ↗</a><a class="sub" href="#">Wayback 存檔</a></div>
+          </div>
+          <div class="item">
+            <time>2026.09.12</time> <span class="chip media">THE FIRST TIMES</span> <span class="chip type">報導</span>
+            <div class="ttl">（假資料）新曲 MV 公開，成員談拍攝花絮</div>
+            <p class="sum">示範用摘要文字，長度大約兩行。</p>
+            <div class="links"><a href="#">讀原文 ↗</a><a class="sub" href="#">Wayback 存檔</a></div>
+          </div>
+          <div class="item">
+            <time>2026.08.15</time> <span class="chip media">ローチケ</span> <span class="chip type">專訪</span>
+            <div class="ttl">（假資料）巡演前雙人對談</div>
+            <p class="sum">示範用摘要文字。</p>
+            <div class="links"><a href="#">讀原文 ↗</a><a class="sub" href="#">Wayback 存檔</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- B -->
+    <section class="option">
+      <header><b>B　卡片</b><p>每篇一張卡，比較醒目，看得出是不是珠里依的個人專訪。之後要加上原文首圖也有位置（但首圖有版權問題，建議不放）。</p></header>
+      <div class="phone">
+        <div class="ptitle">報導・訪談</div>
+        <div class="cards">
+          <article class="card"><div class="band"></div><div class="body">
+            <div class="meta"><span><span class="chip media">音樂ナタリー</span> <span class="chip type">專訪</span></span><span>2026.11.??</span></div>
+            <div class="ttl">≒JOY「ロックスター様」特集（暫填標題）</div>
+            <div style="margin-top:6px"><span class="chip me">逢田珠里依</span> <span class="chip me">全員</span></div>
+            <p class="sum">（自己寫的 2～3 句中文摘要。）</p>
+            <div class="links"><a href="https://natalie.mu/music/pp/nearlyequaljoy-rockstarsama">讀原文 ↗</a><a class="sub" href="#">Wayback 存檔</a></div>
+          </div></article>
+          <article class="card"><div class="band" style="background:var(--tan)"></div><div class="body">
+            <div class="meta"><span><span class="chip media">THE FIRST TIMES</span> <span class="chip type">報導</span></span><span>2026.09.12</span></div>
+            <div class="ttl">（假資料）新曲 MV 公開，成員談拍攝花絮</div>
+            <p class="sum">示範用摘要文字。</p>
+            <div class="links"><a href="#">讀原文 ↗</a><a class="sub" href="#">Wayback 存檔</a></div>
+          </div></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- C -->
+    <section class="option">
+      <header><b>C　精簡清單＋篩選</b><p>一行一篇、按年份分組，上面可以篩「專訪／報導／雜誌」。文章累積到幾十篇以後最好找，但摘要要點進去才看得到（或直接不寫摘要）。</p></header>
+      <div class="phone">
+        <div class="ptitle">報導・訪談</div>
+        <div class="filters"><span class="on">全部</span><span>專訪</span><span>報導</span><span>雜誌</span><span>只看珠里依</span></div>
+        <div class="year">2026</div>
+        <a class="row" href="https://natalie.mu/music/pp/nearlyequaljoy-rockstarsama" style="color:inherit;text-decoration:none">
+          <div class="d">11/??</div>
+          <div><div class="t">≒JOY「ロックスター様」特集（暫填標題）</div><div class="m">音樂ナタリー・專訪 ↗</div></div>
+        </a>
+        <div class="row"><div class="d">09/12</div><div><div class="t">（假資料）新曲 MV 公開，成員談拍攝花絮</div><div class="m">THE FIRST TIMES・報導 ↗</div></div></div>
+        <div class="row"><div class="d">08/15</div><div><div class="t">（假資料）巡演前雙人對談</div><div class="m">ローチケ・專訪 ↗</div></div></div>
+        <div class="year">2025</div>
+        <div class="row"><div class="d">12/03</div><div><div class="t">（假資料）年末特集</div><div class="m">雜誌・紙本 ↗</div></div></div>
+      </div>
+    </section>
+  </div>
+
+  <p class="note">三種都一樣的部分：資料放在 <code>content/articles.json</code>，網址 <code>/Archive-Jurii/articles</code>，頁首導覽加一個「報導」入口。
+  「存檔」是 web.archive.org 的連結，原文被刪掉的話還看得到。</p>
+</div>
+</body>
+</html>

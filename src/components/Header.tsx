@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useTheme } from 'next-themes';
 import { usePathname } from 'next/navigation';
-import { Settings, PlayCircle, Radio, Users, Link2 } from 'lucide-react';
+import { Settings, PlayCircle, Radio, Users, Link2, Newspaper } from 'lucide-react';
 import { useEffect, useState, useRef } from 'react';
 import { useFocusMode } from './FocusModeProvider';
 import { useHomeLayout } from './HomeLayoutProvider';
@@ -23,6 +23,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
   const pathname = usePathname();
   const isHome = pathname === '/';
   const isMembers = pathname === '/members';
+  const isArticles = pathname === '/articles';
   
   const mounted = useHydrated();
   const [isOpen, setIsOpen] = useState(false);
@@ -98,6 +99,22 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
               </span>
             </span>
           </Link>
+          {/* 手機放不下第四顆圓鈕，收進「連結」選單 */}
+          <Link
+            href="/articles"
+            className={`group h-10 hidden md:inline-flex items-center justify-center px-3 rounded-full font-bold transition-all shadow-sm hover:shadow-md hover:shadow-brand-yellow/10 ${
+              isArticles
+                ? 'bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink'
+                : 'bg-brand-yellow/10 dark:bg-brand-yellow/20 text-brand-brown dark:text-brand-yellow hover:bg-brand-yellow/20 dark:hover:bg-brand-yellow/30'
+            }`}
+          >
+            <Newspaper size={16} className="shrink-0" />
+            <span className="grid grid-cols-[0fr] group-hover:grid-cols-[1fr] group-focus-visible:grid-cols-[1fr] transition-[grid-template-columns] duration-300 ease-out">
+              <span className="overflow-hidden whitespace-nowrap tracking-wide">
+                <span className="block pl-1.5">報導・訪談</span>
+              </span>
+            </span>
+          </Link>
           <a
             href={PLAYLIST_URL}
             target="_blank"
@@ -125,6 +142,14 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
             </button>
             <div className={`absolute top-full right-0 mt-2 w-48 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-xl z-50 origin-top-right transition-all duration-200 p-2 ${linksOpen ? 'opacity-100 scale-100 visible' : 'opacity-0 scale-95 invisible'}`}>
               <div className="flex flex-col gap-1">
+                <Link
+                  href="/articles"
+                  onClick={() => setLinksOpen(false)}
+                  className="flex items-center gap-3 p-2 rounded-lg text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 hover:text-brand-ochre dark:hover:text-brand-yellow transition-colors"
+                >
+                  <span className="w-5 shrink-0 inline-flex justify-center"><Newspaper size={16} /></span>
+                  報導・訪談
+                </Link>
                 {menuLinks.map((item) => (
                   <a
                     key={item.label}
