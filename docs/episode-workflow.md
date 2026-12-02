@@ -1,6 +1,6 @@
 # 集數檔製作流程
 
-每集一個 `content/episodes/YYMMDD.md`，檔名跟 front matter 的 `date` 對得上。內文依序是 `## 【精簡總結】`、`## 【無損還原】`、`## 【完整逐字稿】`。欄位與長度限制以 `scripts/validate-content.mjs` 為準。
+每集一個 `content/episodes/YYMMDD.md`（若同一天開超過一場直播，第二場起命名為 `YYMMDD-2.md`、`YYMMDD-3.md`，對應 `content/YYMMDD-2.ja.vtt`），檔名前 6 碼跟 front matter 的 `date` 對得上。內文依序是 `## 【精簡總結】`、`## 【無損還原】`、`## 【完整逐字稿】`。欄位與長度限制以 `scripts/validate-content.mjs` 為準。
 
 ## 段落格式
 

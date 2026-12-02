@@ -17,9 +17,10 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "validate:content": "node scripts/validate-content.mjs",
+    "test:subtitle": "node --no-warnings=MODULE_TYPELESS_PACKAGE_JSON scripts/check-subtitle.mjs",
     "subtitles:check": "node scripts/validate-ass.mjs",
     "glossary:dry-run": "node scripts/glossary-dry-run.mjs",
-    "verify": "npm run lint && npm run typecheck && npm run build"
+    "verify": "npm run lint && npm run typecheck && npm run test:subtitle && npm run build"
   },
   "dependencies": {
     "file-saver": "^2.0.5",

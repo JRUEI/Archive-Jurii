@@ -235,7 +235,8 @@ function stampEpisode(ep, check) {
   return stats;
 }
 
-const usage = "用法：node scripts/stamp-times.mjs <YYMMDD ...|--all> [--check]（--self-test 跑內建檢查）";
+const usage = "用法：node scripts/stamp-times.mjs <YYMMDD[-N] ...|--all> [--check]（--self-test 跑內建檢查）";
+const EP_ID_RE = /^\d{6}(?:-[2-9]\d*)?$/;
 
 function main(argv) {
   if (argv.includes("--self-test")) return selfTest();
@@ -247,16 +248,16 @@ function main(argv) {
     console.error(usage);
     return 2;
   }
-  const badName = names.find((name) => !/^\d{6}$/.test(name));
+  const badName = names.find((name) => !EP_ID_RE.test(name));
   if (badName) {
-    console.error(`集數要寫成 YYMMDD（例如 260929），收到「${badName}」\n${usage}`);
+    console.error(`集數要寫成 YYMMDD 或同日多場 YYMMDD-2（例如 260929、260929-2），收到「${badName}」\n${usage}`);
     return 2;
   }
   const episodes = all
     ? fs
         .readdirSync(path.join(contentDirectory, "episodes"))
-        .filter((file) => /^\d{6}\.md$/.test(file))
-        .map((file) => file.slice(0, 6))
+        .filter((file) => /^\d{6}(?:-[2-9]\d*)?\.md$/.test(file))
+        .map((file) => file.replace(/\.md$/, ""))
         .sort()
     : names;
 

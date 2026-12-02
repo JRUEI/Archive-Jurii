@@ -439,9 +439,13 @@ function MonthCalendar({
   canNext: boolean;
   maxMinutes: number;
 }) {
-  const byDay = new Map<number, EpisodeListItem>();
+  // 同一天可能開多場直播（YYMMDD 與 YYMMDD-2）：收成陣列，點月曆格可輪流切換
+  const byDay = new Map<number, EpisodeListItem[]>();
   for (const episode of group.episodes) {
-    byDay.set(parseDate(episode.date).day, episode);
+    const day = parseDate(episode.date).day;
+    const list = byDay.get(day);
+    if (list) list.push(episode);
+    else byDay.set(day, [episode]);
   }
 
   const firstWeekday = new Date(group.year, group.month - 1, 1).getDay();
@@ -490,8 +494,8 @@ function MonthCalendar({
         {cells.map((day, index) => {
           if (day === null) return <div key={`blank-${index}`} />;
 
-          const episode = byDay.get(day);
-          if (!episode) {
+          const dayEpisodes = byDay.get(day);
+          if (!dayEpisodes || dayEpisodes.length === 0) {
             return (
               <div
                 key={day}
@@ -502,21 +506,38 @@ function MonthCalendar({
             );
           }
 
-          const isSelected = episode.id === selectedId;
+          const activeIdx = dayEpisodes.findIndex((ep) => ep.id === selectedId);
+          const isSelected = activeIdx >= 0;
+          const nextEpisode = isSelected
+            ? dayEpisodes[(activeIdx + 1) % dayEpisodes.length]
+            : dayEpisodes[0];
+          const primary = isSelected ? dayEpisodes[activeIdx] : dayEpisodes[0];
+          const dayTitle =
+            dayEpisodes.length > 1
+              ? `${primary.date}（共 ${dayEpisodes.length} 回，點擊切換）`
+              : `${primary.date}　${primary.episodeLabel || `第 ${primary.episodeNumber} 回`}`;
           return (
             <button
               key={day}
               type="button"
-              onClick={() => onSelect(episode.id)}
+              onClick={() => onSelect(nextEpisode.id)}
               aria-pressed={isSelected}
-              title={`${episode.date}　${episode.episodeLabel || `第 ${episode.episodeNumber} 回`}`}
-              className={`flex items-center justify-center rounded-lg font-mono tabular-nums text-[13px] font-bold transition-colors ${
+              title={dayTitle}
+              className={`relative flex items-center justify-center rounded-lg font-mono tabular-nums text-[13px] font-bold transition-colors ${
                 isSelected
                   ? 'bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink'
                   : 'bg-brand-yellow/10 dark:bg-brand-yellow/12 text-brand-brown dark:text-brand-yellow hover:bg-brand-yellow/25 dark:hover:bg-brand-yellow/25'
               }`}
             >
               {day}
+              {dayEpisodes.length > 1 && (
+                <span
+                  aria-hidden="true"
+                  className={`absolute bottom-1 w-1 h-1 rounded-full ${
+                    isSelected ? 'bg-brand-cream dark:bg-brand-ink' : 'bg-brand-yellow'
+                  }`}
+                />
+              )}
             </button>
           );
         })}
