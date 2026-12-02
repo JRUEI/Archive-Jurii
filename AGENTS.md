@@ -17,11 +17,12 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - push 到 `main` 就會由 GitHub Actions 靜態匯出、發佈到 GitHub Pages。已經不走 Vercel，`.vercelignore` 和 `HANDOFF.md` 是舊計畫留下的。
 - 靜態匯出不支援 `headers()`、route handler、server action。
 - 新增集數：驗證過就直接 commit + push，只加該集的 `.md` 和 `.ja.vtt`。
+- 排程 `jurii-articles-watch` 新增的專訪整理稿：`npm run verify` 過就直接 commit + push。
 - 其他改動：commit 後先回報，等我說再 push。
 
 ## 容易誤會
 - `.agents/skills/manage_harumatope_wiki` 是福嶋晴菜那個站的舊技能，色票、檔名、Next 版本都不對，不要照做。`.agents/AGENTS.md` 跟這份衝突時以這份為準。
-- 每天的新集數由排程任務 `jurii-daily-episode` 自動做，輔助工具在 `~/.claude/scheduled-tasks/jurii-daily-episode/tools/`，不在 repo 裡。
+- 兩個排程任務會自動改這個 repo：`jurii-daily-episode` 每天找新集數，照 `docs/daily-episode.md`；`jurii-articles-watch` 每週找新專訪，照 `docs/articles-workflow.md`。要改流程就改這兩份，排程的 `SKILL.md` 只負責指過來。
 - 日文自動字幕的人名幾乎都聽錯，譯名一律照 `docs/cast.md`，不要音譯。
 - 八月那批舊集（0805–0829）有「單列超過 60 字」的 warning，是舊斷法留下的，沒叫你修就別動。
 - 已存在的集數檔要整份重寫前先問我。
