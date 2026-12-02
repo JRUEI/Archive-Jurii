@@ -73,8 +73,9 @@ function SectionList({ sections, limit }: { sections: EpisodeSection[]; limit?: 
     <ul className="grid gap-x-8 gap-y-0.5 sm:grid-cols-2">
       {shown.map((section, index) => (
         <li key={`${section.tag}-${index}`} className="text-[14px] leading-[1.7] text-zinc-600 dark:text-zinc-400">
+          {/* 標籤占固定寬度，標題的左緣才會對齊；四個字的標籤少見，讓它超出去 */}
           {section.tag && (
-            <span className="font-mono text-[13px] tracking-wide text-brand-ochre dark:text-brand-yellow mr-2">
+            <span className="inline-block min-w-[3.5em] font-mono text-[13px] tracking-wide text-brand-ochre dark:text-brand-yellow mr-2">
               {section.tag}
             </span>
           )}
@@ -99,15 +100,17 @@ function sectionPaging(total: number) {
   return { columns, rows: Math.ceil(perPage / columns), perPage, pages };
 }
 
-/** 卡片「目錄」那一面：標籤貼著標題（不占固定欄），一欄讀完再換下一欄，列高平分整個固定框 */
+/** 卡片「目錄」那一面：標籤占固定寬度讓標題對齊，一欄讀完再換下一欄，列高平分整個固定框 */
 function SectionIndex({
   sections,
   page,
   onSelect,
+  onHover,
 }: {
   sections: EpisodeSection[];
   page: number;
   onSelect: (index: number) => void;
+  onHover: (index: number | null) => void;
 }) {
   const { columns, rows, perPage } = sectionPaging(sections.length);
   const start = page * perPage;
@@ -130,7 +133,7 @@ function SectionIndex({
         const body = (
           <span className="min-w-0 flex items-baseline gap-2.5">
             {section.tag && (
-              <span className="shrink-0 font-mono text-[14px] text-brand-ochre dark:text-brand-yellow">
+              <span className="shrink-0 min-w-[3.5em] font-mono text-[14px] text-brand-ochre dark:text-brand-yellow">
                 {section.tag}
               </span>
             )}
@@ -155,6 +158,8 @@ function SectionIndex({
               <button
                 type="button"
                 onClick={() => onSelect(absolute)}
+                onMouseEnter={() => onHover(absolute)}
+                onMouseLeave={() => onHover(null)}
                 // 底色原本整片貼滿兩條分隔線之間（上下各 0px），看起來是一條頂到底的色塊。
                 // my-1 讓它上下各內縮 4px，跟水平的 px-2 -mx-2 一樣留出呼吸空間，成為一塊圓角區塊
                 className="group/row relative z-10 flex-1 min-w-0 flex items-center gap-2.5 text-left px-2 -mx-2 my-1 rounded-md hover:bg-brand-yellow/10 dark:hover:bg-zinc-800/60 transition-colors"
@@ -172,6 +177,57 @@ function SectionIndex({
         );
       })}
     </ol>
+  );
+}
+
+/**
+ * 講話密度：一回一條細帶，柱子越高那一刻講得越密。只是目錄的輔助，不點也能讀完目錄。
+ * 一段一顆按鈕包住自己那幾根柱子：滑過或點開的那一段亮起來，點了跟點目錄那一列一樣打開簡述
+ */
+function SpeechStrip({
+  wave,
+  sections,
+  active,
+  onHover,
+  onOpen,
+}: {
+  wave: string;
+  sections: EpisodeSection[];
+  active: number | null;
+  onHover: (index: number | null) => void;
+  onOpen: (index: number) => void;
+}) {
+  return (
+    // 只是目錄的另一種看法，讀螢幕的人用目錄就夠了，這條不必再唸一遍
+    <div aria-hidden className="relative z-10 mt-1 h-6 sm:h-7 flex gap-0.5" onMouseLeave={() => onHover(null)}>
+      {sections.map((section, index) => {
+        const from = index === 0 ? 0 : (section.bar ?? wave.length);
+        const to = sections[index + 1]?.bar ?? wave.length;
+        if (to <= from) return null;
+        return (
+          <button
+            key={index}
+            type="button"
+            tabIndex={-1}
+            title={[section.time, section.tag, section.title].filter(Boolean).join(' ')}
+            onMouseEnter={() => onHover(index)}
+            onClick={section.brief ? () => onOpen(index) : undefined}
+            className={`min-w-0 h-full flex items-center sm:gap-px ${section.brief ? '' : 'cursor-default'}`}
+            style={{ flex: `${to - from} 1 0` }}
+          >
+            {[...wave.slice(from, to)].map((level, bar) => (
+              <span
+                key={bar}
+                className={`flex-1 min-w-0 sm:rounded-[1px] transition-colors ${
+                  index === active ? 'bg-brand-yellow' : 'bg-zinc-200 dark:bg-zinc-700'
+                }`}
+                style={{ height: `${Math.max(8, (Number(level) / 9) * 100)}%` }}
+              />
+            ))}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -193,15 +249,25 @@ function EpisodePreview({ episode }: { episode: EpisodeListItem }) {
   const [page, setPage] = useState(0);
   // null＝在看目錄，數字＝點開了第幾段
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const { pages } = sectionPaging(episode.sections.length);
+  // 滑鼠停在哪一段（目錄那一列或波形上），波形跟著亮
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const { pages, perPage } = sectionPaging(episode.sections.length);
 
   // 換集數時收回目錄的第一頁
   const [lastId, setLastId] = useState(episode.id);
   if (lastId !== episode.id) {
     setLastId(episode.id);
     setOpenIndex(null);
+    setHoverIndex(null);
     setPage(0);
   }
+
+  // 從波形點開的段落可能不在目前這一頁，翻過去，回目錄時才會停在那一段旁邊
+  const openAt = (index: number) => {
+    setOpenIndex(index);
+    setHoverIndex(null);
+    setPage(Math.floor(index / perPage));
+  };
 
   const openSection = openIndex === null ? undefined : episode.sections[openIndex];
 
@@ -227,6 +293,16 @@ function EpisodePreview({ episode }: { episode: EpisodeListItem }) {
           </span>
         )}
       </div>
+
+      {hasSections && episode.wave && (
+        <SpeechStrip
+          wave={episode.wave}
+          sections={episode.sections}
+          active={hoverIndex ?? openIndex}
+          onHover={setHoverIndex}
+          onOpen={openAt}
+        />
+      )}
 
       {/* 這一列點開某一段時整條都是「回目錄」，不只箭頭；沒點開就放翻頁鈕。高度固定住，換內容時框不會跳 */}
       {hasSections &&
@@ -310,7 +386,7 @@ function EpisodePreview({ episode }: { episode: EpisodeListItem }) {
               <SectionBrief section={openSection} index={openIndex ?? 0} total={episode.sections.length} />
             </Link>
           ) : (
-            <SectionIndex sections={episode.sections} page={page} onSelect={setOpenIndex} />
+            <SectionIndex sections={episode.sections} page={page} onSelect={openAt} onHover={setHoverIndex} />
           )}
         </div>
       </div>
@@ -339,7 +415,7 @@ function SectionBrief({ section, index, total }: { section: EpisodeSection; inde
         <p className="max-w-[34em] text-[19px] leading-[1.9] text-zinc-600 dark:text-zinc-300">{section.brief}</p>
       </div>
       <span className="pt-3 font-mono tabular-nums text-[12px] text-zinc-500 dark:text-zinc-400">
-        第 {index + 1} 段 / 共 {total} 段
+        第 {index + 1} 段 / 共 {total} 段{section.time && ` · ${section.time}`}
       </span>
     </div>
   );
@@ -446,9 +522,8 @@ function MonthCalendar({
         })}
       </div>
 
-      <MonthDigest group={group} selectedId={selectedId} onSelect={onSelect} maxMinutes={maxMinutes} />
-
-      <div className="mt-auto pt-3 flex items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400">
+      {/* 圖例緊跟著格子，看格子時順便看得到；放到最底下會被月概況隔開 */}
+      <div className="mt-2.5 flex items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded bg-brand-yellow/25" />
           有直播
@@ -458,6 +533,8 @@ function MonthCalendar({
           目前選取
         </span>
       </div>
+
+      <MonthDigest group={group} selectedId={selectedId} onSelect={onSelect} maxMinutes={maxMinutes} />
     </div>
   );
 }
@@ -518,8 +595,8 @@ function MonthDigest({
         <ChevronDown size={14} className={`shrink-0 lg:hidden transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
-      {/* 長條想要 28px，位置不夠就一起壓扁；回數少的月份則置中，空白平均分在上下 */}
-      <div className={`flex-1 min-h-0 overflow-y-auto -mr-1 pr-1 flex-col justify-center lg:flex ${open ? 'flex' : 'hidden'}`}>
+      {/* 長條想要 28px，位置不夠就一起壓扁；回數少的月份從上面排起，空白留在底下，不讓長條浮在半空 */}
+      <div className={`flex-1 min-h-0 overflow-y-auto -mr-1 pr-1 flex-col lg:flex ${open ? 'flex' : 'hidden'}`}>
         {[...group.episodes].reverse().map((episode) => {
           const minutes = episode.durationMinutes ?? 0;
           const isSelected = episode.id === selectedId;

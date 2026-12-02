@@ -3,6 +3,7 @@ import 'server-only';
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
+import { timeToSeconds } from './format';
 
 const episodesDirectory = path.join(process.cwd(), 'content', 'episodes');
 
@@ -47,7 +48,13 @@ export interface EpisodeSection {
   tag: string;
   title: string;
   brief?: string;
+  time?: string;
+  /** 這一段從講話密度的第幾格開始 */
+  bar?: number;
 }
+
+/** 首頁預覽卡上講話密度的格數：整場等分，不管播多久都是這麼多根 */
+const WAVE_BARS = 96;
 
 export interface EpisodeListItem {
   id: string;
@@ -60,6 +67,8 @@ export interface EpisodeListItem {
   lineCount: number;
   guest?: string;
   youtubeUrl?: string;
+  /** 講話密度：每格逐字稿的字數，換成 0–9 一個字元，沒有逐字稿就沒有 */
+  wave?: string;
 }
 
 function getEpisodeFileNames() {
@@ -223,16 +232,37 @@ export function getAllEpisodes(): EpisodeData[] {
 }
 
 export function getAllEpisodeListItems(): EpisodeListItem[] {
-  return getAllEpisodes().map((episode) => ({
-    id: episode.id,
-    title: episode.title,
-    date: episode.date,
-    episodeNumber: episode.episodeNumber,
-    episodeLabel: episode.episodeLabel,
-    durationMinutes: episode.durationMinutes,
-    sections: episode.cards.map(({ tag, title, brief }) => ({ tag, title, brief })),
-    lineCount: episode.transcript?.length ?? 0,
-    guest: episode.guest,
-    youtubeUrl: episode.youtubeUrl,
-  }));
+  return getAllEpisodes().map((episode) => {
+    const transcript = episode.transcript ?? [];
+    // 每句記在它開口的那一格；整場長度取最後一句的時間碼，跟 durationMinutes 同一個來源
+    const span = (transcript.at(-1)?.seconds ?? 0) / WAVE_BARS;
+    const barOf = (seconds: number) => Math.min(WAVE_BARS - 1, Math.floor(seconds / span));
+    let wave: string | undefined;
+    if (span > 0) {
+      const sums = new Array<number>(WAVE_BARS).fill(0);
+      for (const line of transcript) sums[barOf(line.seconds)] += line.text.replace(/\s/g, '').length;
+      const max = Math.max(...sums, 1);
+      wave = sums.map((sum) => Math.round((sum / max) * 9)).join('');
+    }
+
+    return {
+      id: episode.id,
+      title: episode.title,
+      date: episode.date,
+      episodeNumber: episode.episodeNumber,
+      episodeLabel: episode.episodeLabel,
+      durationMinutes: episode.durationMinutes,
+      sections: episode.cards.map(({ tag, title, brief, time }) => ({
+        tag,
+        title,
+        brief,
+        time,
+        bar: wave && time ? barOf(timeToSeconds(time)) : undefined,
+      })),
+      lineCount: transcript.length,
+      guest: episode.guest,
+      youtubeUrl: episode.youtubeUrl,
+      wave,
+    };
+  });
 }
