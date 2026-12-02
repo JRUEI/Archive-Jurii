@@ -6,7 +6,11 @@ import matter from "gray-matter";
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const episodesDirectory = path.join(projectRoot, "content", "episodes");
 const glossaryPath = path.join(projectRoot, "content", "glossary.json");
+const articlesPath = path.join(projectRoot, "content", "articles.json");
+const articlesDirectory = path.join(projectRoot, "content", "articles");
+const membersPath = path.join(projectRoot, "content", "members.json");
 const strict = process.argv.includes("--strict");
+const EPISODE_ID_RE = /^\d{6}(?:-[2-9]\d*)?$/;
 // 逐字稿單列口語字數上限（不含 [音效] 標記），斷句規則見 docs/episode-workflow.md
 const maxSpokenChars = 60;
 // 一段「」引述最多橫跨幾列、幾秒，超過多半是漏了」
@@ -50,11 +54,14 @@ function validateEpisode(fileName) {
     report(errors, relativePath, "front matter 的 date 必須是 YYYY-MM-DD");
   }
 
-  // 檔名即時間碼（YYMMDD），必須與 front matter 的 date 一致
-  if (!/^\d{6}$/.test(id)) {
-    report(errors, relativePath, "檔名必須是 YYMMDD 形式的時間碼");
-  } else if (typeof date === "string" && id !== date.slice(2).replace(/-/g, "")) {
+  // 檔名即時間碼（YYMMDD，同日多場為 YYMMDD-2），前 6 碼必須與 front matter 的 date 一致
+  if (!EPISODE_ID_RE.test(id)) {
+    report(errors, relativePath, "檔名必須是 YYMMDD 或同日多場 YYMMDD-2 形式的時間碼");
+  } else if (typeof date === "string" && id.slice(0, 6) !== date.slice(2).replace(/-/g, "")) {
     report(errors, relativePath, `檔名時間碼與 date（${date}）不符`);
+  }
+  if (parsed.data.id !== undefined && String(parsed.data.id) !== id) {
+    report(errors, relativePath, `front matter 的 id（${parsed.data.id}）與檔名（${id}）不符`);
   }
 
   if (!Number.isInteger(parsed.data.episode) || parsed.data.episode < 1) {
@@ -365,6 +372,111 @@ function validateGlossary() {
   }
 }
 
+function validateArticles() {
+  if (!fs.existsSync(articlesPath)) return 0;
+  let articles;
+  try {
+    articles = JSON.parse(fs.readFileSync(articlesPath, "utf8"));
+  } catch (error) {
+    report(errors, "content/articles.json", `JSON 無法解析：${error.message}`);
+    return 0;
+  }
+  if (!Array.isArray(articles)) {
+    report(errors, "content/articles.json", "根層必須是陣列");
+    return 0;
+  }
+
+  const seenUrls = new Set();
+  const seenSlugs = new Set();
+  articles.forEach((article, index) => {
+    const label = `content/articles.json[${index}]`;
+    if (!article || typeof article !== "object" || Array.isArray(article)) {
+      report(errors, label, "每筆報導必須是物件");
+      return;
+    }
+    if (typeof article.date !== "string" || !/^\d{4}-\d{2}(?:-\d{2})?$/.test(article.date)) {
+      report(errors, label, "date 必須是 YYYY-MM-DD 或 YYYY-MM");
+    }
+    for (const field of ["media", "type", "title", "url", "summary"]) {
+      if (typeof article[field] !== "string" || !article[field].trim()) {
+        report(errors, label, `缺少非空字串欄位 ${field}`);
+      }
+    }
+    if (typeof article.url === "string" && article.url.trim()) {
+      if (seenUrls.has(article.url)) {
+        report(errors, label, `url 重複：${article.url}`);
+      }
+      seenUrls.add(article.url);
+    }
+    if (article.slug !== undefined) {
+      if (typeof article.slug !== "string" || !/^[a-z0-9-]+$/.test(article.slug)) {
+        report(errors, label, `slug 格式不符（須為英數小寫加連字號）：${article.slug}`);
+      } else {
+        if (seenSlugs.has(article.slug)) {
+          report(errors, label, `slug 重複：${article.slug}`);
+        }
+        seenSlugs.add(article.slug);
+        const mdPath = path.join(articlesDirectory, `${article.slug}.md`);
+        if (!fs.existsSync(mdPath)) {
+          report(errors, label, `找不到對應整理稿 content/articles/${article.slug}.md`);
+        } else {
+          const body = fs.readFileSync(mdPath, "utf8");
+          if (!body.trim()) {
+            report(errors, `content/articles/${article.slug}.md`, "整理稿內容為空");
+          }
+          if (/^\s*\|?\s*:?-{3,}:?\s*\|/m.test(body)) {
+            report(warnings, `content/articles/${article.slug}.md`, "偵測到 Markdown 表格，網站不支援表格排版");
+          }
+        }
+      }
+    }
+  });
+
+  if (fs.existsSync(articlesDirectory)) {
+    const mdFiles = fs.readdirSync(articlesDirectory).filter((f) => f.endsWith(".md"));
+    for (const file of mdFiles) {
+      const slug = file.replace(/\.md$/, "");
+      if (!seenSlugs.has(slug)) {
+        report(warnings, `content/articles/${file}`, "未登錄於 content/articles.json 的孤立整理稿");
+      }
+    }
+  }
+
+  return articles.length;
+}
+
+function validateMembers() {
+  if (!fs.existsSync(membersPath)) return 0;
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(membersPath, "utf8"));
+  } catch (error) {
+    report(errors, "content/members.json", `JSON 無法解析：${error.message}`);
+    return 0;
+  }
+  if (!data || typeof data !== "object" || !data.group || !Array.isArray(data.members) || data.members.length === 0) {
+    report(errors, "content/members.json", "必須包含 group 與非空 members 陣列");
+    return 0;
+  }
+  let hostCount = 0;
+  data.members.forEach((member, index) => {
+    const label = `content/members.json[${index}]`;
+    for (const field of ["name", "kana", "zh"]) {
+      if (typeof member?.[field] !== "string" || !member[field].trim()) {
+        report(errors, label, `缺少非空字串欄位 ${field}`);
+      }
+    }
+    if (typeof member?.birthday !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(member.birthday)) {
+      report(errors, label, "birthday 必須是 YYYY-MM-DD");
+    }
+    if (member?.isHost === true) hostCount += 1;
+  });
+  if (hostCount !== 1) {
+    report(errors, "content/members.json", `isHost 必須恰好有 1 位，目前為 ${hostCount} 位`);
+  }
+  return data.members.length;
+}
+
 let episodeFiles = [];
 if (!fs.existsSync(episodesDirectory)) {
   report(errors, "content/episodes", "資料夾不存在");
@@ -380,14 +492,33 @@ if (!episodeFiles.length) {
 }
 
 let transcriptLines = 0;
+const seenEpisodeNumbers = new Map();
+const seenYoutubeUrls = new Map();
 for (const fileName of episodeFiles) {
   try {
     transcriptLines += validateEpisode(fileName);
+    const meta = matter(fs.readFileSync(path.join(episodesDirectory, fileName), "utf8")).data;
+    if (Number.isInteger(meta.episode)) {
+      if (seenEpisodeNumbers.has(meta.episode)) {
+        report(errors, path.join("content", "episodes", fileName), `episode 編號 ${meta.episode} 與 ${seenEpisodeNumbers.get(meta.episode)} 重複`);
+      } else {
+        seenEpisodeNumbers.set(meta.episode, fileName);
+      }
+    }
+    if (typeof meta.youtube === "string" && meta.youtube.trim()) {
+      if (seenYoutubeUrls.has(meta.youtube)) {
+        report(errors, path.join("content", "episodes", fileName), `youtube 網址與 ${seenYoutubeUrls.get(meta.youtube)} 重複`);
+      } else {
+        seenYoutubeUrls.set(meta.youtube, fileName);
+      }
+    }
   } catch (error) {
     report(errors, path.join("content", "episodes", fileName), error.message);
   }
 }
 validateGlossary();
+const articleCount = validateArticles();
+const memberCount = validateMembers();
 
 for (const warning of warnings) console.warn(`WARN  ${warning}`);
 for (const error of errors) console.error(`ERROR ${error}`);
@@ -395,7 +526,7 @@ for (const error of errors) console.error(`ERROR ${error}`);
 const failed = errors.length > 0 || (strict && warnings.length > 0);
 const result = failed ? "failed" : "passed";
 console.log(
-  `Content validation ${result}: ${episodeFiles.length} episodes, ${transcriptLines} transcript lines, ${errors.length} errors, ${warnings.length} warnings.`,
+  `Content validation ${result}: ${episodeFiles.length} episodes, ${transcriptLines} transcript lines, ${articleCount} articles, ${memberCount} members, ${errors.length} errors, ${warnings.length} warnings.`,
 );
 if (strict && warnings.length) {
   console.error("Strict mode treats warnings as errors.");

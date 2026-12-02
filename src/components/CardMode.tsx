@@ -295,12 +295,12 @@ const ExportableCard = ({ card, index, isPreview = false, episode, isDark, total
     const spx = (base: number) => `${Math.round(base * s)}px`;
     return (
       <div className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] overflow-hidden box-border flex flex-col justify-center p-[80px]`} style={{ background: isDark ? '#111' : '#F9FAFB' }}>
-        <div style={{ position: 'absolute', top: '-10%', right: '-10%', width: '800px', height: '800px', background: isDark ? 'radial-gradient(circle, rgba(232,201,122,0.10) 0%, transparent 70%)' : 'radial-gradient(circle, rgba(202,138,4,0.10) 0%, transparent 70%)', borderRadius: '50%' }}></div>
-        <div style={{ position: 'absolute', bottom: '-10%', left: '-10%', width: '800px', height: '800px', background: isDark ? 'radial-gradient(circle, rgba(217,119,6,0.10) 0%, transparent 70%)' : 'radial-gradient(circle, rgba(146,64,14,0.08) 0%, transparent 70%)', borderRadius: '50%' }}></div>
+        <div style={{ position: 'absolute', top: '-10%', right: '-10%', width: '800px', height: '800px', background: isDark ? 'radial-gradient(circle, rgba(232,201,122,0.10) 0%, transparent 70%)' : 'radial-gradient(circle, rgba(169,124,43,0.10) 0%, transparent 70%)', borderRadius: '50%' }}></div>
+        <div style={{ position: 'absolute', bottom: '-10%', left: '-10%', width: '800px', height: '800px', background: isDark ? 'radial-gradient(circle, rgba(210,180,140,0.08) 0%, transparent 70%)' : 'radial-gradient(circle, rgba(138,106,75,0.08) 0%, transparent 70%)', borderRadius: '50%' }}></div>
 
         <div style={{ zIndex: 10 }}>
           <div style={{ textAlign: 'center', marginBottom: '50px' }}>
-            <span style={{ display: 'inline-block', background: isDark ? 'rgba(232,201,122,0.15)' : 'rgba(212,175,55,0.1)', border: isDark ? '1px solid rgba(232,201,122,0.4)' : '1px solid rgba(212,175,55,0.4)', color: isDark ? '#E8C97A' : '#D4AF37', padding: '12px 28px', borderRadius: '8px', fontSize: '28px', fontWeight: 700, letterSpacing: '0.1em' }}>
+            <span style={{ display: 'inline-block', background: isDark ? 'rgba(232,201,122,0.15)' : 'rgba(169,124,43,0.12)', border: isDark ? '1px solid rgba(232,201,122,0.4)' : '1px solid rgba(169,124,43,0.4)', color: isDark ? '#E8C97A' : '#A97C2B', padding: '12px 28px', borderRadius: '8px', fontSize: '28px', fontWeight: 700, letterSpacing: '0.1em' }}>
               {episode.episodeLabel || `第 ${episode.episodeNumber} 回`}精華
             </span>
           </div>
