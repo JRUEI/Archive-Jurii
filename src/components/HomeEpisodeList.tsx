@@ -491,7 +491,6 @@ function MonthCalendar({
   onStep,
   canPrev,
   canNext,
-  maxMinutes,
 }: {
   group: MonthGroup;
   selectedId: string;
@@ -499,7 +498,6 @@ function MonthCalendar({
   onStep: (delta: number) => void;
   canPrev: boolean;
   canNext: boolean;
-  maxMinutes: number;
 }) {
   // 同一天可能開多場直播（YYMMDD 與 YYMMDD-2）：收成陣列，點月曆格可輪流切換
   const byDay = new Map<number, EpisodeListItem[]>();
@@ -617,7 +615,7 @@ function MonthCalendar({
         </span>
       </div>
 
-      <MonthDigest group={group} selectedId={selectedId} onSelect={onSelect} maxMinutes={maxMinutes} />
+      <MonthDigest group={group} selectedId={selectedId} onSelect={onSelect} />
     </div>
   );
 }
@@ -630,18 +628,18 @@ function clockOf(minutes: number | undefined) {
 }
 
 const DIGEST_OPEN_STORAGE_KEY = 'jurii-digest-open';
+/** 長條共用同一把固定尺（2 小時封頂）：1 小時刻度永遠停在正中央，不被極端長集壓縮全站 */
+const DIGEST_SCALE_MINUTES = 120;
 
 /** 月曆底下的該月概況：一回一條，長度就是直播長度 */
 function MonthDigest({
   group,
   selectedId,
   onSelect,
-  maxMinutes,
 }: {
   group: MonthGroup;
   selectedId: string;
   onSelect: (id: string) => void;
-  maxMinutes: number;
 }) {
   const totalMinutes = group.episodes.reduce((sum, episode) => sum + (episode.durationMinutes ?? 0), 0);
   const totalSections = group.episodes.reduce((sum, episode) => sum + episode.sections.length, 0);
@@ -683,13 +681,17 @@ function MonthDigest({
         {[...group.episodes].reverse().map((episode) => {
           const minutes = episode.durationMinutes ?? 0;
           const isSelected = episode.id === selectedId;
+          const isOverCap = minutes > DIGEST_SCALE_MINUTES;
+          const widthPct = minutes > 0 ? Math.max(6, Math.min(100, (minutes / DIGEST_SCALE_MINUTES) * 100)) : 0;
+          const baseTitle = `${episode.date}　${episode.episodeLabel || `第 ${episode.episodeNumber} 回`}`;
+          const rowTitle = isOverCap ? `${baseTitle}（實長 ${formatDuration(minutes)}，超過 2 小時基準）` : baseTitle;
           return (
             <button
               key={episode.id}
               type="button"
               onClick={() => onSelect(episode.id)}
               aria-pressed={isSelected}
-              title={`${episode.date}　${episode.episodeLabel || `第 ${episode.episodeNumber} 回`}`}
+              title={rowTitle}
               className="group w-full flex-[0_1_28px] min-h-[16px] flex items-center gap-3"
             >
               <span
@@ -702,21 +704,43 @@ function MonthDigest({
                 {monthDay(episode.date).slice(3)}
               </span>
               <span className="relative flex-1 h-[6px] rounded-full bg-zinc-100 dark:bg-zinc-800">
-                <span
-                  className={`block h-full rounded-full transition-colors ${
-                    isSelected
-                      ? 'bg-brand-brown dark:bg-brand-tan'
-                      : 'bg-brand-yellow/40 group-hover:bg-brand-yellow/70'
-                  }`}
-                  style={{ width: maxMinutes ? `${Math.max(6, (minutes / maxMinutes) * 100)}%` : '0%' }}
-                />
-                {/* 一小時的刻度，不看數字也知道誰過線了 */}
-                {maxMinutes > 60 && (
+                {isOverCap ? (
+                  /* 超過 2 小時：填滿軌道並在尾端以斜切斷開＋延伸尖端標示破表 */
+                  <span className="relative flex items-center w-full h-full">
+                    <span
+                      className={`h-full w-[89%] rounded-l-full rounded-r-[1px] transition-colors ${
+                        isSelected
+                          ? 'bg-brand-brown dark:bg-brand-tan'
+                          : 'bg-brand-yellow/40 group-hover:bg-brand-yellow/70'
+                      }`}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="z-10 shrink-0 w-[3px] h-[10px] -mx-px skew-x-[-20deg] bg-white dark:bg-zinc-900"
+                    />
+                    <span
+                      className={`h-full flex-1 -mr-[3px] rounded-l-[1px] rounded-r-full transition-colors ${
+                        isSelected
+                          ? 'bg-brand-brown dark:bg-brand-tan'
+                          : 'bg-brand-ochre/90 dark:bg-brand-yellow/90 group-hover:bg-brand-ochre dark:group-hover:bg-brand-yellow'
+                      }`}
+                    />
+                  </span>
+                ) : (
                   <span
-                    className="absolute top-[-2px] bottom-[-2px] w-px bg-zinc-300 dark:bg-zinc-600"
-                    style={{ left: `${(60 / maxMinutes) * 100}%` }}
+                    className={`block h-full rounded-full transition-colors ${
+                      isSelected
+                        ? 'bg-brand-brown dark:bg-brand-tan'
+                        : 'bg-brand-yellow/40 group-hover:bg-brand-yellow/70'
+                    }`}
+                    style={{ width: `${widthPct}%` }}
                   />
                 )}
+                {/* 一小時的刻度，永遠停在正中央，不看數字也知道誰過線了 */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 top-[-2px] bottom-[-2px] w-px bg-zinc-300 dark:bg-zinc-600"
+                />
               </span>
               <span
                 className={`w-9 shrink-0 text-right font-mono tabular-nums text-xs transition-colors ${
@@ -821,9 +845,6 @@ export default function HomeEpisodeList({ episodes }: { episodes: EpisodeListIte
   const months = [...groups].reverse();
   const latest = episodes[0];
 
-  // 長條共用同一把尺，跨月份才比得出誰長誰短
-  const maxMinutes = episodes.reduce((max, episode) => Math.max(max, episode.durationMinutes ?? 0), 0);
-
   // 上次點的日期。SSR 跟首次 client render 一律當作沒有，掛載後才採用，
   // 不然 hydration 對不起來。集數被刪掉時 find 找不到，自動退回最新一集。
   const mounted = useHydrated();
@@ -867,7 +888,6 @@ export default function HomeEpisodeList({ episodes }: { episodes: EpisodeListIte
               onStep={(delta) => setSteppedMonth(monthIndex + delta)}
               canPrev={monthIndex > 0}
               canNext={monthIndex < months.length - 1}
-              maxMinutes={maxMinutes}
             />
           </div>
         </section>
