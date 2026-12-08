@@ -242,6 +242,14 @@ function metaOf(episode: EpisodeListItem) {
     .join(' · ');
 }
 
+/** 找前／後一個有簡述的段落索引；找不到回傳 null */
+function findAdjacentBrief(sections: EpisodeSection[], from: number, delta: -1 | 1): number | null {
+  for (let i = from + delta; i >= 0 && i < sections.length; i += delta) {
+    if (sections[i].brief) return i;
+  }
+  return null;
+}
+
 /** 預覽：月曆點到哪一天，這裡就換成那一集。卡片大小固定，目錄與簡述在裡面換面 */
 function EpisodePreview({ episode }: { episode: EpisodeListItem }) {
   const duration = formatDuration(episode.durationMinutes);
@@ -270,6 +278,8 @@ function EpisodePreview({ episode }: { episode: EpisodeListItem }) {
   };
 
   const openSection = openIndex === null ? undefined : episode.sections[openIndex];
+  const prevBrief = openIndex === null ? null : findAdjacentBrief(episode.sections, openIndex, -1);
+  const nextBrief = openIndex === null ? null : findAdjacentBrief(episode.sections, openIndex, 1);
 
   return (
     <div className="group relative h-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 md:p-7 shadow-sm flex flex-col hover:border-brand-yellow/60 dark:hover:border-brand-yellow/50 transition-colors">
@@ -377,14 +387,14 @@ function EpisodePreview({ episode }: { episode: EpisodeListItem }) {
               </span>
             </p>
           ) : openSection ? (
-            // 簡述整片是自己的連結：點它直接落到該段落，點卡片其他地方還是照舊進整集
-            <Link
+            <SectionBrief
               href={`/episodes/${episode.id}#section-${(openIndex ?? 0) + 1}`}
-              aria-label={`看「${openSection.title}」這一段`}
-              className="relative z-10 block h-full min-h-0 px-2 -mx-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
-            >
-              <SectionBrief section={openSection} index={openIndex ?? 0} total={episode.sections.length} />
-            </Link>
+              section={openSection}
+              index={openIndex ?? 0}
+              total={episode.sections.length}
+              onPrev={prevBrief === null ? undefined : () => openAt(prevBrief)}
+              onNext={nextBrief === null ? undefined : () => openAt(nextBrief)}
+            />
           ) : (
             <SectionIndex sections={episode.sections} page={page} onSelect={openAt} onHover={setHoverIndex} />
           )}
@@ -406,17 +416,69 @@ function EpisodePreview({ episode }: { episode: EpisodeListItem }) {
   );
 }
 
-/** 點開目錄某一段之後的那一面：那一段的簡述，段號釘在框底 */
-function SectionBrief({ section, index, total }: { section: EpisodeSection; index: number; total: number }) {
+/** 點開目錄某一段之後的那一面：簡述區可點進該段，段號與前後段切換鈕釘在框底 */
+function SectionBrief({
+  href,
+  section,
+  index,
+  total,
+  onPrev,
+  onNext,
+}: {
+  href: string;
+  section: EpisodeSection;
+  index: number;
+  total: number;
+  onPrev?: () => void;
+  onNext?: () => void;
+}) {
+  const showNav = Boolean(onPrev || onNext);
+  // 視覺 32px，用 ::before 各外擴 4px 成 40px 點擊區；兩顆間距 gap-2（8px），熱區剛好不相重疊
+  const navButton =
+    'relative before:absolute before:-inset-1 before:content-[""] w-8 h-8 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 inline-flex items-center justify-center transition-[color,background-color,border-color,transform] enabled:hover:bg-brand-brown enabled:hover:text-brand-cream enabled:hover:border-transparent dark:enabled:hover:bg-brand-tan dark:enabled:hover:text-brand-ink enabled:active:scale-95 disabled:opacity-30';
+
   return (
     <div className="h-full min-h-0 flex flex-col">
-      {/* 一段簡述撐不滿這個框，所以讓它置中、字級拉到跟卡片主體相稱，而不是黏在上緣留一大片空白 */}
-      <div className="flex-1 min-h-0 flex items-center">
+      {/* 簡述整片是自己的連結：點它直接落到該段落，點卡片其他地方還是照舊進整集。
+          手機不定高，留 min-h-48 讓連點換段時下方按鈕不跟著行數上下跳動 */}
+      <Link
+        href={href}
+        aria-label={`看「${section.title}」這一段`}
+        className="relative z-10 flex-1 min-h-48 lg:min-h-0 flex items-center px-2 py-3 -mx-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
+      >
         <p className="max-w-[34em] text-[19px] leading-[1.9] text-zinc-600 dark:text-zinc-300">{section.brief}</p>
+      </Link>
+      {/* 移出 Link 外並抬到 z-10：按鈕不巢狀進連結，點偏在按鈕旁也不會穿透到底層整卡連結跳頁。
+          pb-1 留出 4px，避免外框 overflow-hidden 裁掉 ::before 點擊區與 focus-visible 框線 */}
+      <div className="relative z-10 pt-3 pb-1 flex items-center justify-between gap-3">
+        <span className="min-w-0 truncate font-mono tabular-nums text-[12px] text-zinc-500 dark:text-zinc-400">
+          第 {index + 1} 段 / 共 {total} 段{section.time && ` · ${section.time}`}
+        </span>
+        {showNav && (
+          <div className="shrink-0 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onPrev}
+              disabled={!onPrev}
+              aria-label="上一段"
+              title="上一段"
+              className={navButton}
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={onNext}
+              disabled={!onNext}
+              aria-label="下一段"
+              title="下一段"
+              className={navButton}
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        )}
       </div>
-      <span className="pt-3 font-mono tabular-nums text-[12px] text-zinc-500 dark:text-zinc-400">
-        第 {index + 1} 段 / 共 {total} 段{section.time && ` · ${section.time}`}
-      </span>
     </div>
   );
 }
