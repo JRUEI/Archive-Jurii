@@ -8,6 +8,7 @@ const episodesDirectory = path.join(projectRoot, "content", "episodes");
 const glossaryPath = path.join(projectRoot, "content", "glossary.json");
 const articlesPath = path.join(projectRoot, "content", "articles.json");
 const articlesDirectory = path.join(projectRoot, "content", "articles");
+const dossiersDirectory = path.join(projectRoot, "content", "dossiers");
 const membersPath = path.join(projectRoot, "content", "members.json");
 const strict = process.argv.includes("--strict");
 const EPISODE_ID_RE = /^\d{6}(?:-[2-9]\d*)?$/;
@@ -388,6 +389,7 @@ function validateArticles() {
 
   const seenUrls = new Set();
   const seenSlugs = new Set();
+  const workCounts = new Map();
   articles.forEach((article, index) => {
     const label = `content/articles.json[${index}]`;
     if (!article || typeof article !== "object" || Array.isArray(article)) {
@@ -400,6 +402,26 @@ function validateArticles() {
     for (const field of ["media", "type", "title", "url", "summary"]) {
       if (typeof article[field] !== "string" || !article[field].trim()) {
         report(errors, label, `缺少非空字串欄位 ${field}`);
+      }
+    }
+    if (article.juriiFeatured !== undefined && typeof article.juriiFeatured !== "boolean") {
+      report(errors, label, "juriiFeatured 必須是布林值");
+    }
+    if (article.workSlug !== undefined) {
+      if (typeof article.workSlug !== "string" || !/^[a-z0-9-]+$/.test(article.workSlug)) {
+        report(errors, label, `workSlug 格式不符（須為英數小寫加連字號）：${article.workSlug}`);
+      } else {
+        workCounts.set(article.workSlug, (workCounts.get(article.workSlug) || 0) + 1);
+      }
+    }
+    for (const arrField of ["members", "tags", "tldr"]) {
+      if (article[arrField] !== undefined) {
+        if (
+          !Array.isArray(article[arrField]) ||
+          article[arrField].some((item) => typeof item !== "string" || !item.trim())
+        ) {
+          report(errors, label, `${arrField} 必須是非空字串陣列`);
+        }
       }
     }
     if (typeof article.url === "string" && article.url.trim()) {
@@ -439,6 +461,91 @@ function validateArticles() {
       if (!seenSlugs.has(slug)) {
         report(warnings, `content/articles/${file}`, "未登錄於 content/articles.json 的孤立整理稿");
       }
+    }
+  }
+
+  // 驗證跨篇專題總整（content/dossiers/*.json）
+  const dossierSlugs = new Set();
+  if (fs.existsSync(dossiersDirectory)) {
+    const dossierFiles = fs.readdirSync(dossiersDirectory).filter((f) => f.endsWith(".json"));
+    for (const file of dossierFiles) {
+      const relativePath = `content/dossiers/${file}`;
+      const expectedSlug = file.replace(/\.json$/, "");
+      let dossier;
+      try {
+        dossier = JSON.parse(fs.readFileSync(path.join(dossiersDirectory, file), "utf8"));
+      } catch (error) {
+        report(errors, relativePath, `JSON 無法解析：${error.message}`);
+        continue;
+      }
+      if (!dossier || typeof dossier !== "object" || Array.isArray(dossier)) {
+        report(errors, relativePath, "根層必須是物件");
+        continue;
+      }
+      if (dossier.slug !== expectedSlug) {
+        report(errors, relativePath, `slug（${dossier.slug}）與檔名（${expectedSlug}）不符`);
+      }
+      dossierSlugs.add(expectedSlug);
+      for (const field of ["work", "title", "period", "subtitle"]) {
+        if (typeof dossier[field] !== "string" || !dossier[field].trim()) {
+          report(errors, relativePath, `缺少非空字串欄位 ${field}`);
+        }
+      }
+      if (!Array.isArray(dossier.topics) || dossier.topics.length === 0) {
+        report(errors, relativePath, "必須包含至少一個 topics 主題");
+      } else {
+        dossier.topics.forEach((topic, tIdx) => {
+          const tLabel = `${relativePath} topics[${tIdx}]`;
+          if (!topic || typeof topic.id !== "string" || typeof topic.label !== "string" || !Array.isArray(topic.cards)) {
+            report(errors, tLabel, "主題缺少 id、label 或 cards");
+            return;
+          }
+          topic.cards.forEach((card, cIdx) => {
+            const cLabel = `${tLabel}.cards[${cIdx}]`;
+            if (!card || typeof card.title !== "string" || typeof card.body !== "string") {
+              report(errors, cLabel, "卡片缺少 title 或 body");
+              return;
+            }
+            if (!Array.isArray(card.sources) || card.sources.length === 0) {
+              report(errors, cLabel, "卡片缺少 sources 出處 slug 陣列");
+            } else {
+              for (const srcSlug of card.sources) {
+                if (!seenSlugs.has(srcSlug)) {
+                  report(errors, cLabel, `出處 slug「${srcSlug}」不在 content/articles.json 中`);
+                }
+              }
+            }
+          });
+        });
+      }
+      if (dossier.matrices !== undefined) {
+        if (!Array.isArray(dossier.matrices)) {
+          report(errors, relativePath, "matrices 必須是陣列");
+        } else {
+          dossier.matrices.forEach((matrix, mIdx) => {
+            const mLabel = `${relativePath} matrices[${mIdx}]`;
+            if (!matrix || typeof matrix.id !== "string" || typeof matrix.label !== "string" || !Array.isArray(matrix.rows)) {
+              report(errors, mLabel, "對照表缺少 id、label 或 rows");
+              return;
+            }
+            matrix.rows.forEach((row, rIdx) => {
+              if (!row || typeof row.name !== "string" || typeof row.text !== "string") {
+                report(errors, `${mLabel}.rows[${rIdx}]`, "列缺少 name 或 text");
+              }
+            });
+          });
+        }
+      }
+    }
+  }
+
+  for (const [workSlug, count] of workCounts.entries()) {
+    if (count >= 2 && !dossierSlugs.has(workSlug)) {
+      report(
+        warnings,
+        "content/dossiers",
+        `作品「${workSlug}」已有 ${count} 篇報導但尚未建立 content/dossiers/${workSlug}.json 跨篇總整`,
+      );
     }
   }
 

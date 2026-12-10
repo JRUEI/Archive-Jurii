@@ -23,7 +23,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
   const pathname = usePathname();
   const isHome = pathname === '/';
   const isMembers = pathname === '/members';
-  const isArticles = pathname === '/articles';
+  const isArticles = pathname === '/articles' || pathname.startsWith('/articles/');
   
   const mounted = useHydrated();
   const [isOpen, setIsOpen] = useState(false);
