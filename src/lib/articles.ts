@@ -2,19 +2,37 @@ import 'server-only';
 
 import fs from 'fs';
 import path from 'path';
+import { getMembersData } from '@/lib/members';
+import type {
+  Article,
+  ArticleDossier,
+  ArticleGroup,
+  ParsedArticleBlock,
+  ParsedArticleContent,
+  ParsedArticleGroup,
+  ParsedArticleSection,
+} from '@/lib/articles-types';
+
+export type {
+  Article,
+  ArticleDossier,
+  ArticleGroup,
+  DossierCard,
+  DossierMatrix,
+  DossierMatrixRow,
+  DossierTopic,
+  ParsedArticleBlock,
+  ParsedArticleContent,
+  ParsedArticleGroup,
+  ParsedArticleSection,
+} from '@/lib/articles-types';
 
 const articlesPath = path.join(process.cwd(), 'content', 'articles.json');
 const bodiesDir = path.join(process.cwd(), 'content', 'articles');
+const dossiersDir = path.join(process.cwd(), 'content', 'dossiers');
 
-export interface Article {
-  date: string; // YYYY-MM-DD
-  media: string;
-  type: string; // 專訪、報導、雜誌…
-  title: string;
-  url: string;
-  summary: string; // 自己寫的摘要，不貼原文
-  slug?: string; // 有的話，content/articles/<slug>.md 是本站的中文整理稿
-}
+const MENTION_ITEM_RE = /^\*\*其他成員提到她\*\*[：:]?\s*(.*)$/;
+const KV_ITEM_RE = /^\*\*(.+?)\*\*([（(][^）)]+[）)])?[：:]\s*(.+)$/;
 
 export function getArticles(): Article[] {
   const articles: Article[] = JSON.parse(fs.readFileSync(articlesPath, 'utf8'));
@@ -29,8 +47,205 @@ export function getArticles(): Article[] {
   return articles.sort((a, b) => b.date.localeCompare(a.date));
 }
 
+export function getDossiers(): ArticleDossier[] {
+  if (!fs.existsSync(dossiersDir)) return [];
+  const files = fs
+    .readdirSync(dossiersDir)
+    .filter((f) => f.endsWith('.json'))
+    .sort();
+  return files.map((file) => {
+    const raw = fs.readFileSync(path.join(dossiersDir, file), 'utf8');
+    return JSON.parse(raw) as ArticleDossier;
+  });
+}
+
+export function getDossier(slug: string): ArticleDossier | null {
+  const fullPath = path.join(dossiersDir, `${slug}.json`);
+  if (!fs.existsSync(fullPath)) return null;
+  return JSON.parse(fs.readFileSync(fullPath, 'utf8')) as ArticleDossier;
+}
+
+export function getArticleGroups(): ArticleGroup[] {
+  const articles = getArticles();
+  const groupMap = new Map<string, ArticleGroup>();
+
+  for (const article of articles) {
+    const key = article.workSlug || article.work || 'other';
+    let group = groupMap.get(key);
+    if (!group) {
+      group = {
+        key,
+        work: article.work || '其他報導・訪談',
+        workSlug: article.workSlug,
+        articles: [],
+        dossier: article.workSlug ? getDossier(article.workSlug) : null,
+      };
+      groupMap.set(key, group);
+    }
+    group.articles.push(article);
+  }
+
+  return [...groupMap.values()];
+}
+
+export function parseArticleBody(
+  body: string,
+  memberNames: string[],
+  hostName: string,
+): ParsedArticleContent {
+  const lines = body.split(/\r?\n/);
+  const introLines: string[] = [];
+  const sections: ParsedArticleSection[] = [];
+
+  let currentSection: ParsedArticleSection | null = null;
+  let currentGroup: ParsedArticleGroup | null = null;
+  let inMentionBlock = false;
+
+  const ensureGroup = (): ParsedArticleGroup => {
+    if (!currentSection) {
+      currentSection = {
+        id: 'section-1',
+        title: '整理重點',
+        isJurii: false,
+        groups: [],
+        mentions: [],
+      };
+      sections.push(currentSection);
+    }
+    if (!currentGroup) {
+      currentGroup = { isRoster: false, blocks: [] };
+      currentSection.groups.push(currentGroup);
+    }
+    return currentGroup;
+  };
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      inMentionBlock = false;
+      continue;
+    }
+
+    // 二級標題：新章節
+    if (/^##\s+/.test(trimmed)) {
+      inMentionBlock = false;
+      const title = trimmed.replace(/^##\s+/, '').trim();
+      currentSection = {
+        id: `section-${sections.length + 1}`,
+        title,
+        isJurii: /珠里依/.test(title),
+        groups: [],
+        mentions: [],
+      };
+      sections.push(currentSection);
+      currentGroup = null;
+      continue;
+    }
+
+    // 尚未進入任何 ## 前都算導言段落
+    if (!currentSection) {
+      introLines.push(trimmed);
+      continue;
+    }
+
+    // 三級標題：章節內主題分群
+    if (/^###\s+/.test(trimmed)) {
+      inMentionBlock = false;
+      const title = trimmed.replace(/^###\s+/, '').trim();
+      currentGroup = { title, isRoster: false, blocks: [] };
+      currentSection.groups.push(currentGroup);
+      continue;
+    }
+
+    // 縮排子條列（例如「其他成員提到她」底下的多位成員發言）
+    const subBulletMatch = rawLine.match(/^\s{2,}[-*]\s+(.+)$/);
+    if (subBulletMatch) {
+      const text = subBulletMatch[1].trim();
+      if (inMentionBlock) {
+        currentSection.mentions.push(text);
+      } else {
+        ensureGroup().blocks.push({ type: 'bullet', text });
+      }
+      continue;
+    }
+
+    // 頂層條列
+    const bulletMatch = trimmed.match(/^[-*]\s+(.+)$/);
+    if (bulletMatch) {
+      const content = bulletMatch[1].trim();
+      const mentionMatch = content.match(MENTION_ITEM_RE);
+      if (mentionMatch) {
+        inMentionBlock = true;
+        if (mentionMatch[1].trim()) {
+          currentSection.mentions.push(mentionMatch[1].trim());
+        }
+        continue;
+      }
+
+      inMentionBlock = false;
+      const kvMatch = content.match(KV_ITEM_RE);
+      if (kvMatch) {
+        const rawKeyName = kvMatch[1].trim();
+        const suffix = kvMatch[2] ? kvMatch[2].trim() : '';
+        const key = `${rawKeyName}${suffix}`;
+        const value = kvMatch[3].trim();
+        const isMember = memberNames.some(
+          (name) => rawKeyName === name || rawKeyName.startsWith(name),
+        );
+        const isHost = rawKeyName === hostName || rawKeyName.startsWith(hostName);
+        ensureGroup().blocks.push({ type: 'kv', key, value, isMember, isHost });
+      } else {
+        ensureGroup().blocks.push({ type: 'bullet', text: content });
+      }
+      continue;
+    }
+
+    // 一般段落
+    inMentionBlock = false;
+    ensureGroup().blocks.push({ type: 'paragraph', text: trimmed });
+  }
+
+  // 自動判定哪個群組是「成員同題對照（roster）」：含 ≥2 條 kv 且每條鍵都是團員名
+  for (const section of sections) {
+    section.groups = section.groups.filter((g) => g.blocks.length > 0);
+    for (const group of section.groups) {
+      const kvBlocks = group.blocks.filter(
+        (b): b is Extract<ParsedArticleBlock, { type: 'kv' }> => b.type === 'kv',
+      );
+      group.isRoster = kvBlocks.length >= 2 && kvBlocks.every((b) => b.isMember);
+    }
+  }
+
+  return {
+    intro: introLines.join('\n'),
+    sections: sections.filter((s) => s.groups.length > 0 || s.mentions.length > 0),
+  };
+}
+
 export function getArticle(slug: string) {
   const article = getArticles().find((a) => a.slug === slug);
   if (!article) return null;
-  return { ...article, body: fs.readFileSync(path.join(bodiesDir, `${slug}.md`), 'utf8') };
+
+  const body = fs.readFileSync(path.join(bodiesDir, `${slug}.md`), 'utf8');
+  const { members } = getMembersData();
+  const memberNames = members.map((m) => m.name);
+  const hostName = members.find((m) => m.isHost)?.name || '逢田珠里依';
+  const parsed = parseArticleBody(body, memberNames, hostName);
+  const dossier = article.workSlug ? getDossier(article.workSlug) : null;
+
+  return { ...article, body, parsed, dossier, hostName };
+}
+
+export function getDossierWithSources(slug: string) {
+  const dossier = getDossier(slug);
+  if (!dossier) return null;
+
+  const articles = getArticles();
+  const articleBySlug = Object.fromEntries(
+    articles.filter((a): a is Article & { slug: string } => Boolean(a.slug)).map((a) => [a.slug, a]),
+  );
+  const relatedArticles = articles.filter((a) => a.workSlug === slug);
+  const hostName = getMembersData().members.find((m) => m.isHost)?.name || '逢田珠里依';
+
+  return { dossier, articleBySlug, relatedArticles, hostName };
 }
