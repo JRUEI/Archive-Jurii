@@ -30,15 +30,62 @@ def t2s(t):
     return int(h) * 3600 + int(m) * 60 + float(s)
 
 
+SENTENCE_END = "。？！?!"
+SOFT_LEN = 14  # from here on, break at 、 or a pause
+HARD_LEN = 24  # always break
+
+
+def split_untimed(text):
+    """Split a caption without per-word times into sentences, then by length."""
+    pieces = []
+    for sentence in re.findall(rf"[^{SENTENCE_END}]*[{SENTENCE_END}]+[」』）)]*|[^{SENTENCE_END}]+$", text):
+        piece = ""
+        for i, ch in enumerate(sentence):
+            piece += ch
+            # never leave the closing punctuation on a line of its own
+            if not re.search(r"\w", sentence[i + 1 :]):
+                piece += sentence[i + 1 :]
+                break
+            if (len(piece) >= SOFT_LEN and ch == "、") or (len(piece) >= HARD_LEN and sentence[i + 1] != "、"):
+                pieces.append(piece)
+                piece = ""
+        pieces.append(piece)
+    return pieces
+
+
+# (time, text, kind)
+#   word:  has its own time
+#   short: caption of a single short phrase, no <c>; its time is the caption start and it flows like a word
+#   piece: part of a caption shown all at once, time estimated, always its own chunk
+#   punct: punctuation-only caption, closes the previous word
 words = []
+prev_lines = []  # lines of the last non-empty caption, to spot reprints
 blocks = vtt.replace("\r\n", "\n").split("\n\n")
 for b in blocks:
     ls = b.strip("\n").split("\n")
     if not ls or "-->" not in ls[0]:
         continue
-    start = t2s(ls[0].split(" --> ")[0])
-    for l in ls[1:]:
+    start, end = (t2s(x.split()[0]) for x in ls[0].split(" --> "))
+    plain = [re.sub(r"<[^>]+>", "", l).strip() for l in ls[1:]]
+    seen = prev_lines
+    prev_lines = [p for p in plain if p] or prev_lines
+    for l, text in zip(ls[1:], plain):
         if "<c>" not in l:
+            # skip blanks, reprints of the previous caption and sound-only lines like [音楽]
+            if not text or text in seen or not re.sub(r"\[[^\]]*\]", "", text).strip():
+                continue
+            if not re.search(r"\w", text):
+                words.append((start, text, "punct"))
+                continue
+            pieces = split_untimed(text)
+            if len(pieces) == 1 and len(text) < SOFT_LEN:
+                words.append((start, text, "short"))
+                continue
+            pos = 0
+            for piece in pieces:
+                kind = "piece" if re.search(r"\w", piece) else "punct"
+                words.append((start + (end - start) * pos / len(text), piece, kind))
+                pos += len(piece)
             continue
         first, *rest = re.split(r"(<\d\d:\d\d:\d\d\.\d+>)", l)
         cur = start
@@ -48,7 +95,7 @@ for b in blocks:
         for t, w in toks:
             w = re.sub(r"</?c>", "", w)
             if w.strip():
-                words.append((t, w.strip()))
+                words.append((t, w.strip(), "word"))
 
 # chunk: sentence end, or 、/pause when long
 chunks = []
@@ -63,17 +110,31 @@ def flush():
 
 
 prev_t = None
-for t, w in words:
+for t, w, kind in words:
+    if kind == "punct":
+        if cur:
+            cur.append((prev_t, w))
+            if w[-1] in SENTENCE_END:
+                flush()
+        elif chunks:
+            chunks[-1].append((prev_t, w))
+        continue
+    if kind == "piece":
+        flush()
+        cur.append((t, w))
+        flush()
+        prev_t = t
+        continue
     jl = sum(len(x[1]) for x in cur)
     if cur and prev_t is not None and t - prev_t >= 1.5:
         flush()
-    elif cur and jl >= 14 and (cur[-1][1] in "、" or (t - prev_t) >= 0.4):
+    elif cur and jl >= SOFT_LEN and (cur[-1][1] in "、" or (t - prev_t) >= 0.4):
         flush()
-    elif cur and jl >= 24:
+    elif cur and (jl >= HARD_LEN or (kind == "short" and jl + len(w) > HARD_LEN)):
         flush()
     cur.append((t, w))
     prev_t = t
-    if w in "。？！?!":
+    if w in SENTENCE_END or (kind == "short" and w[-1] in SENTENCE_END):
         flush()
 flush()
 
