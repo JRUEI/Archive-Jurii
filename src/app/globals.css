@@ -15,6 +15,18 @@
   /* tan／brown 實心底上的字色。深淺主題同值，所以只定義一次 */
   --color-brand-ink: #2E2118;
 
+  /* 間距刻度（8px 為底，取自 Atlassian Design System 的 space.*，只借尺寸不借外觀）。
+     組內用 050–150，元件內距用 200–300，組與組之間用 400 以上，兩者至少差兩階才看得出分組 */
+  --space-050: 4px;
+  --space-100: 8px;
+  --space-150: 12px;
+  --space-200: 16px;
+  --space-300: 24px;
+  --space-400: 32px;
+  --space-500: 40px;
+  --space-600: 48px;
+  --space-800: 64px;
+
   /* 疊層級距。之前散落 z-50 / z-[100] / z-[9999]，Header 跟抽屜還撞在同一層 */
   --z-sticky: 50;   /* 站頂 Header */
   --z-drawer: 60;   /* 逐字稿側邊抽屜與它的遮罩 */
