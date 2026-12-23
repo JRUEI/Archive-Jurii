@@ -1,5 +1,40 @@
 [
   {
+    "slug": "encount-rockstarsama",
+    "date": "2026-12-04",
+    "media": "ENCOUNT",
+    "type": "專訪",
+    "work": "6th 單曲《ロックスター様》",
+    "workSlug": "rockstarsama",
+    "juriiFeatured": false,
+    "groupNote": "混合 6 人受訪｜珠里依未出場、文中未提及",
+    "members": [
+      "天野香乃愛",
+      "江角怜音",
+      "大信田美月",
+      "髙橋舞",
+      "藤沢莉子",
+      "村山結香"
+    ],
+    "interviewer": "堀タツヤ",
+    "headline": "混合 6 人談《CDTV》無預警首演、高難度編舞幕後與巡演全完售實感",
+    "angle": "巡演成長與舞台視角｜聚焦《CDTV》無預警首演、宮城安可初披露與 12/25 Arena 終場備戰",
+    "tags": [
+      "CDTV 無預警首演",
+      "ReiNa 一對一排舞",
+      "巡演全公演完售",
+      "12/25 Arena 終場"
+    ],
+    "tldr": [
+      "本篇為混合 6 人專訪，逢田珠里依沒有出場、文中也沒有提到她，因同屬 6th 單曲宣傳而收錄。",
+      "江角怜音、藤沢莉子與髙橋舞回顧《CDTV》零預告首演壓力、ReiNa 一對一指導的高難度編舞與全員齊舞看點。",
+      "大信田美月與藤沢莉子分享 4 週年武道館後立下的「巡演全完售」目標成真，六人談 12/25 TOYOTA ARENA TOKYO 終場決心。"
+    ],
+    "title": "≒JOY、“全国ツアー全公演完売”で実感した成長　新曲で挑んだ高難度ダンスの舞台裏",
+    "url": "https://encount.press/archives/1108167/",
+    "summary": "混合六人的 6th 單曲專訪，珠里依未出場、文中也未提及她。六人回顧《CDTV ライブ！ライブ！》無預警首演與 ReiNa 一對一指導的高難度舞蹈幕後，並談宮城公演安可初披露、全國巡演全公演完售的成長實感，以及 12/25 TOYOTA ARENA TOKYO 終場的決心。"
+  },
+  {
     "slug": "natalie-rockstarsama",
     "date": "2026-11-28",
     "media": "音楽ナタリー",
