@@ -39,6 +39,9 @@ const GROUP_TIME_STORAGE_KEY = 'jurii-transcript-group-time';
 /** 站上的實心強調色，跟月曆翻頁鈕同一套 */
 const SOLID_ACCENT =
   'bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink';
+/** 實心強調按鈕的 hover：只換底色，不放大。亮色主題變深、深色主題變亮，字的對比都夠 */
+const SOLID_ACCENT_HOVER =
+  'transition hover:bg-brand-ink dark:hover:bg-brand-cream';
 /** 淡底強調，用在標籤與次要按鈕 */
 const SOFT_ACCENT =
   'bg-brand-yellow/10 text-brand-brown dark:text-brand-yellow border border-brand-yellow/25';
@@ -777,10 +780,10 @@ export default function TranscriptMode({
         <button
           type="button"
           onClick={scrollToTheaterView}
-          className="bg-white/95 dark:bg-zinc-900/95 hover:bg-brand-yellow/10 text-brand-ochre dark:text-brand-yellow font-bold p-2.5 sm:p-3 rounded-2xl shadow-xl flex flex-col items-center gap-1.5 transition-all hover:scale-110 border border-brand-yellow/30 backdrop-blur group"
+          className="bg-white/95 dark:bg-zinc-900/95 hover:bg-brand-cream dark:hover:bg-zinc-800 text-brand-ochre dark:text-brand-yellow hover:text-brand-brown dark:hover:text-brand-cream font-bold p-2.5 sm:p-3 rounded-2xl shadow-xl flex flex-col items-center gap-1.5 transition border border-brand-yellow/30 hover:border-brand-yellow backdrop-blur"
           title="畫面定位：一鍵平滑滾動畫面對齊至播放器與字幕"
         >
-          <Crosshair size={18} className="transition group-hover:rotate-45" />
+          <Crosshair size={18} />
           <span className="text-[13px] tracking-wider [writing-mode:vertical-lr] font-bold">
             畫面定位
           </span>
@@ -790,10 +793,10 @@ export default function TranscriptMode({
         <button
           type="button"
           onClick={() => setIsDrawerOpen(true)}
-          className={`font-bold px-2.5 sm:px-3 py-3 sm:py-3.5 rounded-2xl shadow-2xl flex flex-col items-center gap-1.5 transition-all hover:scale-110 group ${SOLID_ACCENT}`}
+          className={`font-bold px-2.5 sm:px-3 py-3 sm:py-3.5 rounded-2xl shadow-2xl flex flex-col items-center gap-1.5 ${SOLID_ACCENT} ${SOLID_ACCENT_HOVER}`}
           title="展開逐字稿抽屜 (支援全文搜尋)"
         >
-          <FileText size={18} className="transition group-hover:rotate-6" />
+          <FileText size={18} />
           <span className="text-[13px] tracking-wider [writing-mode:vertical-lr] font-black">
             逐字稿抽屜
           </span>
@@ -876,7 +879,7 @@ export default function TranscriptMode({
                 type="button"
                 onClick={scrollToActive}
                 disabled={activeIndex < 0}
-                className={`hidden sm:flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed shadow-sm enabled:hover:scale-105 active:scale-95 ${SOFT_ACCENT} enabled:hover:bg-brand-yellow/20`}
+                className={`hidden sm:flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed shadow-sm active:scale-95 ${SOFT_ACCENT} enabled:hover:bg-brand-yellow/25 enabled:hover:border-brand-yellow`}
                 title="立即定位滾動至目前播放句"
               >
                 <Crosshair size={13} />
@@ -1091,7 +1094,7 @@ export default function TranscriptMode({
             <button
               type="button"
               onClick={scrollToActive}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-full font-bold text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 ${SOLID_ACCENT}`}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-full font-bold text-xs shadow-2xl active:scale-95 ${SOLID_ACCENT} ${SOLID_ACCENT_HOVER}`}
               title="立即平滑滾動定位至目前播放句"
             >
               <Crosshair size={14} />
@@ -1107,7 +1110,7 @@ export default function TranscriptMode({
       <button
         type="button"
         onClick={onReturn}
-        className={`fixed bottom-5 right-4 sm:right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full font-bold text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 ${SOLID_ACCENT}`}
+        className={`fixed bottom-5 right-4 sm:right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full font-bold text-xs shadow-2xl active:scale-95 ${SOLID_ACCENT} ${SOLID_ACCENT_HOVER}`}
         title="回到逐字稿與播放器"
       >
         <FileText size={14} className="shrink-0" />

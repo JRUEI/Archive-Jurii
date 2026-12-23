@@ -679,7 +679,7 @@ export default function CardMode({ episode, isLossless, onSeekSection }: { episo
               {/* Close Button (top-right) */}
               <button
                 onClick={() => setIsFullscreen(false)}
-                className="pointer-events-auto bg-zinc-900/90 hover:bg-zinc-800 text-white p-2.5 rounded-full transition-all border border-zinc-700/60 shadow-lg hover:scale-105 active:scale-95"
+                className="pointer-events-auto bg-zinc-900/90 hover:bg-zinc-700 text-white p-2.5 rounded-full transition border border-zinc-700/60 hover:border-zinc-400 shadow-lg active:scale-95"
                 title="關閉放大 (ESC)"
                 aria-label="Close fullscreen"
               >
@@ -691,7 +691,7 @@ export default function CardMode({ episode, isLossless, onSeekSection }: { episo
             {currentIndex > 0 && (
               <button 
                 onClick={(e) => { e.stopPropagation(); handlePrev(); }}
-                className="hidden sm:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-10 bg-zinc-900/80 hover:bg-zinc-800 text-white p-3.5 rounded-full transition-all border border-zinc-700/60 shadow-xl hover:scale-110 active:scale-95"
+                className="hidden sm:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-10 bg-zinc-900/80 hover:bg-zinc-700 text-white p-3.5 rounded-full transition border border-zinc-700/60 hover:border-zinc-400 shadow-xl active:scale-95"
                 aria-label="上一張"
               >
                 <ChevronLeft size={24} />
@@ -700,7 +700,7 @@ export default function CardMode({ episode, isLossless, onSeekSection }: { episo
             {currentIndex < cardsToRender.length - 1 && (
               <button 
                 onClick={(e) => { e.stopPropagation(); handleNext(); }}
-                className="hidden sm:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-10 bg-zinc-900/80 hover:bg-zinc-800 text-white p-3.5 rounded-full transition-all border border-zinc-700/60 shadow-xl hover:scale-110 active:scale-95"
+                className="hidden sm:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-10 bg-zinc-900/80 hover:bg-zinc-700 text-white p-3.5 rounded-full transition border border-zinc-700/60 hover:border-zinc-400 shadow-xl active:scale-95"
                 aria-label="下一張"
               >
                 <ChevronRight size={24} />
@@ -749,7 +749,7 @@ export default function CardMode({ episode, isLossless, onSeekSection }: { episo
               <button
                 type="button"
                 onClick={() => onSeekSection(timeToSeconds(currentCard.time ?? ''))}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full font-bold font-mono tabular-nums text-xs transition-all shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 hover:scale-105 active:scale-95"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full font-bold font-mono tabular-nums text-xs transition-all shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 hover:border-zinc-400 dark:hover:border-zinc-500 active:scale-95"
                 aria-label={`跳到逐字稿 ${currentCard.time}，從這一段開始播`}
                 title="跳到逐字稿這一段，從這裡開始播"
               >
@@ -764,7 +764,7 @@ export default function CardMode({ episode, isLossless, onSeekSection }: { episo
           <div className="flex-1 flex justify-end">
             <button
               onClick={() => setIsFullscreen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full font-bold text-xs transition-all shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 hover:scale-105 active:scale-95"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full font-bold text-xs transition-all shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 hover:border-zinc-400 dark:hover:border-zinc-500 active:scale-95"
               aria-label="放大全螢幕"
               title="放大全螢幕檢視"
             >

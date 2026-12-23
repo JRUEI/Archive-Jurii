@@ -790,24 +790,31 @@ function EpisodeRow({ episode, isSelected }: { episode: EpisodeListItem; isSelec
             </span>
           </span>
 
-          <span
-            className={`shrink-0 px-3 py-1 rounded-full text-[13px] font-bold tracking-wider ${
-              isSelected
-                ? 'bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink'
-                : 'bg-brand-yellow/10 dark:bg-zinc-800 text-brand-brown dark:text-brand-yellow'
-            }`}
-          >
-            {episode.episodeLabel || `第 ${episode.episodeNumber} 回`}
-          </span>
+          {/* 桌機：日期右邊第一行話題、第二行次要資訊。
+              手機：次要資訊跟日期同一行，話題換到下面，只放兩個、一行一個，太長就截斷 */}
+          <span className="contents sm:flex sm:flex-1 sm:min-w-0 sm:flex-col sm:gap-1">
+            {episode.topics.length > 0 && (
+              <span className="order-last sm:order-none basis-full sm:basis-auto min-w-0 flex flex-col sm:flex-row gap-y-0.5 text-[15px] leading-snug font-medium text-zinc-800 dark:text-zinc-100">
+                {episode.topics.map((topic, index) => (
+                  <span
+                    key={topic}
+                    className={`min-w-0 truncate ${index > 0 ? "sm:before:content-['／'] sm:before:text-zinc-400 dark:sm:before:text-zinc-500" : ''} ${index > 1 ? 'hidden sm:block' : ''}`}
+                  >
+                    {topic}
+                  </span>
+                ))}
+              </span>
+            )}
 
-          {episode.guest && (
-            <span className="shrink-0 px-3 py-1 rounded-full text-[13px] font-bold tracking-wider bg-brand-yellow/10 dark:bg-zinc-800 text-brand-brown dark:text-brand-yellow">
-              來賓：{episode.guest}
+            <span className="flex-1 sm:flex-none min-w-0 flex flex-wrap items-baseline gap-x-1.5 sm:gap-x-2 text-[11px] sm:text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+              <span className="shrink-0">{episode.episodeLabel || `第 ${episode.episodeNumber} 回`}</span>
+              {episode.guest && (
+                <span className="shrink-0 font-bold text-brand-brown dark:text-brand-yellow">
+                  來賓：{episode.guest}
+                </span>
+              )}
+              <span>{meta || NO_SUMMARY}</span>
             </span>
-          )}
-
-          <span className="font-mono tabular-nums text-[13px] text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-800 dark:group-hover:text-zinc-300 transition-colors">
-            {meta || NO_SUMMARY}
           </span>
         </Link>
 

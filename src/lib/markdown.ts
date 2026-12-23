@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import { timeToSeconds } from './format';
+import { pickTopics } from './topics';
 
 const episodesDirectory = path.join(process.cwd(), 'content', 'episodes');
 
@@ -64,6 +65,8 @@ export interface EpisodeListItem {
   episodeLabel?: string;
   durationMinutes?: number;
   sections: EpisodeSection[];
+  /** 列表上直接看得到的 2～3 個話題，從段落標題挑出來的（規則見 topics.ts） */
+  topics: string[];
   lineCount: number;
   guest?: string;
   youtubeUrl?: string;
@@ -259,6 +262,7 @@ export function getAllEpisodeListItems(): EpisodeListItem[] {
         time,
         bar: wave && time ? barOf(timeToSeconds(time)) : undefined,
       })),
+      topics: pickTopics(episode.cards),
       lineCount: transcript.length,
       guest: episode.guest,
       youtubeUrl: episode.youtubeUrl,
