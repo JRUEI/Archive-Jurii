@@ -14,7 +14,7 @@ import type { MemberSns } from '@/lib/members';
 const PLAYLIST_URL = 'https://www.youtube.com/playlist?list=PLlymhAaiVUgSg8_nmjqRDYykXz0x5SFcV';
 
 const SNS_CLASS =
-  'w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 hover:text-brand-cream hover:bg-brand-brown dark:hover:text-brand-ink dark:hover:bg-brand-tan transition-colors';
+  'w-10 h-10 lg:w-11 lg:h-11 shrink-0 inline-flex items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 hover:text-brand-cream hover:bg-brand-brown dark:hover:text-brand-ink dark:hover:bg-brand-tan transition-colors';
 
 export default function Header({ hostSns }: { hostSns?: MemberSns }) {
   const { theme, setTheme } = useTheme();
@@ -59,9 +59,9 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
   return (
     <>
     <nav className="w-full border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl sticky top-0 z-[var(--z-sticky)]">
-      <div className="max-w-6xl mx-auto px-(--space-200) sm:px-(--space-300)">
-        <div className="relative h-16 flex items-center justify-between">
-        <Link href="/" className="shrink-0 leading-[44px] text-base sm:text-lg md:text-2xl font-black tracking-tight whitespace-nowrap">
+      <div className="max-w-6xl mx-auto px-6">
+        <div className="relative max-w-4xl lg:max-w-none mx-auto h-16 flex items-center justify-between">
+        <Link href="/" className="shrink-0 text-base sm:text-lg md:text-2xl lg:leading-[44px] font-black tracking-tight whitespace-nowrap">
           逢田 珠里依の{' '}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-yellow to-brand-brown">
             SHOWROOM
@@ -74,7 +74,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
             非公式內容紀錄
           </p>
         )}
-        <div className="flex gap-1 sm:gap-2 items-center font-medium text-sm">
+        <div className="flex gap-1.5 sm:gap-2 items-center font-medium text-sm">
           {snsItems.length > 0 && (
             <div className="hidden md:flex items-center gap-1 mr-1">
               {snsItems.map((item) => (
@@ -86,7 +86,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
           )}
           <Link
             href="/members"
-            className={`group h-11 inline-flex items-center justify-center px-3.5 rounded-full font-bold transition-all shadow-sm hover:shadow-md hover:shadow-brand-yellow/10 ${
+            className={`group h-10 lg:h-11 inline-flex items-center justify-center px-3 lg:px-3.5 rounded-full font-bold transition-all shadow-sm hover:shadow-md hover:shadow-brand-yellow/10 ${
               isMembers
                 ? 'bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink'
                 : 'bg-brand-yellow/10 dark:bg-brand-yellow/20 text-brand-brown dark:text-brand-yellow hover:bg-brand-yellow/20 dark:hover:bg-brand-yellow/30'
@@ -102,7 +102,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
           {/* 手機放不下第四顆圓鈕，收進「連結」選單 */}
           <Link
             href="/articles"
-            className={`group h-11 hidden md:inline-flex items-center justify-center px-3.5 rounded-full font-bold transition-all shadow-sm hover:shadow-md hover:shadow-brand-yellow/10 ${
+            className={`group h-10 lg:h-11 hidden md:inline-flex items-center justify-center px-3 lg:px-3.5 rounded-full font-bold transition-all shadow-sm hover:shadow-md hover:shadow-brand-yellow/10 ${
               isArticles
                 ? 'bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink'
                 : 'bg-brand-yellow/10 dark:bg-brand-yellow/20 text-brand-brown dark:text-brand-yellow hover:bg-brand-yellow/20 dark:hover:bg-brand-yellow/30'
@@ -119,7 +119,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
             href={PLAYLIST_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="group h-11 hidden md:inline-flex items-center justify-center px-3.5 bg-red-100 text-red-800 dark:bg-red-500/30 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-500/40 rounded-full font-bold transition-all shadow-sm hover:shadow-md hover:shadow-red-500/10"
+            className="group h-10 lg:h-11 hidden md:inline-flex items-center justify-center px-3 lg:px-3.5 bg-red-100 text-red-800 dark:bg-red-500/30 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-500/40 rounded-full font-bold transition-all shadow-sm hover:shadow-md hover:shadow-red-500/10"
           >
             <PlayCircle size={16} className="shrink-0" />
             <span className="grid grid-cols-[0fr] group-hover:grid-cols-[1fr] group-focus-visible:grid-cols-[1fr] transition-[grid-template-columns] duration-300 ease-out">
@@ -136,7 +136,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
               aria-expanded={linksOpen}
               aria-label="連結"
               title="連結"
-              className={`w-11 h-11 flex items-center justify-center rounded-full font-bold transition-all shadow-sm ${linksOpen ? 'bg-red-200 text-red-900 dark:bg-red-500/50 dark:text-red-200' : 'bg-red-100 text-red-800 dark:bg-red-500/30 dark:text-red-300'}`}
+              className={`w-10 h-10 flex items-center justify-center rounded-full font-bold transition-all shadow-sm ${linksOpen ? 'bg-red-200 text-red-900 dark:bg-red-500/50 dark:text-red-200' : 'bg-red-100 text-red-800 dark:bg-red-500/30 dark:text-red-300'}`}
             >
               <Link2 size={18} />
             </button>
@@ -145,7 +145,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
                 <Link
                   href="/articles"
                   onClick={() => setLinksOpen(false)}
-                  className="flex min-h-11 items-center gap-3 p-2 rounded-lg text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 hover:text-brand-ochre dark:hover:text-brand-yellow transition-colors"
+                  className="flex items-center gap-3 p-2 rounded-lg text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 hover:text-brand-ochre dark:hover:text-brand-yellow transition-colors"
                 >
                   <span className="w-5 shrink-0 inline-flex justify-center"><Newspaper size={16} /></span>
                   報導・訪談
@@ -157,7 +157,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setLinksOpen(false)}
-                    className="flex min-h-11 items-center gap-3 p-2 rounded-lg text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 hover:text-brand-ochre dark:hover:text-brand-yellow transition-colors"
+                    className="flex items-center gap-3 p-2 rounded-lg text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 hover:text-brand-ochre dark:hover:text-brand-yellow transition-colors"
                   >
                     <span className="w-5 shrink-0 inline-flex justify-center">{item.icon}</span>
                     {item.label}
@@ -170,7 +170,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setIsOpen(!isOpen)}
-                className={`w-11 h-11 flex items-center justify-center rounded-full transition-all shadow-sm hover:shadow-md ${isOpen ? 'bg-brand-yellow text-white shadow-brand-yellow/20' : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-brand-yellow dark:hover:text-brand-yellow hover:bg-brand-yellow/10 dark:hover:bg-brand-yellow/20'}`}
+                className={`w-10 h-10 lg:w-11 lg:h-11 flex items-center justify-center rounded-full transition-all shadow-sm hover:shadow-md ${isOpen ? 'bg-brand-yellow text-white shadow-brand-yellow/20' : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-brand-yellow dark:hover:text-brand-yellow hover:bg-brand-yellow/10 dark:hover:bg-brand-yellow/20'}`}
                 title="設定"
                 aria-label="Toggle Settings"
               >
@@ -185,7 +185,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
                   
                   <div className="flex flex-col gap-1">
                       {isHome && (
-                        <label className="flex min-h-11 justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 p-2 rounded-lg transition-colors">
+                        <label className="flex lg:min-h-11 justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 p-2 rounded-lg transition-colors">
                             <span className="text-sm font-bold transition-colors text-zinc-700 dark:text-zinc-300 group-hover:text-brand-ochre dark:group-hover:text-brand-yellow">月曆選日區</span>
                             <div className="relative">
                                 <input type="checkbox" className="sr-only" checked={showCalendar} onChange={() => setShowCalendar(!showCalendar)} />
@@ -196,7 +196,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
                       )}
 
                       {!isHome && (
-                        <label className="flex min-h-11 justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 p-2 rounded-lg transition-colors">
+                        <label className="flex lg:min-h-11 justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 p-2 rounded-lg transition-colors">
                             <span className="text-sm font-bold transition-colors text-zinc-700 dark:text-zinc-300 group-hover:text-brand-ochre dark:group-hover:text-brand-yellow">發光特效</span>
                             <div className="relative">
                                 <input type="checkbox" className="sr-only" checked={isFocusMode} onChange={toggleFocusMode} />
@@ -206,7 +206,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
                         </label>
                       )}
 
-                      <label className={`flex min-h-11 justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 p-2 rounded-lg transition-colors ${isHome ? 'border-t border-zinc-100 dark:border-zinc-800 mt-1 pt-2' : ''}`}>
+                      <label className={`flex lg:min-h-11 justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 p-2 rounded-lg transition-colors ${isHome ? 'border-t border-zinc-100 dark:border-zinc-800 mt-1 pt-2' : ''}`}>
                           <span className="text-sm font-bold transition-colors text-zinc-700 dark:text-zinc-300 group-hover:text-brand-ochre dark:group-hover:text-brand-yellow">亮色主題</span>
                           <div className="relative">
                               <input type="checkbox" className="sr-only" checked={theme === 'light'} onChange={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />

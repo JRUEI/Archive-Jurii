@@ -59,38 +59,42 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
   }, [anchoredSection]);
 
   return (
-    <div className="max-w-4xl mx-auto px-(--space-200) pt-(--space-400) sm:pt-(--space-600) pb-(--space-500)">
-      {/* 標題區：回次、標題、日期靠同一條左緣；原片連結寬螢幕放右側，手機換到下一行 */}
-      <header className="mb-(--space-400) flex flex-col sm:flex-row sm:items-end justify-between gap-(--space-300)">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap gap-(--space-100) mb-(--space-150)">
-            <span className="px-3 py-1 bg-brand-yellow/10 dark:bg-zinc-800 text-brand-brown dark:text-brand-yellow rounded-full text-sm font-bold tracking-wider">
-              {episode.episodeLabel || `第 ${episode.episodeNumber} 回`}
+    <div className="max-w-4xl mx-auto py-10 lg:pt-(--space-600) px-4">
+      {/* Header：lg 以下置中；lg 以上回次、標題、日期靠同一條左緣，原片連結放右側 */}
+      <header className="mb-6 flex flex-col items-center w-full lg:mb-(--space-400) lg:flex-row lg:items-end lg:justify-between lg:gap-(--space-300)">
+        <div className="contents lg:block lg:min-w-0 lg:flex-1">
+        <div className="flex flex-wrap justify-center gap-3 mb-5 lg:justify-start lg:gap-(--space-100) lg:mb-(--space-150)">
+          <span className="px-6 py-2 lg:px-3 lg:py-1 bg-brand-yellow/10 dark:bg-zinc-800 text-brand-brown dark:text-brand-yellow rounded-full text-lg lg:text-sm font-bold tracking-wider">
+            {episode.episodeLabel || `第 ${episode.episodeNumber} 回`}
+          </span>
+          {episode.guest && (
+            <span className="px-6 py-2 lg:px-3 lg:py-1 rounded-full text-lg lg:text-sm font-bold tracking-wider shadow-sm lg:shadow-none bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+              來賓：{episode.guest}
             </span>
-            {episode.guest && (
-              <span className="px-3 py-1 rounded-full text-sm font-bold tracking-wider bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
-                來賓：{episode.guest}
-              </span>
-            )}
-          </div>
-          <h1 className="text-[28px] md:text-4xl font-bold leading-tight mb-(--space-100)">{episode.title}</h1>
-          <div className="flex items-center gap-(--space-200)">
-            <p className="text-zinc-500 dark:text-zinc-400 text-sm font-medium whitespace-nowrap tracking-wider">
-              {episode.date} 配信
-              {episode.durationMinutes ? `・${formatDuration(episode.durationMinutes)}` : ''}
-            </p>
-            {/* 漸層細線 */}
-            <div className="h-px flex-1 max-w-40 bg-gradient-to-l from-transparent to-brand-yellow/50"></div>
-          </div>
+          )}
+        </div>
+        <h1 className="text-3xl md:text-4xl font-bold mb-6 lg:mb-(--space-100) text-center lg:text-left leading-tight">{episode.title}</h1>
+        
+        <div className="w-full max-w-2xl lg:max-w-none flex items-center justify-center lg:justify-start gap-4">
+          {/* 左側漸層線條 */}
+          <div className="lg:hidden h-[1px] flex-1 bg-gradient-to-r from-transparent to-brand-yellow/50"></div>
+          {/* 日期 (置中) */}
+          <p className="text-zinc-500 dark:text-zinc-400 text-sm font-medium whitespace-nowrap tracking-wider">
+            {episode.date} 配信
+            {episode.durationMinutes ? `・${formatDuration(episode.durationMinutes)}` : ''}
+          </p>
+          {/* 右側漸層線條 */}
+          <div className="h-[1px] flex-1 lg:max-w-40 bg-gradient-to-l from-transparent to-brand-yellow/50"></div>
+        </div>
         </div>
 
-        {/* YouTube Link */}
+        {/* YouTube Link（lg 以上；窄螢幕用下面工具列那一塊） */}
         {episode.youtubeUrl && (
           <a
             href={episode.youtubeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group shrink-0 min-h-12 flex items-center gap-(--space-100) pl-4 pr-1.5 rounded-xl bg-red-100 dark:bg-red-500/20 hover:bg-red-200 dark:hover:bg-red-500/30 border border-red-200 dark:border-red-500/30 transition-colors"
+            className="hidden lg:flex shrink-0 min-h-12 items-center gap-(--space-100) pl-4 pr-1.5 rounded-xl bg-red-100 dark:bg-red-500/20 hover:bg-red-200 dark:hover:bg-red-500/30 border border-red-200 dark:border-red-500/30 transition-colors"
           >
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="w-5 h-5 shrink-0 text-red-500">
               <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
@@ -101,28 +105,53 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
         )}
       </header>
 
-      {/* 看什麼（左）與怎麼看（右）。分頁自己就有底色，外面不再包一層框 */}
-      <div className="w-full mb-(--space-300) flex flex-col sm:flex-row justify-between gap-(--space-100)">
+      {/* Toolbar Area */}
+      <div className="w-full flex flex-col lg:flex-row gap-4 mb-6">
+        {/* YouTube Link */}
+        {episode.youtubeUrl && (
+          <div className="lg:hidden flex-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:px-5 flex items-center justify-between shadow-sm transition-colors">
+            <div className="flex items-center gap-3">
+              <div className="bg-red-500/10 text-red-500 p-2.5 rounded-full flex-shrink-0">
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                </svg>
+              </div>
+              <h3 className="font-bold text-base text-zinc-900 dark:text-zinc-100 whitespace-nowrap">YouTube 收聽</h3>
+            </div>
+            <a 
+              href={episode.youtubeUrl} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="px-4 py-2 bg-red-100 dark:bg-red-500/20 hover:bg-red-200 dark:hover:bg-red-500/30 text-red-700 dark:text-red-400 font-bold rounded-xl transition-colors text-sm whitespace-nowrap ml-2 flex-shrink-0 shadow-sm border border-red-200 dark:border-red-500/30"
+            >
+              前往
+            </a>
+          </div>
+        )}
+
+        {/* Control Panel：lg 以上分頁自己就有底色，外面不再包一層框 */}
+        <div className="flex-[1.7] relative z-10 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:px-5 flex flex-col sm:flex-row justify-between items-center gap-2 shadow-sm overflow-x-auto lg:p-0 lg:border-0 lg:rounded-none lg:bg-transparent dark:lg:bg-transparent lg:shadow-none lg:overflow-visible">
+          
           {/* Content Toggle */}
-          <div className="flex w-full sm:w-auto bg-zinc-100 dark:bg-zinc-900 p-1 rounded-xl shrink-0 min-w-min">
+          <div className="flex w-full sm:w-auto bg-zinc-100 dark:bg-zinc-950 dark:lg:bg-zinc-900 p-1.5 lg:p-1 rounded-xl shrink-0 min-w-min">
             <button
               onClick={() => setViewType('summary')}
               aria-pressed={viewType === 'summary'}
-              className={`flex-1 sm:flex-none min-h-11 px-3 sm:px-5 py-2 rounded-lg font-bold transition-all text-sm border ${viewType === 'summary' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+              className={`flex-1 sm:flex-none px-3 sm:px-4 lg:px-5 py-2 lg:min-h-11 rounded-lg font-bold transition-all text-sm border ${viewType === 'summary' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
             >
               精簡總結
             </button>
             <button
               onClick={() => setViewType('lossless')}
               aria-pressed={viewType === 'lossless'}
-              className={`flex-1 sm:flex-none min-h-11 px-3 sm:px-5 py-2 rounded-lg font-bold transition-all text-sm border ${viewType === 'lossless' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+              className={`flex-1 sm:flex-none px-3 sm:px-4 lg:px-5 py-2 lg:min-h-11 rounded-lg font-bold transition-all text-sm border ${viewType === 'lossless' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
             >
               段落紀錄
             </button>
             <button
               onClick={() => setViewType('transcript')}
               aria-pressed={viewType === 'transcript'}
-              className={`flex-1 sm:flex-none min-h-11 px-3 sm:px-5 py-2 rounded-lg font-bold transition-all text-sm border ${viewType === 'transcript' ? 'bg-brand-yellow/15 dark:bg-brand-yellow/20 text-brand-brown dark:text-brand-yellow shadow-sm border-transparent dark:border-brand-yellow/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+              className={`flex-1 sm:flex-none px-3 sm:px-4 lg:px-5 py-2 lg:min-h-11 rounded-lg font-bold transition-all text-sm border ${viewType === 'transcript' ? 'bg-brand-yellow/15 dark:bg-brand-yellow/20 text-brand-brown dark:text-brand-yellow shadow-sm border-transparent dark:border-brand-yellow/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
             >
               逐字稿
             </button>
@@ -131,12 +160,12 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
           {/* Mode Toggle */}
           {/* 逐字稿沒有圖卡／文字之分，整組直接藏起來（display:none 連 Tab 順序也一併拿掉） */}
           <div
-            className={`w-full sm:w-auto bg-zinc-100 dark:bg-zinc-900 p-1 rounded-xl shrink-0 min-w-min ${viewType === 'transcript' ? 'hidden' : 'flex'}`}
+            className={`w-full sm:w-auto bg-zinc-100 dark:bg-zinc-950 dark:lg:bg-zinc-900 p-1.5 lg:p-1 rounded-xl shrink-0 min-w-min ${viewType === 'transcript' ? 'hidden' : 'flex'}`}
           >
             <button
               onClick={() => setIsCardMode(true)}
               aria-pressed={isCardMode}
-              className={`flex-1 sm:flex-none flex items-center justify-center gap-2 min-h-11 px-3 sm:px-5 py-2 rounded-lg font-bold transition-all text-sm border ${isCardMode ? 'bg-brand-yellow/15 dark:bg-brand-yellow/20 text-brand-brown dark:text-brand-yellow shadow-sm border-transparent dark:border-brand-yellow/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+              className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 sm:px-4 lg:px-5 py-2 lg:min-h-11 rounded-lg font-bold transition-all text-sm border ${isCardMode ? 'bg-brand-yellow/15 dark:bg-brand-yellow/20 text-brand-brown dark:text-brand-yellow shadow-sm border-transparent dark:border-brand-yellow/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
             >
               <LayoutGrid size={18} strokeWidth={2.5} className="shrink-0" />
               <span className="whitespace-nowrap">圖卡</span>
@@ -144,12 +173,13 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
             <button
               onClick={() => setIsCardMode(false)}
               aria-pressed={!isCardMode}
-              className={`flex-1 sm:flex-none flex items-center justify-center gap-2 min-h-11 px-3 sm:px-5 py-2 rounded-lg font-bold transition-all text-sm border ${!isCardMode ? 'bg-brand-yellow/15 dark:bg-brand-yellow/20 text-brand-brown dark:text-brand-yellow shadow-sm border-transparent dark:border-brand-yellow/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+              className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 sm:px-4 lg:px-5 py-2 lg:min-h-11 rounded-lg font-bold transition-all text-sm border ${!isCardMode ? 'bg-brand-yellow/15 dark:bg-brand-yellow/20 text-brand-brown dark:text-brand-yellow shadow-sm border-transparent dark:border-brand-yellow/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
             >
               <AlignLeft size={18} strokeWidth={2.5} className="shrink-0" />
               <span className="whitespace-nowrap">文字</span>
             </button>
           </div>
+        </div>
       </div>
 
       {/* Content Area */}

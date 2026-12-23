@@ -56,7 +56,7 @@ function groupByMonth(episodes: EpisodeListItem[]): MonthGroup[] {
 function SectionTitle({ children, note }: { children: React.ReactNode; note?: string }) {
   return (
     // 標題跟旁註字級不同，文字走 baseline，色條另外置中
-    <h2 className="text-2xl lg:text-[32px] lg:leading-9 font-bold mb-(--space-300) lg:mb-(--space-400) flex items-baseline gap-(--space-150)">
+    <h2 className="text-xl lg:text-[32px] lg:leading-9 font-bold mb-4 lg:mb-(--space-400) flex items-baseline gap-2 lg:gap-(--space-150)">
       <span className="w-1 h-5 lg:h-7 bg-brand-yellow rounded-full self-center" />
       {children}
       {note && <span className="text-sm font-medium text-zinc-500 dark:text-zinc-400">{note}</span>}
@@ -72,10 +72,10 @@ function SectionList({ sections, limit }: { sections: EpisodeSection[]; limit?: 
   return (
     <ul className="grid gap-x-8 gap-y-0.5 sm:grid-cols-2">
       {shown.map((section, index) => (
-        <li key={`${section.tag}-${index}`} className="text-sm leading-[1.7] text-zinc-600 dark:text-zinc-400">
+        <li key={`${section.tag}-${index}`} className="text-[14px] leading-[1.7] text-zinc-600 dark:text-zinc-400">
           {/* 標籤占固定寬度，標題的左緣才會對齊；四個字的標籤少見，讓它超出去 */}
           {section.tag && (
-            <span className="inline-block min-w-[3.5em] font-mono text-sm text-brand-ochre dark:text-brand-yellow mr-2">
+            <span className="inline-block min-w-[3.5em] font-mono text-[13px] tracking-wide lg:text-sm lg:tracking-normal text-brand-ochre dark:text-brand-yellow mr-2">
               {section.tag}
             </span>
           )}
@@ -83,7 +83,7 @@ function SectionList({ sections, limit }: { sections: EpisodeSection[]; limit?: 
         </li>
       ))}
       {rest > 0 && (
-        <li className="text-sm leading-[1.7] text-zinc-500 dark:text-zinc-400">還有 {rest} 段</li>
+        <li className="text-[14px] leading-[1.7] text-zinc-500 dark:text-zinc-400">還有 {rest} 段</li>
       )}
     </ul>
   );
@@ -119,7 +119,7 @@ function SectionIndex({
   return (
     // 手機寬度切兩欄，標題一行只剩四五個字，所以 sm 以下一律單欄往下排
     <ol
-      className="h-full grid gap-x-(--space-400) sm:grid-flow-col sm:grid-cols-(--cols) sm:grid-rows-(--rows)"
+      className="h-full grid gap-x-5 lg:gap-x-(--space-400) sm:grid-flow-col sm:grid-cols-(--cols) sm:grid-rows-(--rows)"
       style={
         {
           '--cols': `repeat(${columns}, minmax(0, 1fr))`,
@@ -133,7 +133,7 @@ function SectionIndex({
         const body = (
           <span className="min-w-0 flex items-baseline gap-2.5">
             {section.tag && (
-              <span className="shrink-0 min-w-[3.5em] font-mono text-sm text-brand-ochre dark:text-brand-yellow">
+              <span className="shrink-0 min-w-[3.5em] font-mono text-[14px] lg:text-sm text-brand-ochre dark:text-brand-yellow">
                 {section.tag}
               </span>
             )}
@@ -142,10 +142,16 @@ function SectionIndex({
         );
 
         return (
-          // 列與列靠固定列高隔開，不畫分隔線；lg 以下卡片不定高，min-h-11 同時當觸控高度
+          // lg 以下卡片不定高，列高貼著字，要自己留上下空白才不會壓到分隔線
           <li
             key={`${absolute}-${section.tag}`}
-            className="flex min-w-0 min-h-11 lg:min-h-0 text-base leading-snug text-zinc-700 dark:text-zinc-200"
+            // 每一列的底線只用來分隔列與列。整個清單的下緣已經有頁尾那條 border-t，
+            // 最後一列再畫一條就變成兩條平行線。sm 以上是 grid-flow-col 由上往下填，
+            // 所以每一欄最底下那格（index % rows === rows - 1）要收掉；sm 以下是單欄，
+            // 由 last: 處理最後一列。lg 以上列高固定、靠留白就分得開，不畫線
+            className={`flex min-w-0 py-2 lg:py-0 border-b border-zinc-100 dark:border-zinc-800/70 last:border-b-0 ${
+              index % rows === rows - 1 ? 'sm:border-b-0' : ''
+            } lg:border-b-0 text-[14px] leading-[1.45] text-zinc-600 dark:text-zinc-300 lg:text-base lg:leading-snug lg:text-zinc-700 dark:lg:text-zinc-200`}
           >
             {/* 還沒寫簡述的段落點開也沒東西看，就讓它留在底層的整卡連結上 */}
             {section.brief ? (
@@ -154,7 +160,9 @@ function SectionIndex({
                 onClick={() => onSelect(absolute)}
                 onMouseEnter={() => onHover(absolute)}
                 onMouseLeave={() => onHover(null)}
-                className="group/row relative z-10 flex-1 min-w-0 flex items-center gap-2.5 text-left px-2 -mx-2 lg:my-0.5 rounded-md hover:bg-brand-yellow/10 dark:hover:bg-zinc-800/60 transition-colors"
+                // 底色原本整片貼滿兩條分隔線之間（上下各 0px），看起來是一條頂到底的色塊。
+                // my-1 讓它上下各內縮 4px，跟水平的 px-2 -mx-2 一樣留出呼吸空間，成為一塊圓角區塊
+                className="group/row relative z-10 flex-1 min-w-0 flex items-center gap-2.5 text-left px-2 -mx-2 my-1 lg:my-0.5 rounded-md hover:bg-brand-yellow/10 dark:hover:bg-zinc-800/60 transition-colors"
               >
                 {body}
                 <ChevronRight
@@ -223,7 +231,7 @@ function SpeechStrip({
   );
 }
 
-/** 「11 段 · 207 句」，缺哪一項就少哪一項。時長另外靠右自成一欄，才能上下比 */
+/** 「11 段 · 207 句」，缺哪一項就少哪一項。時長由呼叫端決定放哪裡 */
 function metaOf(episode: EpisodeListItem) {
   return [
     episode.sections.length ? `${episode.sections.length} 段` : '',
@@ -273,7 +281,7 @@ function EpisodePreview({ episode }: { episode: EpisodeListItem }) {
   const nextBrief = openIndex === null ? null : findAdjacentBrief(episode.sections, openIndex, 1);
 
   return (
-    <div className="group relative h-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-(--space-300) shadow-sm flex flex-col hover:border-brand-yellow/60 dark:hover:border-brand-yellow/50 transition-colors">
+    <div className="group relative h-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 md:p-7 lg:p-(--space-300) shadow-sm flex flex-col hover:border-brand-yellow/60 dark:hover:border-brand-yellow/50 transition-colors">
       {/* 整張卡片可點：連結鋪滿底層，頁籤靠 z-10 浮在上面 */}
       <Link
         href={`/episodes/${episode.id}`}
@@ -282,13 +290,13 @@ function EpisodePreview({ episode }: { episode: EpisodeListItem }) {
       />
 
       {/* 手機寬度放不下一整列，時長換到日期下一行，不要把「週日」擠成兩行 */}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-(--space-200)">
-        <div className="flex items-baseline gap-3 font-mono text-2xl md:text-[32px] md:leading-9 font-bold tracking-tight">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-3 lg:mb-(--space-200)">
+        <div className="flex items-baseline gap-3 font-mono text-2xl md:text-3xl lg:text-[32px] lg:leading-9 font-bold tracking-tight">
           <span className="tabular-nums">{episode.date.replace(/-/g, '/')}</span>
           <span>週{weekdayOf(episode.date)}</span>
         </div>
         {duration && (
-          <span className="shrink-0 inline-flex items-center gap-1.5 tabular-nums text-sm text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
+          <span className="shrink-0 inline-flex items-center gap-1.5 tabular-nums text-[13px] lg:text-sm text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
             <Clock size={14} />
             {duration}
           </span>
@@ -305,12 +313,12 @@ function EpisodePreview({ episode }: { episode: EpisodeListItem }) {
         />
       )}
 
-      {/* 這一列點開某一段時整條都是「回目錄」，不只箭頭；沒點開就放翻頁鈕。
-          目錄只有一頁時沒東西可放，整列不畫，免得波形底下空一塊；卡片在 lg 以上定高，框一樣不會跳 */}
+      {/* 這一列點開某一段時整條都是「回目錄」，不只箭頭；沒點開就放翻頁鈕。高度固定住，換內容時框不會跳。
+          lg 以上卡片本來就定高，目錄只有一頁時這列沒東西可放就收掉，免得波形底下空一塊 */}
       {hasSections &&
         (openSection ? (
           // 底線與間距留在外框，浮影只包住那一行字，才會上下置中
-          <div className="flex mt-(--space-100) min-h-11">
+          <div className="flex mt-2 pb-2 min-h-[38px] border-b border-zinc-100 dark:border-zinc-800 lg:pb-0 lg:min-h-11 lg:border-b-0">
             <button
               type="button"
               onClick={() => setOpenIndex(null)}
@@ -324,30 +332,34 @@ function EpisodePreview({ episode }: { episode: EpisodeListItem }) {
               {/* 標籤是 mono、標題是內文字體，行高不同，置中會錯位，改用 baseline 對齊。標籤都是中文字，跟標題同一套字體，字級也要一樣，差 1px 上緣就會高低不齊 */}
               <span className="min-w-0 flex items-baseline gap-2">
                 {openSection.tag && (
-                  <span className="shrink-0 font-mono text-base text-brand-ochre dark:text-brand-yellow">
+                  <span className="shrink-0 font-mono text-[15px] lg:text-base text-brand-ochre dark:text-brand-yellow">
                     {openSection.tag}
                   </span>
                 )}
-                <span className="min-w-0 truncate text-base text-zinc-600 dark:text-zinc-300">
+                <span className="min-w-0 truncate text-[15px] lg:text-base text-zinc-600 dark:text-zinc-300">
                   {openSection.title}
                 </span>
               </span>
             </button>
           </div>
         ) : (
-          pages > 1 && (
-            <div className="flex items-center mt-(--space-100) min-h-11">
+          <div
+            className={`flex items-center gap-2 mt-2 pb-2 min-h-[38px] border-b border-zinc-100 dark:border-zinc-800 ${
+              pages > 1 ? 'lg:pb-0 lg:min-h-11 lg:border-b-0' : 'lg:hidden'
+            }`}
+          >
+            {pages > 1 && (
               <div className="relative z-10 ml-auto flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
                 <button
                   type="button"
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
                   disabled={page === 0}
                   aria-label="上一頁目錄"
-                  className="w-11 h-11 inline-flex items-center justify-center rounded-md disabled:opacity-30 enabled:hover:text-brand-ochre dark:enabled:hover:text-brand-yellow transition-colors"
+                  className="p-1 lg:p-0 lg:w-11 lg:h-11 lg:inline-flex lg:items-center lg:justify-center rounded-md disabled:opacity-30 enabled:hover:text-brand-ochre dark:enabled:hover:text-brand-yellow transition-colors"
                 >
                   <ChevronLeft size={16} />
                 </button>
-                <span className="font-mono tabular-nums text-sm">
+                <span className="font-mono tabular-nums text-[13px] lg:text-sm">
                   {page + 1}/{pages}
                 </span>
                 <button
@@ -355,17 +367,18 @@ function EpisodePreview({ episode }: { episode: EpisodeListItem }) {
                   onClick={() => setPage((p) => Math.min(pages - 1, p + 1))}
                   disabled={page === pages - 1}
                   aria-label="下一頁目錄"
-                  className="w-11 h-11 inline-flex items-center justify-center rounded-md disabled:opacity-30 enabled:hover:text-brand-ochre dark:enabled:hover:text-brand-yellow transition-colors"
+                  className="p-1 lg:p-0 lg:w-11 lg:h-11 lg:inline-flex lg:items-center lg:justify-center rounded-md disabled:opacity-30 enabled:hover:text-brand-ochre dark:enabled:hover:text-brand-yellow transition-colors"
                 >
                   <ChevronRight size={16} />
                 </button>
               </div>
-            </div>
-          )
+            )}
+          </div>
         ))}
 
       {/* 這一格的高度由 flex-1 決定，跟裝什麼無關：目錄、單段簡述、沒逐字稿的告示都吃同一個框 */}
-      {/* 上下留白要對稱：不然 hover 底色的下緣圓角會壓在裁切邊界上，看起來像被切掉 */}
+      {/* 上下留白要對稱：原本只有 pt-4，最後一列會緊貼著底部的分隔線，
+          hover 底色的下緣圓角也剛好壓在裁切邊界上，看起來像被切掉 */}
       <div className="flex-1 min-h-0 grid [grid-template-rows:minmax(0,1fr)] py-4">
         {/* 裡面的列用 px-2 -mx-2 讓底色往外長，裁切框要跟著讓開同樣寬度，
             否則左側 8px 會被 overflow-hidden 切掉。px 再把內容推回原位置 */}
@@ -392,9 +405,9 @@ function EpisodePreview({ episode }: { episode: EpisodeListItem }) {
         </div>
       </div>
 
-      {/* 回次跟箭頭一起釘在底部，中間用一條橫槓跟內容隔開；上方留白比卡片下緣小一階，讓這一列貼近它所屬的卡片底 */}
-      <div className="mt-auto pt-(--space-200) border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-4">
-        <div className="min-w-0 flex items-center gap-3 text-sm text-zinc-500 dark:text-zinc-400">
+      {/* 回次跟箭頭一起釘在底部，中間用一條橫槓跟內容隔開；上方留白跟卡片自己的下緣一樣寬，這一列才會落在正中間 */}
+      <div className="mt-auto pt-6 md:pt-7 lg:pt-(--space-200) border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-4">
+        <div className="min-w-0 flex items-center gap-3 text-[13px] tracking-wider lg:text-sm lg:tracking-normal text-zinc-500 dark:text-zinc-400">
           <span className="shrink-0 font-bold">{episode.episodeLabel || `第 ${episode.episodeNumber} 回`}</span>
           {episode.guest && <span className="truncate">來賓：{episode.guest}</span>}
         </div>
@@ -424,8 +437,9 @@ function SectionBrief({
   onNext?: () => void;
 }) {
   const showNav = Boolean(onPrev || onNext);
+  // 視覺 32px，用 ::before 各外擴 4px 成 40px 點擊區；兩顆間距 gap-2（8px），熱區剛好不相重疊。lg 以上直接畫成 44px
   const navButton =
-    'w-11 h-11 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 inline-flex items-center justify-center transition-[color,background-color,border-color,transform] enabled:hover:bg-brand-brown enabled:hover:text-brand-cream enabled:hover:border-transparent dark:enabled:hover:bg-brand-tan dark:enabled:hover:text-brand-ink enabled:active:scale-95 disabled:opacity-30';
+    'relative before:absolute before:-inset-1 before:content-[""] lg:before:hidden w-8 h-8 lg:w-11 lg:h-11 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 inline-flex items-center justify-center transition-[color,background-color,border-color,transform] enabled:hover:bg-brand-brown enabled:hover:text-brand-cream enabled:hover:border-transparent dark:enabled:hover:bg-brand-tan dark:enabled:hover:text-brand-ink enabled:active:scale-95 disabled:opacity-30';
 
   return (
     <div className="h-full min-h-0 flex flex-col">
@@ -436,12 +450,12 @@ function SectionBrief({
         aria-label={`看「${section.title}」這一段`}
         className="relative z-10 flex-1 min-h-48 lg:min-h-0 flex items-center px-2 py-3 -mx-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
       >
-        <p className="max-w-[34em] text-xl leading-[1.8] text-zinc-600 dark:text-zinc-300">{section.brief}</p>
+        <p className="max-w-[34em] text-[19px] leading-[1.9] lg:text-xl lg:leading-[1.8] text-zinc-600 dark:text-zinc-300">{section.brief}</p>
       </Link>
       {/* 移出 Link 外並抬到 z-10：按鈕不巢狀進連結，點偏在按鈕旁也不會穿透到底層整卡連結跳頁。
-          pb-1 留出 4px，避免外框 overflow-hidden 裁掉 focus-visible 框線 */}
+          pb-1 留出 4px，避免外框 overflow-hidden 裁掉 ::before 點擊區與 focus-visible 框線 */}
       <div className="relative z-10 pt-3 pb-1 flex items-center justify-between gap-3">
-        <span className="min-w-0 truncate font-mono tabular-nums text-xs text-zinc-500 dark:text-zinc-400">
+        <span className="min-w-0 truncate font-mono tabular-nums text-[12px] lg:text-xs text-zinc-500 dark:text-zinc-400">
           第 {index + 1} 段 / 共 {total} 段{section.time && ` · ${section.time}`}
         </span>
         {showNav && (
@@ -507,13 +521,15 @@ function MonthCalendar({
   ];
   while (cells.length % 7 !== 0) cells.push(null);
 
-  // 44px 可點，但不畫框也不鋪底：箭頭剛好落在「日」「六」兩欄的中線上，不跟月份搶
-  const stepButton = 'w-11 h-11 rounded-lg text-zinc-500 dark:text-zinc-400 inline-flex items-center justify-center transition-colors enabled:hover:bg-brand-brown enabled:hover:text-brand-cream dark:enabled:hover:bg-brand-tan dark:enabled:hover:text-brand-ink disabled:opacity-30';
+  // 視覺仍是 28px，但用 ::before 把可點範圍撐到 40px。這兩顆各在一列的兩端，
+  // 不像 SNS 圖示（gap 6px）或目錄翻頁（gap 4px）那樣擴大後會互相重疊。
+  // lg 以上是 44px 的純箭頭，不畫框，剛好落在「日」「六」兩欄的中線上
+  const stepButton = 'relative before:absolute before:-inset-1.5 before:content-[""] lg:before:hidden w-7 h-7 lg:w-11 lg:h-11 lg:border-0 lg:bg-transparent dark:lg:bg-transparent rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 inline-flex items-center justify-center transition-colors enabled:hover:bg-brand-brown enabled:hover:text-brand-cream dark:enabled:hover:bg-brand-tan dark:enabled:hover:text-brand-ink disabled:opacity-30';
 
   return (
     // 格子高度跟著寬度走，卡片太寬格子就變巨大，lg 以下限成一張手機月曆的寬度
-    <div className="h-full min-h-0 w-full max-w-md lg:max-w-none mx-auto rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-sm flex flex-col">
-      <div className="flex items-center justify-between gap-2 mb-(--space-100)">
+    <div className="h-full min-h-0 w-full max-w-96 lg:max-w-none mx-auto rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-sm flex flex-col">
+      <div className="flex items-center justify-between gap-2 mb-3 lg:mb-(--space-100)">
         <button type="button" onClick={() => onStep(-1)} disabled={!canPrev} className={stepButton} aria-label="上個月">
           <ChevronLeft size={16} />
         </button>
@@ -521,7 +537,7 @@ function MonthCalendar({
           <span className="font-bold">
             {group.year} 年 {group.month} 月
           </span>
-          <span className="font-mono tabular-nums text-xs text-zinc-500 dark:text-zinc-400">
+          <span className="font-mono tabular-nums text-[13px] lg:text-xs text-zinc-500 dark:text-zinc-400">
             {group.episodes.length} 回
           </span>
         </div>
@@ -530,7 +546,7 @@ function MonthCalendar({
         </button>
       </div>
 
-      <div className="grid grid-cols-7 gap-0.5 mb-1">
+      <div className="grid grid-cols-7 gap-1 lg:gap-0.5 mb-1">
         {WEEKDAYS.map((weekday) => (
           <div key={weekday} className="text-center text-xs text-zinc-500 dark:text-zinc-400">
             {weekday}
@@ -538,9 +554,8 @@ function MonthCalendar({
         ))}
       </div>
 
-      {/* 格子比例固定，高度不跟著視窗變形；正方形看起來會偏高，壓 6% 才像方的。
-          手機格子只有 44px 寬，維持正方形才按得準 */}
-      <div className="grid grid-cols-7 gap-0.5 shrink-0 [&>*]:aspect-square sm:[&>*]:aspect-[16/15]">
+      {/* 格子比例固定，高度不跟著視窗變形；正方形看起來會偏高，壓 6% 才像方的 */}
+      <div className="grid grid-cols-7 gap-1 lg:gap-0.5 shrink-0 [&>*]:aspect-[16/15]">
         {cells.map((day, index) => {
           if (day === null) return <div key={`blank-${index}`} />;
 
@@ -549,7 +564,7 @@ function MonthCalendar({
             return (
               <div
                 key={day}
-                className="flex items-center justify-center rounded-lg font-mono tabular-nums text-sm text-zinc-500 dark:text-zinc-400"
+                className="flex items-center justify-center rounded-lg font-mono tabular-nums text-[13px] lg:text-sm text-zinc-500 dark:text-zinc-400"
               >
                 {day}
               </div>
@@ -573,7 +588,7 @@ function MonthCalendar({
               onClick={() => onSelect(nextEpisode.id)}
               aria-pressed={isSelected}
               title={dayTitle}
-              className={`relative flex items-center justify-center rounded-lg font-mono tabular-nums text-sm font-bold transition-colors ${
+              className={`relative flex items-center justify-center rounded-lg font-mono tabular-nums text-[13px] lg:text-sm font-bold transition-colors ${
                 isSelected
                   ? 'bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink'
                   : 'bg-brand-yellow/10 dark:bg-brand-yellow/12 text-brand-brown dark:text-brand-yellow hover:bg-brand-yellow/25 dark:hover:bg-brand-yellow/25'
@@ -594,7 +609,7 @@ function MonthCalendar({
       </div>
 
       {/* 圖例緊跟著格子，看格子時順便看得到；放到最底下會被月概況隔開 */}
-      <div className="mt-(--space-100) flex items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400">
+      <div className="mt-2.5 lg:mt-(--space-100) flex items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded bg-brand-yellow/25" />
           有直播
@@ -644,13 +659,15 @@ function MonthDigest({
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col mt-(--space-150) pt-1 lg:pt-(--space-150) border-t border-zinc-100 dark:border-zinc-800">
+    <div className="flex-1 min-h-0 flex flex-col mt-3 pt-3 border-t border-zinc-100 dark:border-zinc-800">
       {/* lg 以下卡片不定高，月曆底下再接一整串長條會把預覽推出螢幕，所以這一列當成收折鈕；lg 以上永遠展開 */}
       <button
         type="button"
         onClick={toggle}
         aria-expanded={open}
-        className={`w-full min-h-11 lg:min-h-0 flex items-center justify-between gap-2 text-left tabular-nums text-xs leading-none text-zinc-500 dark:text-zinc-400 lg:pointer-events-none lg:mb-(--space-100)`}
+        className={`w-full flex items-center justify-between gap-2 text-left tabular-nums text-xs leading-none text-zinc-500 dark:text-zinc-400 lg:pointer-events-none lg:mb-(--space-100) ${
+          open ? 'mb-2.5' : ''
+        }`}
       >
         <span>
           {[
@@ -664,7 +681,7 @@ function MonthDigest({
         <ChevronDown size={14} className={`shrink-0 lg:hidden transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
-      {/* 手機展開時一條 44px 好按；lg 以上長條想要 28px，位置不夠就一起壓扁；回數少的月份從上面排起，空白留在底下，不讓長條浮在半空 */}
+      {/* 長條想要 28px，位置不夠就一起壓扁；回數少的月份從上面排起，空白留在底下，不讓長條浮在半空 */}
       <div className={`flex-1 min-h-0 overflow-y-auto -mr-1 pr-1 flex-col lg:flex ${open ? 'flex' : 'hidden'}`}>
         {[...group.episodes].reverse().map((episode) => {
           const minutes = episode.durationMinutes ?? 0;
@@ -680,7 +697,7 @@ function MonthDigest({
               onClick={() => onSelect(episode.id)}
               aria-pressed={isSelected}
               title={rowTitle}
-              className="group w-full flex-none h-11 lg:h-auto lg:flex-[0_1_28px] lg:min-h-[16px] flex items-center gap-3"
+              className="group w-full flex-[0_1_28px] min-h-[16px] flex items-center gap-3"
             >
               <span
                 className={`w-7 shrink-0 text-left font-mono tabular-nums text-xs transition-colors ${
@@ -753,63 +770,66 @@ function EpisodeRow({ episode, isSelected }: { episode: EpisodeListItem; isSelec
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
   const hasSections = episode.sections.length > 0;
-  const hasTopics = episode.topics.length > 0;
   const meta = metaOf(episode);
   const duration = formatDuration(episode.durationMinutes);
   const open = hasSections && (hovered || pinned);
   // 亮色選取列有淡金底，zinc-500 疊上去只剩 4.3:1，深一階才過 4.5
-  const muted = `${isSelected ? 'text-zinc-600' : 'text-zinc-500'} dark:text-zinc-400`;
+  const muted = isSelected ? 'lg:text-zinc-600' : 'lg:text-zinc-500';
 
   return (
-    // 列與列靠留白分開，不畫線。左右負邊距讓選取底色往外長，文字左緣才會跟月份標題同一條線
     <div
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={`-mx-(--space-100) sm:-mx-(--space-150) px-(--space-100) sm:px-(--space-150) rounded-xl transition-colors ${
+      // lg 以上列與列靠留白分開，不畫線；負邊距讓選取底色往外長，文字左緣才對齊
+      className={`border-b border-zinc-100 dark:border-zinc-800/80 lg:border-b-0 lg:-mx-(--space-150) lg:px-(--space-150) lg:rounded-xl transition-colors ${
         isSelected
           ? 'bg-brand-yellow/10 dark:bg-zinc-900 shadow-[inset_2px_0_0_var(--color-brand-brown)] dark:shadow-[inset_2px_0_0_var(--color-brand-tan)]'
           : 'hover:bg-brand-yellow/5 dark:hover:bg-zinc-900'
       }`}
     >
-      <div className="flex items-center gap-(--space-100)">
-        {/* 桌機三欄：日期｜話題（底下是次要資訊）｜時長。
-            手機：日期、次要資訊、時長同一行，話題換到下面，只放兩個、一行一個，太長就截斷 */}
+      <div className="flex items-center gap-1 lg:gap-(--space-100)">
         <Link
           href={`/episodes/${episode.id}`}
-          className="flex-1 min-w-0 grid grid-cols-[auto_minmax(0,1fr)_auto] sm:grid-cols-[5rem_minmax(0,1fr)_auto] items-baseline gap-x-(--space-100) gap-y-(--space-050) py-(--space-150) rounded-xl"
+          className="group flex flex-1 flex-wrap lg:grid lg:grid-cols-[5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 lg:gap-x-(--space-100) gap-y-1 min-w-0 px-2 sm:px-3 lg:px-0 py-3 rounded-xl"
         >
-          <span className="col-start-1 row-start-1 font-mono tabular-nums text-sm sm:text-base text-zinc-600 dark:text-zinc-300">
+          <span className="w-[4.2rem] lg:w-auto shrink-0 font-mono tabular-nums text-sm lg:text-base font-medium lg:font-normal text-zinc-700 lg:text-zinc-600 dark:text-zinc-300">
             {monthDay(episode.date)}
-            <span className={`ml-1 text-xs ${muted}`}>{weekdayOf(episode.date)}</span>
+            <span className={`ml-1 text-xs font-normal text-zinc-600 ${muted} dark:text-zinc-400`}>
+              {weekdayOf(episode.date)}
+            </span>
           </span>
 
-          {hasTopics && (
-            <span className="row-start-2 col-span-3 sm:row-start-1 sm:col-start-2 sm:col-span-1 min-w-0 flex flex-col sm:flex-row text-base font-medium text-zinc-900 dark:text-zinc-50">
-              {episode.topics.map((topic, index) => (
-                <span
-                  key={topic}
-                  className={`min-w-0 truncate ${index > 0 ? "sm:before:content-['／'] sm:before:text-zinc-400 dark:sm:before:text-zinc-500" : ''} ${index > 1 ? 'hidden sm:block' : ''}`}
-                >
-                  {topic}
-                </span>
-              ))}
-            </span>
-          )}
-
-          <span
-            className={`col-start-2 row-start-1 ${hasTopics ? 'sm:row-start-2' : ''} min-w-0 flex flex-wrap items-baseline gap-x-(--space-100) text-xs tabular-nums ${muted}`}
-          >
-            <span className="shrink-0">{episode.episodeLabel || `第 ${episode.episodeNumber} 回`}</span>
-            {episode.guest && (
-              <span className="shrink-0 font-bold text-brand-brown dark:text-brand-yellow">
-                來賓：{episode.guest}
+          {/* 桌機：日期右邊第一行話題、第二行次要資訊。
+              手機：次要資訊跟日期同一行，話題換到下面，只放兩個、一行一個，太長就截斷。
+              lg 以上：時長從次要資訊裡拿出來，靠右自成一欄，上下才比得出長短 */}
+          <span className="contents sm:flex sm:flex-1 sm:min-w-0 sm:flex-col sm:gap-1 lg:contents">
+            {episode.topics.length > 0 && (
+              <span className="order-last sm:order-none lg:col-start-2 lg:row-start-1 basis-full sm:basis-auto min-w-0 flex flex-col sm:flex-row gap-y-0.5 text-[15px] leading-snug lg:text-base lg:leading-6 font-medium text-zinc-800 dark:text-zinc-100 lg:text-zinc-900 dark:lg:text-zinc-50">
+                {episode.topics.map((topic, index) => (
+                  <span
+                    key={topic}
+                    className={`min-w-0 truncate ${index > 0 ? "sm:before:content-['／'] sm:before:text-zinc-400 dark:sm:before:text-zinc-500" : ''} ${index > 1 ? 'hidden sm:block' : ''}`}
+                  >
+                    {topic}
+                  </span>
+                ))}
               </span>
             )}
-            <span>{meta || (duration ? '' : NO_SUMMARY)}</span>
+
+            <span className={`lg:col-start-2 ${episode.topics.length > 0 ? 'lg:row-start-2' : 'lg:row-start-1'} flex-1 sm:flex-none min-w-0 flex flex-wrap items-baseline gap-x-1.5 sm:gap-x-2 text-[11px] sm:text-xs tabular-nums text-zinc-500 ${muted} dark:text-zinc-400`}>
+              <span className="shrink-0">{episode.episodeLabel || `第 ${episode.episodeNumber} 回`}</span>
+              {episode.guest && (
+                <span className="shrink-0 font-bold text-brand-brown dark:text-brand-yellow">
+                  來賓：{episode.guest}
+                </span>
+              )}
+              <span className="lg:hidden">{[duration, meta].filter(Boolean).join(' · ') || NO_SUMMARY}</span>
+              <span className="hidden lg:inline">{meta || (duration ? '' : NO_SUMMARY)}</span>
+            </span>
           </span>
 
           {duration && (
-            <span className={`col-start-3 row-start-1 text-right whitespace-nowrap tabular-nums text-xs sm:text-sm ${muted}`}>
+            <span className={`hidden lg:block lg:col-start-3 lg:row-start-1 text-right whitespace-nowrap tabular-nums text-sm ${muted} dark:text-zinc-400`}>
               {duration}
             </span>
           )}
@@ -823,16 +843,16 @@ function EpisodeRow({ episode, isSelected }: { episode: EpisodeListItem; isSelec
             onBlur={() => setHovered(false)}
             aria-expanded={open}
             aria-label={open ? '收合段落目錄' : '展開段落目錄'}
-            className="shrink-0 w-11 h-11 -mr-(--space-100) rounded-lg inline-flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-brand-ochre dark:hover:text-brand-yellow hover:bg-brand-yellow/10 dark:hover:bg-zinc-800 transition-colors"
+            className="shrink-0 w-8 h-8 mr-1 lg:w-11 lg:h-11 lg:-mr-(--space-100) rounded-lg inline-flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-brand-ochre dark:hover:text-brand-yellow hover:bg-brand-yellow/10 dark:hover:bg-zinc-800 transition-colors"
           >
             <ChevronDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
           </button>
         )}
       </div>
 
-      {/* 縮排＝日期欄 5rem＋欄距，段落目錄的左緣對齊話題 */}
       {open && (
-        <div className="pb-(--space-200) sm:pl-[calc(5rem+var(--space-100))]">
+        // lg 的縮排＝日期欄 5rem＋欄距，段落目錄左緣對齊話題
+        <div className="px-2 sm:px-3 lg:px-0 pb-4 pl-2 sm:pl-[5.2rem] lg:pl-[calc(5rem+var(--space-100))]">
           <SectionList sections={episode.sections} />
         </div>
       )}
@@ -878,7 +898,7 @@ export default function HomeEpisodeList({ episodes }: { episodes: EpisodeListIte
   const currentMonth = months[Math.min(monthIndex, months.length - 1)];
 
   return (
-    <div className="mb-20 flex flex-col gap-(--space-600)">
+    <div className="max-w-4xl lg:max-w-none mx-auto mb-20 flex flex-col gap-10 lg:gap-(--space-600)">
       {/* 卡片高度寫死：目錄與簡述在同一個框裡換面，框不跟著內容變形 */}
       {showCalendar && (
         <section className="grid gap-4 lg:h-[calc(100svh-7.75rem)] lg:min-h-[34rem] lg:max-h-[44rem] lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_24rem] items-stretch">
@@ -900,26 +920,26 @@ export default function HomeEpisodeList({ episodes }: { episodes: EpisodeListIte
 
       <section>
         <SectionTitle note={`共 ${episodes.length} 回`}>全部紀錄</SectionTitle>
-        <div className="flex flex-col gap-(--space-500) lg:gap-(--space-600)">
+        <div className="flex flex-col gap-8 lg:gap-(--space-600)">
           {groups.map((group) => (
             // 寬螢幕把月份移到左欄並跟著捲動，往下翻時隨時知道在哪個月；窄螢幕月份疊在上面
             <div key={group.key} className="lg:grid lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-x-(--space-400)">
-              <div className="lg:sticky lg:top-24 lg:self-start flex lg:flex-col items-baseline gap-x-(--space-150) gap-y-(--space-050) mb-(--space-100) lg:mb-0 lg:pt-2">
-                <span className="text-xl lg:text-2xl font-bold whitespace-nowrap">
+              <div className="flex items-baseline gap-3 pb-2 mb-1 border-b border-zinc-200 dark:border-zinc-800 lg:sticky lg:top-24 lg:self-start lg:flex-col lg:gap-(--space-050) lg:pt-2 lg:pb-0 lg:mb-0 lg:border-b-0">
+                <span className="font-bold lg:text-2xl lg:whitespace-nowrap">
                   {group.year} 年 {group.month} 月
                 </span>
-                <span className="font-mono tabular-nums text-sm text-zinc-500 dark:text-zinc-400">
+                <span className="font-mono tabular-nums text-[13px] lg:text-sm text-zinc-500 dark:text-zinc-400">
                   {group.episodes.length} 回
                 </span>
               </div>
               <div className="min-w-0">
-              {group.episodes.map((episode) => (
-                <EpisodeRow
-                  key={episode.id}
-                  episode={episode}
-                  isSelected={showCalendar && episode.id === selected.id}
-                />
-              ))}
+                {group.episodes.map((episode) => (
+                  <EpisodeRow
+                    key={episode.id}
+                    episode={episode}
+                    isSelected={showCalendar && episode.id === selected.id}
+                  />
+                ))}
               </div>
             </div>
           ))}
