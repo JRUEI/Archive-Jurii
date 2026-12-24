@@ -200,12 +200,11 @@ export default function TranscriptMode({
       // 定位後的底部對齊字幕群底下空白的中間 (window.scrollY + window.innerHeight = midBlankY)
       let targetScrollY = midBlankY - window.innerHeight;
 
-      // 安全限制：若視窗極高，最多只往上捲至播放器頂部（與 sticky navbar 保持 16px 間隔）
+      // 安全限制：若視窗極高，最多只往上捲至播放器頂部（與站頂固定列的間隔由播放器的 scroll-margin-top 決定）
       if (playerEl) {
         const playerRect = playerEl.getBoundingClientRect();
         const playerTop = window.scrollY + playerRect.top;
-        const navbarHeight = 64;
-        const minScrollY = playerTop - navbarHeight - 16;
+        const minScrollY = playerTop - parseFloat(getComputedStyle(playerEl).scrollMarginTop);
         if (targetScrollY < minScrollY) {
           targetScrollY = minScrollY;
         }
@@ -544,8 +543,8 @@ export default function TranscriptMode({
     <div className={active ? 'w-full' : 'hidden'}>
       {/* 劇院居中主容器 */}
       {/* 有影片時整塊（播放器起算）至少撐到視窗高：捲到最底時影片剛好能貼在固定列正下方。
-          72px＝固定列 65px＋7px 空隙，112px＝72px＋EpisodeViewer 的 py-10 底距；lvh 取最大視窗高，行動版網址列收起時也不會差一截 */}
-      <div className={`max-w-4xl mx-auto flex flex-col gap-4 ${videoId ? 'min-h-[calc(100lvh-112px)]' : ''}`}>
+          扣掉的是固定列（--header-h）＋7px 空隙＋EpisodeViewer 的 py-10 底距 40px；lvh 取最大視窗高，行動版網址列收起時也不會差一截 */}
+      <div className={`max-w-4xl mx-auto flex flex-col gap-4 ${videoId ? 'min-h-[calc(100lvh-var(--header-h)-47px)]' : ''}`}>
 
         {/* 1. 居中 YouTube 播放器 (16:9)，底下接字幕設定列。
             字幕疊層預設關閉；開了也是 pointer-events-none，影片上的操作與時間軸都不受影響。
@@ -555,7 +554,7 @@ export default function TranscriptMode({
             <div
               id="transcript-player-stage"
               ref={theaterRef}
-              className={`@container scroll-mt-20 relative w-full aspect-video bg-black rounded-3xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl [&:fullscreen]:rounded-none [&:fullscreen]:border-0 ${landscape ? 'stage-landscape' : ''}`}
+              className={`@container scroll-mt-[calc(var(--header-h)+15px)] relative w-full aspect-video bg-black rounded-3xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl [&:fullscreen]:rounded-none [&:fullscreen]:border-0 ${landscape ? 'stage-landscape' : ''}`}
             >
               <div id="transcript-yt-player" className="w-full h-full"></div>
               {subtitle.on && (

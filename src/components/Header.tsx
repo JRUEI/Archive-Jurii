@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useTheme } from 'next-themes';
 import { usePathname } from 'next/navigation';
-import { Settings, PlayCircle, Radio, Users, Link2, Newspaper } from 'lucide-react';
-import { useEffect, useState, useRef } from 'react';
+import { ArrowUpRight, ChevronDown, Radio, Settings } from 'lucide-react';
+import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react';
 import { useFocusMode } from './FocusModeProvider';
 import { useHomeLayout } from './HomeLayoutProvider';
 import { useHydrated } from '@/lib/client-state';
@@ -13,8 +13,142 @@ import type { MemberSns } from '@/lib/members';
 
 const PLAYLIST_URL = 'https://www.youtube.com/playlist?list=PLlymhAaiVUgSg8_nmjqRDYykXz0x5SFcV';
 
-const SNS_CLASS =
-  'w-10 h-10 lg:w-11 lg:h-11 shrink-0 inline-flex items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 hover:text-brand-cream hover:bg-brand-brown dark:hover:text-brand-ink dark:hover:bg-brand-tan transition-colors';
+const PAGES = [
+  // 單集頁屬於「全部紀錄」底下
+  { href: '/', label: '全部紀錄', childPath: '/episodes/' },
+  { href: '/articles', label: '報導・訪談', childPath: '/articles/' },
+  { href: '/members', label: '≒JOY 成員', childPath: '/members/' },
+];
+
+// 點擊範圍 44px，看得見的底色由 before 畫，上下各縮 4px
+const PILL_CLASS =
+  'relative isolate h-11 shrink-0 inline-flex items-center justify-center rounded-full text-sm font-bold whitespace-nowrap cursor-pointer transition-colors before:absolute before:inset-x-0 before:inset-y-1 before:-z-10 before:rounded-full before:transition-colors focus-visible:-outline-offset-2';
+const PILL_IDLE_CLASS =
+  'text-zinc-600 dark:text-zinc-400 hover:text-foreground hover:before:bg-zinc-100 dark:hover:before:bg-zinc-800 aria-expanded:text-foreground aria-expanded:before:bg-zinc-100 dark:aria-expanded:before:bg-zinc-800';
+const PILL_CURRENT_CLASS =
+  'text-brand-brown dark:text-brand-yellow before:bg-brand-yellow/14 dark:before:bg-brand-yellow/20';
+
+const MENU_ITEM_CLASS =
+  'flex w-full min-h-11 items-center gap-(--space-150) px-(--space-150) rounded-lg text-sm font-bold cursor-pointer transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800';
+const MENU_HEADING_CLASS =
+  'px-(--space-150) pt-(--space-100) pb-(--space-050) text-xs font-bold text-zinc-600 dark:text-zinc-400';
+
+function SiteNav({ pathname, className }: { pathname: string; className: string }) {
+  return (
+    <nav aria-label="站內頁面" className={className}>
+      {PAGES.map(({ href, label, childPath }) => {
+        // 本頁標 page，底下的內頁（單集、單篇、專題）標 true
+        const current = pathname === href ? 'page' : pathname.startsWith(childPath) ? 'true' : undefined;
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={current}
+            className={`${PILL_CLASS} px-(--space-150) ${current ? PILL_CURRENT_CLASS : PILL_IDLE_CLASS}`}
+          >
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function ExternalItem({ href, label, name, icon }: { href: string; label: string; name: string; icon: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${name}（另開分頁）`}
+      className={`${MENU_ITEM_CLASS} focus-visible:-outline-offset-2`}
+    >
+      {icon}
+      {label}
+      <ArrowUpRight size={14} aria-hidden="true" className="ml-auto shrink-0 text-zinc-600 dark:text-zinc-400" />
+    </a>
+  );
+}
+
+function SettingSwitch({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
+  return (
+    // 真正的 checkbox 看不見，焦點框改畫在整列上
+    <label className={`${MENU_ITEM_CLASS} relative justify-between has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-brand-ochre`}>
+      {label}
+      <input type="checkbox" role="switch" className="peer sr-only" checked={checked} onChange={onChange} />
+      <span
+        aria-hidden="true"
+        className="relative h-6 w-11 shrink-0 rounded-full bg-zinc-500 transition-colors peer-checked:bg-brand-ochre after:absolute after:left-1 after:top-1 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5 dark:peer-checked:after:bg-brand-ink"
+      />
+    </label>
+  );
+}
+
+// 按鈕＋下拉面板。面板對齊外層那一列（relative）的右緣，所以這裡的包裝不能設 relative
+function HeaderMenu({ id, label, className, trigger, children }: { id: string; label: string; className: string; trigger: (open: boolean) => ReactNode; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  const closeAndReturnFocus = () => {
+    setOpen(false);
+    buttonRef.current?.focus({ preventScroll: true });
+  };
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Element;
+      if (wrapperRef.current?.contains(target)) return;
+      setOpen(false);
+      // 點到別的按鈕或連結時，焦點留給對方；點空白處才還給選單按鈕（等瀏覽器處理完這次點擊的焦點）
+      if (!target.closest('a, button, input, select, textarea, label, [tabindex]')) {
+        setTimeout(() => buttonRef.current?.focus({ preventScroll: true }), 0);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeAndReturnFocus();
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
+  // Tab 走出選單就收起來
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+  };
+
+  return (
+    <div ref={wrapperRef} onBlur={handleBlur}>
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-controls={id}
+        aria-label={label}
+        title={label}
+        className={`${PILL_CLASS} ${PILL_IDLE_CLASS} ${className}`}
+      >
+        {trigger(open)}
+      </button>
+      <div
+        id={id}
+        hidden={!open}
+        onClick={(event) => { if ((event.target as Element).closest('a')) closeAndReturnFocus(); }}
+        className="absolute right-0 top-full mt-(--space-050) w-68 max-w-full max-h-[calc(100dvh-var(--header-h)-var(--space-100))] overflow-y-auto overscroll-contain p-(--space-100) bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-xl"
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
 
 export default function Header({ hostSns }: { hostSns?: MemberSns }) {
   const { theme, setTheme } = useTheme();
@@ -22,206 +156,90 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
   const { showCalendar, setShowCalendar } = useHomeLayout();
   const pathname = usePathname();
   const isHome = pathname === '/';
-  const isMembers = pathname === '/members';
-  const isArticles = pathname === '/articles' || pathname.startsWith('/articles/');
-  
   const mounted = useHydrated();
-  const [isOpen, setIsOpen] = useState(false);
-  const [linksOpen, setLinksOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const linksRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    // 點到選單外面就收起來（設定、連結兩個選單各管各的）
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node;
-      if (dropdownRef.current && !dropdownRef.current.contains(target)) setIsOpen(false);
-      if (linksRef.current && !linksRef.current.contains(target)) setLinksOpen(false);
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  // 主持人 SNS：桌機塞在右上的圓鈕；手機放不下，跟影片清單一起收進「連結」選單
   const snsItems = hostSns
     ? [
         { href: hostSns.x, label: 'X', icon: <XIcon size={16} /> },
         { href: hostSns.instagram, label: 'Instagram', icon: <InstagramIcon size={16} /> },
         ...(hostSns.tiktok ? [{ href: hostSns.tiktok, label: 'TikTok', icon: <TikTokIcon size={16} /> }] : []),
-        { href: hostSns.showroom, label: 'SHOWROOM', icon: <Radio size={16} /> },
+        { href: hostSns.showroom, label: 'SHOWROOM', icon: <Radio size={16} aria-hidden="true" /> },
       ]
     : [];
-  const menuLinks = [
-    { href: PLAYLIST_URL, label: '影片清單', icon: <YouTubeIcon size={16} /> },
-    ...snsItems,
-  ];
+
+  // 左右內距跟著各頁的內文走，站名、站內頁文字和內文才會在同一條左緣
+  const gutterClass = isHome ? 'px-6' : pathname.startsWith('/episodes/') ? 'px-4 lg:px-6' : 'px-4 sm:px-6';
 
   return (
     <>
-    <nav className="w-full border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl sticky top-0 z-[var(--z-sticky)]">
-      <div className="max-w-6xl mx-auto px-6">
-        <div className="relative max-w-4xl lg:max-w-none mx-auto h-16 flex items-center justify-between">
-        <Link href="/" className="shrink-0 text-base sm:text-lg md:text-2xl lg:leading-[44px] font-black tracking-tight whitespace-nowrap">
-          逢田 珠里依の{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-yellow to-brand-brown">
-            SHOWROOM
-          </span>
-        </Link>
+      <header className="w-full h-(--header-h) border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl sticky top-0 z-[var(--z-sticky)]">
+        <div className={`max-w-6xl h-full mx-auto ${gutterClass}`}>
+          <div className="relative max-w-4xl lg:max-w-none h-full mx-auto flex items-center">
+            <Link href="/" className="shrink-0 h-11 inline-flex items-center text-base min-[45rem]:text-lg lg:text-2xl font-black tracking-tight whitespace-nowrap">
+              <span>
+                逢田 珠里依の{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-yellow to-brand-brown">
+                  SHOWROOM
+                </span>
+              </span>
+            </Link>
+            {isHome && (
+              <p className="hidden lg:block ml-(--space-150) text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                非公式內容紀錄
+              </p>
+            )}
 
-        {/* 副標：對整列置中，窗寬不夠就不顯示（會撞到左邊標題） */}
-        {isHome && (
-          <p className="hidden lg:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-xs text-zinc-500 dark:text-zinc-400 whitespace-nowrap pointer-events-none">
-            非公式內容紀錄
-          </p>
-        )}
-        <div className="flex gap-1.5 sm:gap-2 items-center font-medium text-sm">
-          {snsItems.length > 0 && (
-            <div className="hidden md:flex items-center gap-1 mr-1">
-              {snsItems.map((item) => (
-                <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" title={`逢田珠里依 ${item.label}`} aria-label={`逢田珠里依 ${item.label}`} className={SNS_CLASS}>
-                  {item.icon}
-                </a>
-              ))}
-            </div>
-          )}
-          <Link
-            href="/members"
-            className={`group h-10 lg:h-11 inline-flex items-center justify-center px-3 lg:px-3.5 rounded-full font-bold transition-all shadow-sm hover:shadow-md hover:shadow-brand-yellow/10 ${
-              isMembers
-                ? 'bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink'
-                : 'bg-brand-yellow/10 dark:bg-brand-yellow/20 text-brand-brown dark:text-brand-yellow hover:bg-brand-yellow/20 dark:hover:bg-brand-yellow/30'
-            }`}
-          >
-            <Users size={16} className="shrink-0" />
-            <span className="grid grid-cols-[0fr] group-hover:grid-cols-[1fr] group-focus-visible:grid-cols-[1fr] transition-[grid-template-columns] duration-300 ease-out">
-              <span className="overflow-hidden whitespace-nowrap tracking-wide">
-                <span className="block pl-1.5">≒JOY 成員</span>
-              </span>
-            </span>
-          </Link>
-          {/* 手機放不下第四顆圓鈕，收進「連結」選單 */}
-          <Link
-            href="/articles"
-            className={`group h-10 lg:h-11 hidden md:inline-flex items-center justify-center px-3 lg:px-3.5 rounded-full font-bold transition-all shadow-sm hover:shadow-md hover:shadow-brand-yellow/10 ${
-              isArticles
-                ? 'bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink'
-                : 'bg-brand-yellow/10 dark:bg-brand-yellow/20 text-brand-brown dark:text-brand-yellow hover:bg-brand-yellow/20 dark:hover:bg-brand-yellow/30'
-            }`}
-          >
-            <Newspaper size={16} className="shrink-0" />
-            <span className="grid grid-cols-[0fr] group-hover:grid-cols-[1fr] group-focus-visible:grid-cols-[1fr] transition-[grid-template-columns] duration-300 ease-out">
-              <span className="overflow-hidden whitespace-nowrap tracking-wide">
-                <span className="block pl-1.5">報導・訪談</span>
-              </span>
-            </span>
-          </Link>
-          <a
-            href={PLAYLIST_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group h-10 lg:h-11 hidden md:inline-flex items-center justify-center px-3 lg:px-3.5 bg-red-100 text-red-800 dark:bg-red-500/30 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-500/40 rounded-full font-bold transition-all shadow-sm hover:shadow-md hover:shadow-red-500/10"
-          >
-            <PlayCircle size={16} className="shrink-0" />
-            <span className="grid grid-cols-[0fr] group-hover:grid-cols-[1fr] group-focus-visible:grid-cols-[1fr] transition-[grid-template-columns] duration-300 ease-out">
-              <span className="overflow-hidden whitespace-nowrap tracking-wide">
-                <span className="block pl-1.5">影片清單</span>
-              </span>
-            </span>
-          </a>
-          {/* 手機：影片清單換成「連結」鈕，點開由上到下列出 YouTube 清單與主持人的 SNS */}
-          <div className="relative md:hidden" ref={linksRef}>
-            <button
-              type="button"
-              onClick={() => setLinksOpen(!linksOpen)}
-              aria-expanded={linksOpen}
-              aria-label="連結"
-              title="連結"
-              className={`w-10 h-10 flex items-center justify-center rounded-full font-bold transition-all shadow-sm ${linksOpen ? 'bg-red-200 text-red-900 dark:bg-red-500/50 dark:text-red-200' : 'bg-red-100 text-red-800 dark:bg-red-500/30 dark:text-red-300'}`}
-            >
-              <Link2 size={18} />
-            </button>
-            <div className={`absolute top-full right-0 mt-2 w-48 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-xl z-50 origin-top-right transition-all duration-200 p-2 ${linksOpen ? 'opacity-100 scale-100 visible' : 'opacity-0 scale-95 invisible'}`}>
-              <div className="flex flex-col gap-1">
-                <Link
-                  href="/articles"
-                  onClick={() => setLinksOpen(false)}
-                  className="flex items-center gap-3 p-2 rounded-lg text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 hover:text-brand-ochre dark:hover:text-brand-yellow transition-colors"
-                >
-                  <span className="w-5 shrink-0 inline-flex justify-center"><Newspaper size={16} /></span>
-                  報導・訪談
-                </Link>
-                {menuLinks.map((item) => (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setLinksOpen(false)}
-                    className="flex items-center gap-3 p-2 rounded-lg text-sm font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 hover:text-brand-ochre dark:hover:text-brand-yellow transition-colors"
-                  >
-                    <span className="w-5 shrink-0 inline-flex justify-center">{item.icon}</span>
-                    {item.label}
-                  </a>
-                ))}
-              </div>
+            <SiteNav pathname={pathname} className="hidden min-[45rem]:flex ml-auto mr-(--space-150) lg:mr-7" />
+
+            <div className="flex items-center gap-(--space-050) lg:gap-(--space-150) max-[45rem]:ml-auto">
+              <HeaderMenu
+                id="header-external-menu"
+                label="外部連結"
+                className="gap-1.5 px-(--space-150)"
+                trigger={(open) => (
+                  <>
+                    <span>外部<span className="hidden lg:inline">連結</span></span>
+                    <ChevronDown size={14} aria-hidden="true" className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+                  </>
+                )}
+              >
+                {snsItems.length > 0 && (
+                  <>
+                    <p className={MENU_HEADING_CLASS}>逢田珠里依的官方帳號</p>
+                    {snsItems.map((item) => (
+                      <ExternalItem key={item.label} {...item} name={`逢田珠里依 ${item.label}`} />
+                    ))}
+                  </>
+                )}
+                <p className={MENU_HEADING_CLASS}>直播存檔</p>
+                <ExternalItem href={PLAYLIST_URL} label="YouTube 影片清單" name="YouTube 影片清單" icon={<YouTubeIcon size={16} />} />
+              </HeaderMenu>
+
+              <HeaderMenu
+                id="header-settings-menu"
+                label="設定"
+                className="w-11 before:inset-x-1"
+                trigger={(open) => <Settings size={20} aria-hidden="true" className={open ? 'animate-spin-slow' : ''} />}
+              >
+                <p className={MENU_HEADING_CLASS}>排版與主題設定</p>
+                {isHome ? (
+                  <SettingSwitch label="月曆選日區" checked={showCalendar} onChange={() => setShowCalendar(!showCalendar)} />
+                ) : (
+                  <SettingSwitch label="發光特效" checked={isFocusMode} onChange={toggleFocusMode} />
+                )}
+                <SettingSwitch label="亮色主題" checked={mounted && theme === 'light'} onChange={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
+              </HeaderMenu>
             </div>
           </div>
-          {mounted && (
-            <div className="relative" ref={dropdownRef}>
-              <button
-                onClick={() => setIsOpen(!isOpen)}
-                className={`w-10 h-10 lg:w-11 lg:h-11 flex items-center justify-center rounded-full transition-all shadow-sm hover:shadow-md ${isOpen ? 'bg-brand-yellow text-white shadow-brand-yellow/20' : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-brand-yellow dark:hover:text-brand-yellow hover:bg-brand-yellow/10 dark:hover:bg-brand-yellow/20'}`}
-                title="設定"
-                aria-label="Toggle Settings"
-              >
-                <Settings size={20} className={isOpen ? "animate-spin-slow" : ""} />
-              </button>
-              
-              {/* Dropdown Menu */}
-              <div className={`absolute top-full right-0 mt-2 w-56 sm:w-64 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-xl z-50 origin-top-right transition-all duration-200 p-2 sm:p-3 ${isOpen ? 'opacity-100 scale-100 visible' : 'opacity-0 scale-95 invisible'}`}>
-                  <div className="px-3 pb-2 pt-1 border-b border-zinc-100 dark:border-zinc-800 mb-2">
-                      <span className="text-xs font-black text-zinc-500 dark:text-zinc-400 tracking-wider">排版與主題設定</span>
-                  </div>
-                  
-                  <div className="flex flex-col gap-1">
-                      {isHome && (
-                        <label className="flex lg:min-h-11 justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 p-2 rounded-lg transition-colors">
-                            <span className="text-sm font-bold transition-colors text-zinc-700 dark:text-zinc-300 group-hover:text-brand-ochre dark:group-hover:text-brand-yellow">月曆選日區</span>
-                            <div className="relative">
-                                <input type="checkbox" className="sr-only" checked={showCalendar} onChange={() => setShowCalendar(!showCalendar)} />
-                                <div className={`block w-10 sm:w-11 h-6 rounded-full shadow-inner transition-colors duration-300 ${showCalendar ? 'bg-brand-yellow' : 'bg-zinc-200 dark:bg-zinc-700'}`}></div>
-                                <div className={`absolute top-1 bg-white w-4 h-4 rounded-full shadow transition-all duration-300 ease-in-out ${showCalendar ? 'left-[calc(100%-1.25rem)] sm:left-[calc(100%-1.25rem)]' : 'left-1'}`}></div>
-                            </div>
-                        </label>
-                      )}
-
-                      {!isHome && (
-                        <label className="flex lg:min-h-11 justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 p-2 rounded-lg transition-colors">
-                            <span className="text-sm font-bold transition-colors text-zinc-700 dark:text-zinc-300 group-hover:text-brand-ochre dark:group-hover:text-brand-yellow">發光特效</span>
-                            <div className="relative">
-                                <input type="checkbox" className="sr-only" checked={isFocusMode} onChange={toggleFocusMode} />
-                                <div className={`block w-10 sm:w-11 h-6 rounded-full shadow-inner transition-colors duration-300 ${isFocusMode ? 'bg-brand-yellow' : 'bg-zinc-200 dark:bg-zinc-700'}`}></div>
-                                <div className={`absolute top-1 bg-white w-4 h-4 rounded-full shadow transition-all duration-300 ease-in-out ${isFocusMode ? 'left-[calc(100%-1.25rem)] sm:left-[calc(100%-1.25rem)]' : 'left-1'}`}></div>
-                            </div>
-                        </label>
-                      )}
-
-                      <label className={`flex lg:min-h-11 justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 p-2 rounded-lg transition-colors ${isHome ? 'border-t border-zinc-100 dark:border-zinc-800 mt-1 pt-2' : ''}`}>
-                          <span className="text-sm font-bold transition-colors text-zinc-700 dark:text-zinc-300 group-hover:text-brand-ochre dark:group-hover:text-brand-yellow">亮色主題</span>
-                          <div className="relative">
-                              <input type="checkbox" className="sr-only" checked={theme === 'light'} onChange={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
-                              <div className={`block w-10 sm:w-11 h-6 rounded-full shadow-inner transition-colors duration-300 ${theme === 'light' ? 'bg-amber-400' : 'bg-zinc-200 dark:bg-zinc-700'}`}></div>
-                              <div className={`absolute top-1 bg-white w-4 h-4 rounded-full shadow transition-all duration-300 ease-in-out ${theme === 'light' ? 'left-[calc(100%-1.25rem)] sm:left-[calc(100%-1.25rem)]' : 'left-1'}`}></div>
-                          </div>
-                      </label>
-                  </div>
-              </div>
-            </div>
-          )}
         </div>
+      </header>
+
+      {/* 手機放不下一列，站內頁排在站名下面、跟著頁面捲走。往左推一個按鈕內距，讓文字（不是底色）對齊左緣 */}
+      <div className="min-[45rem]:hidden border-b border-zinc-200 dark:border-zinc-800">
+        <div className={gutterClass}>
+          <SiteNav pathname={pathname} className="flex -ml-(--space-150)" />
         </div>
       </div>
-    </nav>
     </>
   );
 }
