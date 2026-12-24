@@ -9,8 +9,7 @@
 
 ## 2. Auto-review (人工審核點)
 在 Antigravity 系統中，為了落實安全，以下操作會強制進入 pending 狀態，等待使用者批准（Approve）或拒絕（Reject）：
-* **任何終端機指令 (`run_command`)**：包含但不限於 `npm install`、`npm run build`、`git commit` 等，AI 只能**提案**，實際執行權在使用者手上。
-* **高風險修改**：若涉及大規模重構核心架構（如更改 Next.js App Router 路由結構），AI 必須先提交 `implementation_plan.md` 供使用者審查，核准後才可修改。
+* **高風險修改**：若涉及大規模重構核心架構（如更改 Next.js App Router 路由結構），AI 必須先用 `docs/demos/` 底下的 HTML 呈現方案供使用者審查，核准後才可修改。
 
 ## 3. 網站維護邊界
 * **段落格式與切段規則**：製作或重切集數檔一律照 `docs/episode-workflow.md`，每段標題帶開始時間碼，話題講滿 60 秒才開新段。
@@ -20,4 +19,4 @@
 
 ## 4. 展現形式的絕對原則 (HTML Demo vs Markdown)
 * **嚴禁使用 Markdown 企劃書/報告**：遇到需要展示規劃、架構或資料庫概念時，**絕對禁止**產出 `implementation_plan.md` 或是任何 Markdown 格式的產出給使用者。
-* **一律使用 HTML UI 雛形**：不論是企劃展示、修改前後比對，或是概念解說，**一律且只能**透過撰寫獨立的 `demo_xxx.html` 來進行視覺化的 UI 呈現。
+* **一律使用 HTML UI 雛形**：不論是企劃展示、修改前後比對，或是概念解說，**一律且只能**透過在 `docs/demos/` 底下撰寫獨立的 `demo_xxx.html` 來進行視覺化的 UI 呈現。
