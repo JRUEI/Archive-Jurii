@@ -9,7 +9,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 # 逢田珠里依 SHOWROOM 非公式紀錄站（Archive-Jurii）
 
 ## 指令
-- 本機預覽：`npm run dev`（我自己用的 `dev_jurii.bat` 是 port 3100，只在本機、沒進版控）。網址一定要帶 `/Archive-Jurii`，開根目錄會 404。
+- 本機預覽：`npm run dev`（預設 port 3000，要用 3100 就跑 `npm run dev -- -p 3100`）。主工作區的 `dev_jurii.bat` 是 Windows 用的，這台 Mac 跑不了，也沒進版控。網址一定要帶 `/Archive-Jurii`，開根目錄會 404。
 - 改內容：`npm run validate:content`。error 會擋部署，warning 不擋。
 - 改程式：`npm run verify`（lint + typecheck + `test:subtitle` + build）。
 
@@ -33,7 +33,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - 要我選方案時，做成 `docs/demos/` 底下的 HTML 給我看。不要放進 `public/`，會被公開。
 
 ## 姊妹站
-- `E:\Documents\AI_Project\My_Archive`（Archive-MA）和 Archive-HRMTP 架構相近，功能常互相移植。沒說就不要動它們。
+- `/Users/jonathan_mac_mini/Documents/AI_Project/My_Archive`（Archive-MA）和 Archive-HRMTP 架構相近，功能常互相移植。沒說就不要動它們。
 
 ## commit 訊息
 - 中文，「區域：改了什麼」，例如「字幕工具列：字幕與字幕群開關整併成一顆」。
