@@ -71,6 +71,19 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
       }
     : undefined;
 
+  // 點目錄：切到段落紀錄（文字）、落在那一段，網址也換成那一段的，複製出去就能直接開到這裡。
+  // 用 replaceState，連點好幾段也不會在返回鍵裡塞一串紀錄
+  const [sectionRequest, setSectionRequest] = useState<{ section: number; n: number } | null>(null);
+  const openSection = (section: number) => {
+    setViewType('lossless');
+    setIsCardMode(false);
+    setSectionRequest(prev => ({ section, n: (prev?.n ?? 0) + 1 }));
+    window.history.replaceState(null, '', `#section-${section}`);
+  };
+  useEffect(() => {
+    if (sectionRequest) document.getElementById(`section-${sectionRequest.section}`)?.scrollIntoView({ block: 'start' });
+  }, [sectionRequest]);
+
   useEffect(() => {
     if (!anchoredSection) return;
     // 直接落點，不用滑的：從首頁點進來本來就等同開新頁，捲個五千像素只是拖時間
@@ -160,7 +173,7 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
           (isCardMode ? (
             <CardMode key={viewType} episode={episode} isLossless={viewType === 'lossless'} onSeekSection={jumpToTranscript} />
           ) : (
-            <TextMode episode={episode} isLossless={viewType === 'lossless'} onSeekSection={jumpToTranscript} />
+            <TextMode episode={episode} isLossless={viewType === 'lossless'} onSeekSection={jumpToTranscript} onOpenSection={openSection} />
           ))}
       </div>
     </div>
