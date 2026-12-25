@@ -4,6 +4,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, type CS
 import { Crosshair } from 'lucide-react';
 import type { EpisodeCard, TranscriptLine } from '@/lib/markdown';
 import { timeToSeconds } from '@/lib/format';
+import { formatSeconds } from '@/lib/songs-types';
 import { prefersReducedMotion } from '@/lib/motion';
 import { MUTED, SOLID_BUTTON, TAG } from './PageParts';
 
@@ -19,6 +20,18 @@ export function sectionOfLines(lines: NumberedLine[], cards: EpisodeCard[]): num
     while (next < timed.length && timed[next].start <= line.seconds + 1) current = timed[next++].index;
     return current;
   });
+}
+
+/** 照段落分組，每組是連著的幾句 */
+export function groupBySection(lines: NumberedLine[], sectionOf: number[]) {
+  const result: { section: number; lines: NumberedLine[] }[] = [];
+  for (const line of lines) {
+    const section = sectionOf[line.index] ?? -1;
+    const last = result.at(-1);
+    if (last && last.section === section) last.lines.push(line);
+    else result.push({ section, lines: [line] });
+  }
+  return result;
 }
 
 interface SharedProps {
@@ -44,7 +57,7 @@ const Row = memo(function Row({ line, isActive, isTabStop, keyword, showTime, on
       <span
         className={`${showTime ? 'flex h-6 w-(--time-w) shrink-0 items-center' : 'sr-only'} font-mono text-meta tabular-nums group-aria-[current]:text-brand-brown dark:group-aria-[current]:text-brand-yellow ${MUTED}`}
       >
-        {line.time}
+        {formatSeconds(Math.floor(line.seconds))}
       </span>
       <span className="min-w-0 flex-1">{highlightText(line.text, keyword)}</span>
     </button>
@@ -115,16 +128,7 @@ export default function TranscriptList({
   const from = activeIndex < 0 ? -1 : Math.max(0, activeIndex - (groupSize >= 2 ? 1 : 0));
   const to = from < 0 ? -1 : from + groupSize;
 
-  const groups = useMemo(() => {
-    const result: { section: number; lines: NumberedLine[] }[] = [];
-    for (const line of lines) {
-      const section = sectionOf[line.index] ?? -1;
-      const last = result.at(-1);
-      if (last && last.section === section) last.lines.push(line);
-      else result.push({ section, lines: [line] });
-    }
-    return result;
-  }, [lines, sectionOf]);
+  const groups = useMemo(() => groupBySection(lines, sectionOf), [lines, sectionOf]);
 
   const locate = useCallback(() => {
     const box = boxRef.current;
@@ -188,7 +192,7 @@ export default function TranscriptList({
 
   // 播放中的那一句不在搜尋結果裡時，退回第一句
   const tabStop = activeIndex >= 0 && lines.some((line) => line.index === activeIndex) ? activeIndex : (lines[0]?.index ?? -1);
-  const timeWidth = Math.max(5, ...lines.slice(-1).map((line) => line.time.length));
+  const timeWidth = Math.max(5, ...lines.slice(-1).map((line) => formatSeconds(Math.floor(line.seconds)).length));
 
   return (
     <div className={`relative ${className}`} style={{ '--time-w': `${timeWidth}ch` } as CSSProperties}>

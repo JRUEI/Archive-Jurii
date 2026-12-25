@@ -3,11 +3,11 @@
 import { Fragment, memo, useEffect, useRef, useState, type MouseEvent } from 'react';
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
-import { extractYouTubeId, formatDuration, parseDate, timeToSeconds, weekdayOf } from '@/lib/format';
+import { clock, formatDuration, halfRange, parseDate, splitHalves, weekdayOf } from '@/lib/format';
 import type { EpisodeListItem, EpisodeSection } from '@/lib/markdown';
-import { formatSeconds } from '@/lib/songs-types';
 import { useCurrentSection } from '@/lib/use-current-section';
-import { chipClass, MUTED, RULE, TAG } from './PageParts';
+import EpisodeThumb from './EpisodeThumb';
+import { chipClass, MUTED, RULE, SideHeading, TAG, Words } from './PageParts';
 
 export type MonthGroup = {
   key: string;
@@ -15,59 +15,6 @@ export type MonthGroup = {
   month: number;
   episodes: EpisodeListItem[];
 };
-
-/** YouTube 找不到影片時不是壞圖，而是回一張 120 寬的灰底圖，所以要看實際寬度 */
-const MISSING_THUMB_WIDTH = 120;
-
-function thumbUrl(episode: EpisodeListItem) {
-  if (episode.thumbFile) return `${process.env.NEXT_PUBLIC_BASE_PATH}/episode-thumbs/${episode.thumbFile}`;
-  const videoId = extractYouTubeId(episode.youtubeUrl);
-  // 不用 srcSet：瀏覽器會依倍率換算 naturalWidth，就分不出那張灰底圖
-  return videoId && `https://i.ytimg.com/vi_webp/${videoId}/${episode.isLead ? 'sddefault' : 'mqdefault'}.webp`;
-}
-
-/** 一集的畫面。日期底圖一直墊在下面，圖確定拿到了才蓋上去；影片下架、抓不到圖，就維持日期 */
-function EpisodeThumb({ episode, shown, onShown, className }: { episode: EpisodeListItem; shown: boolean; onShown: (shown: boolean) => void; className: string }) {
-  const { month, day } = parseDate(episode.date);
-  const src = thumbUrl(episode);
-  const check = (image: HTMLImageElement) => onShown(image.naturalWidth > MISSING_THUMB_WIDTH);
-  return (
-    <div className={`date-tile relative overflow-hidden bg-brand-tan/30 dark:bg-brand-brown/20 ${className}`}>
-      <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center">
-        <b className="font-mono tabular-nums">
-          {String(month).padStart(2, '0')}/{String(day).padStart(2, '0')}
-        </b>
-        <span className={MUTED}>週{weekdayOf(episode.date)}</span>
-      </div>
-      {src && (
-        // eslint-disable-next-line @next/next/no-img-element -- 靜態匯出沒有圖片最佳化伺服器
-        <img
-          // 圖可能在 React 接手之前就載完了，那時 onLoad 不會再觸發
-          ref={(image) => {
-            if (image?.complete && image.naturalWidth) check(image);
-          }}
-          src={src}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          onLoad={(event) => check(event.currentTarget)}
-          onError={() => onShown(false)}
-          className={`absolute inset-0 h-full w-full object-cover ${shown ? '' : 'opacity-0'}`}
-        />
-      )}
-    </div>
-  );
-}
-
-/** 切好詞的標題：只在詞與詞之間換行 */
-function Words({ parts }: { parts: string[] }) {
-  return parts.map((part, index) => (
-    <Fragment key={index}>
-      {index > 0 && <wbr />}
-      {part}
-    </Fragment>
-  ));
-}
 
 /** 一列「時間 標題」，點了直接到那一段 */
 function SectionRow({ episode, section, index, className = '', withTag }: { episode: EpisodeListItem; section: EpisodeSection; index: number; className?: string; withTag?: boolean }) {
@@ -82,7 +29,7 @@ function SectionRow({ episode, section, index, className = '', withTag }: { epis
       >
         {section.time && (
           <span className={`min-w-[3em] shrink-0 font-mono text-meta tracking-tight tabular-nums md:text-right ${episode.endSeconds >= 3600 ? 'md:min-w-[4.1em]' : ''} ${MUTED}`}>
-            {formatSeconds(timeToSeconds(section.time))}
+            {clock(section.time)}
           </span>
         )}
         {withTag && section.tag && <span className={`min-w-[3.6em] shrink-0 ${TAG}`}>{section.tag}</span>}
@@ -95,15 +42,11 @@ function SectionRow({ episode, section, index, className = '', withTag }: { epis
 /** 前半場或後半場的幾個話題。桌機在畫面左右兩側，手機接在標題下面 */
 function SideTopics({ episode, half }: { episode: EpisodeListItem; half: 'first' | 'second' }) {
   const topics = episode.sideTopics.filter((topic) => topic.half === half);
-  const middle = Math.floor(episode.endSeconds / 2);
   const isFirst = half === 'first';
   return (
     <div className={`min-w-0 min-[68.75rem]:row-start-1 ${isFirst ? 'min-[68.75rem]:col-start-1' : 'min-[68.75rem]:col-start-3'} ${episode.isLead ? 'md:self-stretch' : ''}`}>
       {episode.isLead && topics.length > 0 && (
-        <p className={`mb-2 border-b pb-2.5 text-meta tabular-nums max-md:hidden ${RULE} ${MUTED}`}>
-          <b className="mr-2 text-foreground">{isFirst ? '前半' : '後半'}</b>
-          {isFirst ? `0:00–${formatSeconds(middle)}` : `${formatSeconds(middle)}–${formatSeconds(episode.endSeconds)}`}
-        </p>
+        <SideHeading note={halfRange(half, episode.endSeconds)} className="max-md:hidden">{isFirst ? '前半' : '後半'}</SideHeading>
       )}
       {topics.length > 0 && (
         <ul>
@@ -124,13 +67,10 @@ function SideTopics({ episode, half }: { episode: EpisodeListItem; half: 'first'
 
 /** 展開後的完整目錄，左欄前半、右欄後半 */
 function AllSections({ episode, id }: { episode: EpisodeListItem; id: string }) {
-  const rows = episode.sections.map((section, index) => ({ section, index }));
-  const late = rows.findIndex(({ section }) => timeToSeconds(section.time ?? '') >= episode.endSeconds / 2);
-  // 時間碼缺漏時分不出前後半，就對半切
-  const split = late > 0 ? late : Math.ceil(rows.length / 2);
+  const { first, second } = splitHalves(episode.sections, episode.endSeconds);
   return (
     <div id={id} className={`mt-2 border-t pt-2 md:col-span-full md:mt-3.5 md:grid md:grid-cols-2 md:gap-x-10 md:pt-3 ${RULE}`}>
-      {[rows.slice(0, split), rows.slice(split)].map((half, column) => (
+      {[first, second].map((half, column) => (
         <ol key={column}>
           {half.map(({ section, index }) => (
             <SectionRow key={index} episode={episode} section={section} index={index} withTag />
@@ -176,7 +116,7 @@ const EpisodeRow = memo(function EpisodeRow({ episode, isLastViewed }: { episode
       className={`relative transition-colors ${layout.card} ${isLastViewed ? 'border-brand-yellow/60' : `${RULE} md:hover:border-brand-yellow/55 md:dark:hover:border-brand-yellow/55`}`}
     >
       <div className={`min-w-0 ${layout.main}`}>
-        <EpisodeThumb episode={episode} shown={hasImage} onShown={setHasImage} className={layout.thumb} />
+        <EpisodeThumb episode={episode} large={episode.isLead} shown={hasImage} onShown={setHasImage} className={layout.thumb} />
         <div className="min-w-0">
           <div className={`flex flex-wrap items-center text-meta ${MUTED} ${layout.meta}`}>
             {/* 沒有畫面時，日期已經寫在底圖上 */}

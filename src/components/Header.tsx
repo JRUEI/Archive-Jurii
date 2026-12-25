@@ -169,9 +169,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
     : [];
 
   // 左右內距跟著各頁的內文走，站名、站內頁文字和內文才會在同一條左緣
-  // 單集與專訪是閱讀頁（READING_PAGE），其他頁是瀏覽頁（BrowsePage）
-  const isReading = pathname.startsWith('/episodes/') || (pathname.startsWith('/articles/') && !pathname.startsWith('/articles/topics/'));
-  const gutterClass = isHome ? 'px-6' : isReading ? 'px-4 lg:px-6' : 'px-4 sm:px-6';
+  const gutterClass = isHome ? 'px-6' : 'px-4 sm:px-6';
 
   return (
     <>

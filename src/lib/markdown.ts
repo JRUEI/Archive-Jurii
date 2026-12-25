@@ -62,6 +62,20 @@ export interface EpisodeSection {
 /** 首頁預覽卡上講話密度的格數：整場等分，不管播多久都是這麼多根 */
 const WAVE_BARS = 96;
 
+/** 單集頁頁首：標題跟首頁列表用同一套規則挑 */
+export interface EpisodeHead {
+  /** 切好詞的標題，沒有段落就是空的 */
+  headline: string[];
+  /** 標題以外的重點話題 */
+  subtitles: string[][];
+  /** 重點話題是第幾段（從 0 起算），段落紀錄裡放大 */
+  mainSections: number[];
+  /** 整場幾秒，取逐字稿最後一句 */
+  endSeconds: number;
+  /** 自備畫面的檔名 */
+  thumbFile?: string;
+}
+
 export interface EpisodeListItem {
   id: string;
   title: string;
@@ -262,6 +276,26 @@ function readThumbFiles() {
   return files;
 }
 
+/** 首頁列表和單集頁共用：標題、其他重點話題、整場長度 */
+function describeEpisode(episode: EpisodeData) {
+  const endSeconds = Math.floor(episode.transcript?.at(-1)?.seconds ?? 0);
+  const timed = episode.cards.map(({ tag, title, time }) => ({ tag, title, time, start: timeToSeconds(time ?? '') }));
+  const topics = pickTopics(episode.cards);
+  const headline = pickHeadline(timed, topics, endSeconds, episode.headline);
+  return { endSeconds, timed, topics, headline, subtitles: topics.filter((title) => title !== headline).map(breakable) };
+}
+
+export function getEpisodeHead(episode: EpisodeData): EpisodeHead {
+  const { endSeconds, topics, headline, subtitles } = describeEpisode(episode);
+  return {
+    headline: breakable(headline),
+    subtitles,
+    mainSections: episode.cards.flatMap((card, index) => (topics.includes(card.title) ? [index] : [])),
+    endSeconds,
+    thumbFile: readThumbFiles().get(episode.id),
+  };
+}
+
 export function getAllEpisodeListItems(): EpisodeListItem[] {
   const thumbs = readThumbFiles();
   return getAllEpisodes().map((episode, position, all) => {
@@ -277,10 +311,7 @@ export function getAllEpisodeListItems(): EpisodeListItem[] {
       wave = sums.map((sum) => Math.round((sum / max) * 9)).join('');
     }
 
-    const endSeconds = Math.floor(transcript.at(-1)?.seconds ?? 0);
-    const timed = episode.cards.map(({ tag, title, time }) => ({ tag, title, time, start: timeToSeconds(time ?? '') }));
-    const topics = pickTopics(episode.cards);
-    const headline = pickHeadline(timed, topics, endSeconds, episode.headline);
+    const { endSeconds, timed, topics, headline, subtitles } = describeEpisode(episode);
     // 已依日期新到舊排好，跟前一筆不同月就是這個月最新的
     const isLead = all[position - 1]?.date.slice(0, 7) !== episode.date.slice(0, 7);
 
@@ -299,7 +330,7 @@ export function getAllEpisodeListItems(): EpisodeListItem[] {
         bar: wave && time ? barOf(timeToSeconds(time)) : undefined,
       })),
       headline: breakable(headline),
-      subtitles: topics.filter((title) => title !== headline).map(breakable),
+      subtitles,
       sideTopics: pickSideTopics(timed, { topics, headline, end: endSeconds, lead: isLead }),
       isLead,
       endSeconds,

@@ -1,5 +1,6 @@
-import { getEpisodeData, getAllEpisodeIds } from '@/lib/markdown';
+import { getEpisodeData, getEpisodeHead, getAllEpisodeIds } from '@/lib/markdown';
 import EpisodeViewer from '@/components/EpisodeViewer';
+import { BrowsePage } from '@/components/PageParts';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 
@@ -34,8 +35,8 @@ export default async function EpisodePage({ params }: { params: Promise<{ id: st
   }
 
   return (
-    <div className="min-h-screen">
-      <EpisodeViewer episode={episode} />
-    </div>
+    <BrowsePage>
+      <EpisodeViewer episode={episode} head={getEpisodeHead(episode)} />
+    </BrowsePage>
   );
 }
