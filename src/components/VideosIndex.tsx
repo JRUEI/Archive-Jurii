@@ -1,29 +1,36 @@
 'use client';
 
-import { ChevronDown, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, X } from 'lucide-react';
 import { formatDate, type Video, type VideoType } from '@/lib/songs-types';
 import { setQuery, useQuery, type QueryChanges } from '@/lib/use-query';
 import { Chip, ChipRow } from './MediaPage';
-import { MUTED, TAG, TAG_ON_TINT, TEXT_BUTTON } from './PageParts';
+import { GOLD_LINK, MUTED, OUTLINE_BUTTON, SectionHeading, TAG, TAG_ON_TINT } from './PageParts';
 import VideoPlayer, { PlayLink } from './VideoPlayer';
 import VideoThumb from './VideoThumb';
 
-const PAGE_SIZE = 24;
-/** 總覽時每一類先放幾支。手機一列一支（Shorts 一列三支），所以更少，超過的用 CSS 藏 */
-const PREVIEW = { long: { desktop: 4, phone: 3 }, short: { desktop: 6, phone: 3 } };
+/** 第一支放大佔四格，每次加的數量要讓最後一列剛好排滿 */
+const FIRST_PAGE = { long: 25, short: 27 };
+const PAGE_STEP = 24;
+/** 總覽時每一類先放幾支，超過的手機用 CSS 藏 */
+const PREVIEW = { long: { desktop: 5, phone: 4 }, short: { desktop: 9, phone: 6 } };
 /** 整批不到這個數量就全部攤開，不用再點「看全部」 */
 const SHOW_ALL_BELOW = 40;
+/** Shorts 一列六支，超過一列才放大第一支 */
+const LEAD_ABOVE = 6;
 const NO_MEMBER = 'none';
 const SCROLL_TARGET = 'video-results';
 
-function LongCard({ video, subLabel, params, className }: { video: Video; subLabel: string; params: URLSearchParams; className: string }) {
+const NAME = 'transition-colors group-hover:text-brand-ochre dark:group-hover:text-brand-yellow';
+
+/** 每一組的第一支放大。手機其餘的改成左圖右字 */
+function LongCard({ video, lead, subLabel, params, className }: { video: Video; lead: boolean; subLabel: string; params: URLSearchParams; className: string }) {
   return (
-    <li className={className}>
-      <PlayLink id={video.id} params={params} className="group grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3 rounded-xl md:block">
-        <VideoThumb id={video.id} sec={video.sec} />
-        <span className="block min-w-0 md:pt-2">
-          <span className="line-clamp-2 text-meta font-bold transition-colors group-hover:text-brand-ochre dark:group-hover:text-brand-yellow">{video.name}</span>
-          <span className={`mt-1 flex flex-wrap gap-x-2 text-note ${MUTED}`}>
+    <li className={`${lead ? 'md:col-span-2 md:row-span-2' : ''} ${className}`}>
+      <PlayLink id={video.id} params={params} className={`group rounded-[10px] ${lead ? 'block' : 'grid grid-cols-[140px_minmax(0,1fr)] gap-3 md:block'}`}>
+        <VideoThumb id={video.id} sec={video.sec} shape={lead ? 'lead' : 'card'} />
+        <span className={`block min-w-0 ${lead ? 'mt-2 md:mt-3' : 'md:mt-2'}`}>
+          <span className={`line-clamp-2 ${lead ? 'text-item' : 'text-meta font-bold'} ${NAME}`}>{video.label}</span>
+          <span className={`flex flex-wrap gap-x-2.5 text-meta ${MUTED}`}>
             <span className={TAG}>{subLabel}</span>
             <span className="tabular-nums">{formatDate(video.date)}</span>
           </span>
@@ -33,16 +40,16 @@ function LongCard({ video, subLabel, params, className }: { video: Video; subLab
   );
 }
 
-function ShortCard({ video, songTitle, showMember, params, className }: { video: Video; songTitle?: string; showMember: boolean; params: URLSearchParams; className: string }) {
+function ShortCard({ video, lead, subLabel, showMember, params, className }: { video: Video; lead: boolean; subLabel: string; showMember: boolean; params: URLSearchParams; className: string }) {
   return (
-    <li className={className}>
-      <PlayLink id={video.id} params={params} className="group block rounded-xl">
-        <VideoThumb id={video.id} sec={video.sec} shape="portrait" />
-        <span className="mt-1.5 block text-meta font-bold break-words transition-colors group-hover:text-brand-ochre dark:group-hover:text-brand-yellow">{video.name}</span>
-        <span className={`block text-note ${MUTED}`}>
+    <li className={`min-w-0 ${lead ? 'col-span-2 row-span-2' : ''} ${className}`}>
+      <PlayLink id={video.id} params={params} className="group block rounded-[10px]">
+        <VideoThumb id={video.id} sec={video.sec} shape={lead ? 'portraitLead' : 'portrait'} />
+        {/* 手機一格只有 114 寬，假名收緊字距，九個字的歌名才排得進一行 */}
+        <span className={`mt-2 block text-balance break-words ${lead ? 'text-item' : "text-meta font-bold max-md:tracking-tight max-md:[font-feature-settings:'palt']"} ${NAME}`}>{video.label}</span>
+        <span className={`block text-meta ${MUTED}`}>
           {showMember && video.member && <span className="block">{video.member}</span>}
-          {/* 手機一格只有 114 寬，假名收緊字距，九個字的歌名才排得進一行 */}
-          {songTitle && <span className="block max-md:tracking-tight max-md:[font-feature-settings:'palt']">{songTitle}</span>}
+          {subLabel !== video.label && <span className={`block ${TAG}`}>{subLabel}</span>}
           <span className="tabular-nums">{formatDate(video.date)}</span>
         </span>
       </PlayLink>
@@ -76,7 +83,7 @@ export default function VideosIndex({ kind, videos, types, songTitles, host, mem
   const subs = type?.subs.filter((sub) => subCounts.has(sub.id)) ?? [];
   const sub = subs.find((item) => item.id === params.get('sub'));
   const results = sub ? inType.filter((video) => video.sub === sub.id) : inType;
-  const limit = Math.max(PAGE_SIZE, Number(params.get('n')) || 0);
+  const limit = Math.max(FIRST_PAGE[kind], Number(params.get('n')) || 0);
 
   const setFilter = (changes: QueryChanges) => {
     setQuery({ ...changes, n: undefined });
@@ -87,13 +94,13 @@ export default function VideosIndex({ kind, videos, types, songTitles, host, mem
   const subLabel = new Map(types.flatMap((item) => item.subs.map((entry) => [`${item.id}/${entry.id}`, entry.label])));
   const labelOf = (video: Video) => subLabel.get(`${video.type}/${video.sub}`)!;
   const grid = (list: Video[], phoneLimit = Infinity) => (
-    <ul className={isShort ? 'grid grid-cols-3 gap-x-2 gap-y-4 md:grid-cols-6 md:gap-x-4 md:gap-y-6' : 'grid gap-4 md:grid-cols-3 md:gap-y-6 lg:grid-cols-4'}>
+    <ul className={isShort ? 'grid grid-cols-3 gap-x-2 gap-y-4 md:grid-cols-6 md:gap-x-3.5 md:gap-y-5' : 'grid gap-3 md:grid-cols-4 md:gap-x-4.5 md:gap-y-5'}>
       {list.map((video, index) => {
-        const className = index >= phoneLimit ? 'max-md:hidden' : '';
+        const shared = { video, params, subLabel: labelOf(video), className: index >= phoneLimit ? 'max-md:hidden' : '' };
         return isShort ? (
-          <ShortCard key={video.id} video={video} songTitle={video.song && songTitles[video.song]} showMember={who !== video.member} params={params} className={className} />
+          <ShortCard key={video.id} {...shared} lead={index === 0 && list.length > LEAD_ABOVE} showMember={who !== video.member} />
         ) : (
-          <LongCard key={video.id} video={video} subLabel={labelOf(video)} params={params} className={className} />
+          <LongCard key={video.id} {...shared} lead={index === 0} />
         );
       })}
     </ul>
@@ -105,7 +112,7 @@ export default function VideosIndex({ kind, videos, types, songTitles, host, mem
 
   return (
     <>
-      <div id={SCROLL_TARGET} className="grid scroll-mt-(--header-h) gap-1 pt-3 pb-4">
+      <div id={SCROLL_TARGET} className="grid scroll-mt-(--header-h) gap-1 pt-3">
         {song && songTitles[song] && (
           <div>
             <Chip on label={`取消只看《${songTitles[song]}》`} onClick={() => setFilter({ song: undefined, who: undefined })}>
@@ -156,7 +163,7 @@ export default function VideosIndex({ kind, videos, types, songTitles, host, mem
         )}
       </div>
 
-      <p role="status" className={type || !results.length ? `mb-3 text-meta ${MUTED}` : 'sr-only'}>
+      <p role="status" className={type || !results.length ? `mt-3 mb-4 text-meta ${MUTED}` : 'sr-only'}>
         {results.length ? `${results.length} 支，新的在前${sub?.note ? `・${sub.note}` : ''}` : '沒有符合的影片。'}
       </p>
 
@@ -165,8 +172,8 @@ export default function VideosIndex({ kind, videos, types, songTitles, host, mem
           {grid(results.slice(0, limit))}
           {results.length > limit && (
             <div className="mt-6 text-center">
-              <button type="button" onClick={() => setQuery({ n: String(limit + PAGE_SIZE) }, 'replace')} className={`${TEXT_BUTTON} bg-zinc-100 dark:bg-zinc-800`}>
-                再看 {Math.min(PAGE_SIZE, results.length - limit)} 支（還有 {results.length - limit} 支）
+              <button type="button" onClick={() => setQuery({ n: String(limit + PAGE_STEP) }, 'replace')} className={OUTLINE_BUTTON}>
+                再看 {Math.min(PAGE_STEP, results.length - limit)} 支（還有 {results.length - limit} 支）
               </button>
             </div>
           )}
@@ -177,14 +184,13 @@ export default function VideosIndex({ kind, videos, types, songTitles, host, mem
           const showAll = base.length < SHOW_ALL_BELOW;
           const { desktop, phone } = PREVIEW[kind];
           return (
-            <section key={item.id} className="mb-8 md:mb-10">
-              <div className="mb-2 flex min-h-11 items-center justify-between gap-3">
-                <h2 className="text-item">
-                  {item.label} <span className={`text-meta font-normal tabular-nums ${MUTED}`}>{list.length} 支</span>
-                </h2>
+            <section key={item.id} className="mt-7 first-of-type:mt-4 md:mt-9 md:first-of-type:mt-5">
+              <div className="mb-2.5 flex min-h-11 items-center justify-between gap-3">
+                <SectionHeading note={`${list.length} 支`}>{item.label}</SectionHeading>
                 {!showAll && list.length > phone && (
-                  <button type="button" onClick={() => setFilter({ type: item.id, sub: undefined })} aria-label={`看全部 ${list.length} 支${item.label}`} className={`${TEXT_BUTTON} -mr-3 ${TAG_ON_TINT} ${list.length <= desktop ? 'md:hidden' : ''}`}>
+                  <button type="button" onClick={() => setFilter({ type: item.id, sub: undefined })} aria-label={`看全部 ${list.length} 支${item.label}`} className={`${GOLD_LINK} cursor-pointer ${list.length <= desktop ? 'md:hidden' : ''}`}>
                     看全部
+                    <ArrowRight size={16} aria-hidden="true" />
                   </button>
                 )}
               </div>

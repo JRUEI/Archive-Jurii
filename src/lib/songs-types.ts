@@ -83,8 +83,10 @@ export interface Video {
   id: string;
   type: string;
   sub: string;
-  /** 卡片標題：長片用原標題，Shorts 用版本名 */
+  /** 播放視窗的標題：長片用原標題，Shorts 用版本名 */
   name: string;
+  /** 卡片標題：分類和日期另外寫，這裡只留歌名或節目名 */
+  label: string;
   date: string;
   sec: number;
   song?: string;
