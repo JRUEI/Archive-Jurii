@@ -16,6 +16,7 @@ const PLAYLIST_URL = 'https://www.youtube.com/playlist?list=PLlymhAaiVUgSg8_nmjq
 const PAGES = [
   // 單集頁屬於「全部紀錄」底下
   { href: '/', label: '全部紀錄', childPath: '/episodes/' },
+  { href: '/songs', label: '歌曲・影片', childPath: '/songs/' },
   { href: '/articles', label: '報導・訪談', childPath: '/articles/' },
   { href: '/members', label: '≒JOY 成員', childPath: '/members/' },
 ];
@@ -44,7 +45,7 @@ function SiteNav({ pathname, className }: { pathname: string; className: string 
             key={href}
             href={href}
             aria-current={current}
-            className={`${PILL_CLASS} px-(--space-150) ${current ? PILL_CURRENT_CLASS : PILL_IDLE_CLASS}`}
+            className={`${PILL_CLASS} px-(--space-100) min-[45rem]:px-(--space-150) ${current ? PILL_CURRENT_CLASS : PILL_IDLE_CLASS}`}
           >
             {label}
           </Link>
@@ -239,7 +240,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
       {/* 手機放不下一列，站內頁排在站名下面、跟著頁面捲走。往左推一個按鈕內距，讓文字（不是底色）對齊左緣 */}
       <div className="min-[45rem]:hidden border-b border-zinc-200 dark:border-zinc-800">
         <div className={gutterClass}>
-          <SiteNav pathname={pathname} className="flex -ml-(--space-150)" />
+          <SiteNav pathname={pathname} className="flex -ml-(--space-100)" />
         </div>
       </div>
     </>

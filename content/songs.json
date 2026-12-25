@@ -1,0 +1,991 @@
+[
+  {
+    "slug": "rockstarsama",
+    "title": "ロックスター様",
+    "role": "title",
+    "date": "2026-11-25",
+    "year": 2026,
+    "release": "rockstarsama",
+    "track": 1,
+    "lineup": "all",
+    "centers": [
+      "江角怜音"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "中村歩、齋藤奏太",
+      "arranger": "中村歩、齋藤奏太",
+      "mvDirector": "吉川エリ (EPOCH Inc.)",
+      "choreographer": "ReiNa"
+    },
+    "mv": "https://www.youtube.com/watch?v=oRNQ5SLAnjA",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/60/",
+      "https://prtimes.jp/main/html/rd/p/000005058.000013546.html",
+      "https://www.youtube.com/watch?v=oRNQ5SLAnjA"
+    ]
+  },
+  {
+    "slug": "donna-kimimo",
+    "title": "どんな君も どんな夜も",
+    "role": "cw",
+    "date": "2026-11-25",
+    "year": 2026,
+    "release": "rockstarsama",
+    "track": 2,
+    "lineup": "all",
+    "centers": [
+      "藤沢莉子"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "脇眞富",
+      "arranger": "脇眞富",
+      "mvDirector": "髙木美杜",
+      "choreographer": "武田舞香"
+    },
+    "mv": "https://www.youtube.com/watch?v=kdwmYsFF1tc",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/60/",
+      "https://prtimes.jp/main/html/rd/p/000005071.000013546.html",
+      "https://www.youtube.com/watch?v=kdwmYsFF1tc"
+    ]
+  },
+  {
+    "slug": "hissatsu-wink-girl",
+    "title": "必殺ウインクガール",
+    "role": "cw",
+    "date": "2026-11-25",
+    "year": 2026,
+    "release": "rockstarsama",
+    "track": 3,
+    "lineup": "all",
+    "centers": [
+      "市原愛弓"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "敬也-amazuti-/宮崎諒-amazuti-",
+      "arranger": "宮崎諒-amazuti-",
+      "mvDirector": "ナカジマセイト (superbly inc.)",
+      "choreographer": "CRE8BOY"
+    },
+    "mv": "https://www.youtube.com/watch?v=wrl8FpW6xMA",
+    "mvAbsence": "藤沢莉子は体調不良のため、ダンスシーンに出演しておりません。",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/60/",
+      "https://prtimes.jp/main/html/rd/p/000005079.000013546.html",
+      "https://www.youtube.com/watch?v=wrl8FpW6xMA"
+    ]
+  },
+  {
+    "slug": "summer-twintail",
+    "title": "サマーツインテール",
+    "role": "title",
+    "date": "2026-08-05",
+    "year": 2026,
+    "release": "summer-twintail",
+    "track": 1,
+    "lineup": "all",
+    "centers": [
+      "天野香乃愛",
+      "市原愛弓"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "小池竜暉・齋藤奏太",
+      "arranger": "齋藤奏太",
+      "mvDirector": "新宮良平 (BABEL LABEL)",
+      "choreographer": "CRE8BOY"
+    },
+    "mv": "https://www.youtube.com/watch?v=wO2z79qqB1Y",
+    "mvAbsence": "山野愛月は体調不良のため、出演しておりません",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/52/",
+      "https://prtimes.jp/main/html/rd/p/000004917.000013546.html",
+      "https://www.youtube.com/watch?v=wO2z79qqB1Y"
+    ]
+  },
+  {
+    "slug": "watashi-chuuihou",
+    "title": "わたし注意報",
+    "role": "cw",
+    "date": "2026-08-05",
+    "year": 2026,
+    "release": "summer-twintail",
+    "track": 2,
+    "lineup": "all",
+    "centers": [
+      "江角怜音",
+      "山田杏佳"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "古川貴浩",
+      "arranger": "古川貴浩",
+      "mvDirector": "大野敏嗣",
+      "choreographer": "カミヤ サキ"
+    },
+    "mv": "https://www.youtube.com/watch?v=RUEnyZLCtW4",
+    "mvAbsence": "山野愛月は体調不良のため、出演しておりません",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/52/",
+      "https://prtimes.jp/main/html/rd/p/000004943.000013546.html",
+      "https://www.youtube.com/watch?v=RUEnyZLCtW4"
+    ]
+  },
+  {
+    "slug": "natsuwa-jewelry",
+    "title": "夏はジュエリー",
+    "role": "cw",
+    "date": "2026-08-05",
+    "year": 2026,
+    "release": "summer-twintail",
+    "track": 3,
+    "lineup": "all",
+    "centers": [
+      "逢田珠里依"
+    ],
+    "jurii": "center",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "YAmai",
+      "arranger": "脇眞富",
+      "mvDirector": "ナカジマセイト (superbly inc.)",
+      "choreographer": "三ツ井裕美"
+    },
+    "mv": "https://www.youtube.com/watch?v=kIm4dcF6XDY",
+    "mvAbsence": "山野愛月は体調不良のため、出演しておりません",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/52/",
+      "https://prtimes.jp/main/html/rd/p/000004945.000013546.html",
+      "https://www.youtube.com/watch?v=kIm4dcF6XDY"
+    ],
+    "note": "珠里依第一次擔任 center 的歌。"
+  },
+  {
+    "slug": "bokutachino-uta",
+    "title": "「僕たちの歌」",
+    "role": "digital",
+    "date": "2026-04-03",
+    "year": 2026,
+    "firstRelease": {
+      "title": "配信單曲",
+      "url": "https://prtimes.jp/main/html/rd/p/000004824.000013546.html"
+    },
+    "lineup": "all",
+    "centers": [
+      "江角怜音"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "小池竜暉、菊池博人",
+      "arranger": "菊池博人",
+      "mvDirector": "吉川エリ (EPOCH Inc.)",
+      "choreographer": "いどみん"
+    },
+    "mv": "https://www.youtube.com/watch?v=CJkYd5B0NV0",
+    "sources": [
+      "https://prtimes.jp/main/html/rd/p/000004824.000013546.html",
+      "https://www.youtube.com/watch?v=CJkYd5B0NV0"
+    ],
+    "note": "4 週年日本武道館公演首次演出。"
+  },
+  {
+    "slug": "nonfiction",
+    "title": "ノンフィクション",
+    "role": "digital",
+    "date": "2026-04-03",
+    "year": 2026,
+    "firstRelease": {
+      "title": "配信單曲",
+      "url": "https://prtimes.jp/main/html/rd/p/000004824.000013546.html"
+    },
+    "lineup": "unit",
+    "members": [
+      "逢田珠里依",
+      "大西葵",
+      "小澤愛実",
+      "髙橋舞",
+      "藤沢莉子",
+      "山田杏佳"
+    ],
+    "centers": [
+      "小澤愛実"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "YU-JIN・SHIN",
+      "arranger": "SHIN・YU-JIN",
+      "mvDirector": "大野敏嗣",
+      "choreographer": "CRE8BOY"
+    },
+    "mv": "https://www.youtube.com/watch?v=TCYJnm0oIfY",
+    "sources": [
+      "https://prtimes.jp/main/html/rd/p/000004824.000013546.html",
+      "https://www.youtube.com/watch?v=TCYJnm0oIfY"
+    ],
+    "note": "珠里依參加的 6 人小隊曲。"
+  },
+  {
+    "slug": "denwabangou",
+    "title": "電話番号教えて！",
+    "role": "title",
+    "date": "2026-02-18",
+    "year": 2026,
+    "release": "denwabangou",
+    "track": 1,
+    "lineup": "all",
+    "centers": [
+      "天野香乃愛"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "中村歩・齋藤奏太",
+      "arranger": "中村歩・齋藤奏太",
+      "mvDirector": "吉川エリ (EPOCH Inc.)",
+      "choreographer": "SACO MAKITA"
+    },
+    "mv": "https://www.youtube.com/watch?v=KZ0_Q66AgLk",
+    "mvAbsence": "大信田美月は体調不良のため、ダンスシーンに出演しておりません",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/44/",
+      "https://prtimes.jp/main/html/rd/p/000004743.000013546.html",
+      "https://www.youtube.com/watch?v=KZ0_Q66AgLk"
+    ]
+  },
+  {
+    "slug": "amagami-girl",
+    "title": "アマガミガール feat. DJ ALICE",
+    "role": "cw",
+    "date": "2026-02-18",
+    "year": 2026,
+    "release": "denwabangou",
+    "track": 2,
+    "lineup": "all",
+    "centers": [
+      "山野愛月"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "古川貴浩",
+      "arranger": "古川貴浩",
+      "mvDirector": "大野敏嗣",
+      "choreographer": "いどみん"
+    },
+    "mv": "https://www.youtube.com/watch?v=QyhExt2Q8p8",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/44/",
+      "https://www.youtube.com/watch?v=QyhExt2Q8p8"
+    ]
+  },
+  {
+    "slug": "aiga-itakatta",
+    "title": "愛が痛かった",
+    "role": "cw",
+    "date": "2026-02-18",
+    "year": 2026,
+    "release": "denwabangou",
+    "track": 3,
+    "lineup": "all",
+    "centers": [
+      "大西葵"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "めんま",
+      "arranger": "めんま",
+      "mvDirector": "大野敏嗣",
+      "choreographer": "CRE8BOY"
+    },
+    "mv": "https://www.youtube.com/watch?v=2WlZNbOiAZI",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/44/",
+      "https://prtimes.jp/main/html/rd/p/000004767.000013546.html",
+      "https://www.youtube.com/watch?v=2WlZNbOiAZI"
+    ]
+  },
+  {
+    "slug": "the-rock-is-you",
+    "title": "The rock is you!",
+    "role": "digital",
+    "date": "2026-02-12",
+    "year": 2026,
+    "firstRelease": {
+      "title": "配信單曲",
+      "url": "https://prtimes.jp/main/html/rd/p/000004768.000013546.html"
+    },
+    "lineup": "solo",
+    "members": [
+      "江角怜音"
+    ],
+    "centers": [
+      "江角怜音"
+    ],
+    "jurii": "none",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "浦島健太,ふるっぺ(ケラケラ)",
+      "arranger": "ふるっぺ(ケラケラ)",
+      "mvDirector": "佐伯雄一郎",
+      "choreographer": "shoji（s**t kingz）"
+    },
+    "mv": "https://www.youtube.com/watch?v=kDgadIAsQf4",
+    "sources": [
+      "https://prtimes.jp/main/html/rd/p/000004768.000013546.html",
+      "https://www.youtube.com/watch?v=kDgadIAsQf4"
+    ],
+    "note": "江角怜音個人曲。"
+  },
+  {
+    "slug": "nearjoy-ondo",
+    "title": "ニアジョイ音頭",
+    "role": "digital",
+    "date": "2025-10-15",
+    "year": 2025,
+    "firstRelease": {
+      "title": "配信單曲",
+      "url": "https://prtimes.jp/main/html/rd/p/000004670.000013546.html"
+    },
+    "lineup": "all",
+    "centers": [
+      "江角怜音"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "YUU for YOU、Yu-ki Kokubo",
+      "arranger": "YUU for YOU"
+    },
+    "mv": null,
+    "sources": [
+      "https://prtimes.jp/main/html/rd/p/000004670.000013546.html"
+    ],
+    "note": "沒有 MV，官方頻道有現場版。"
+  },
+  {
+    "slug": "ima-koiwo-shiteiru",
+    "title": "今、恋をしている",
+    "role": "digital",
+    "date": "2025-08-27",
+    "year": 2025,
+    "firstRelease": {
+      "title": "配信單曲",
+      "url": "https://prtimes.jp/main/html/rd/p/000004615.000013546.html"
+    },
+    "lineup": "all",
+    "centers": [
+      "市原愛弓"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "森絵カエル",
+      "arranger": "横山広稀",
+      "mvDirector": "大野敏嗣"
+    },
+    "mv": "https://www.youtube.com/watch?v=XS60uqv1xwk",
+    "sources": [
+      "https://prtimes.jp/main/html/rd/p/000004615.000013546.html",
+      "https://www.youtube.com/watch?v=XS60uqv1xwk"
+    ]
+  },
+  {
+    "slug": "ima-tsukiwa-michiru",
+    "title": "いま、月は満ちる",
+    "role": "digital",
+    "date": "2025-08-17",
+    "year": 2025,
+    "firstRelease": {
+      "title": "配信單曲",
+      "url": "https://prtimes.jp/main/html/rd/p/000004612.000013546.html"
+    },
+    "lineup": "all",
+    "centers": [
+      "江角怜音"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "島軒 瑠",
+      "arranger": "野中“まさ”雄一",
+      "mvDirector": "大野敏嗣",
+      "choreographer": "CRE8BOY"
+    },
+    "mv": "https://www.youtube.com/watch?v=GA5XUV6LK2Y",
+    "sources": [
+      "https://prtimes.jp/main/html/rd/p/000004612.000013546.html",
+      "https://www.youtube.com/watch?v=GA5XUV6LK2Y"
+    ],
+    "note": "2025 全國巡演主題曲，翻唱指原莉乃過去寫的歌。"
+  },
+  {
+    "slug": "blue-hawaii-lemon",
+    "title": "ブルーハワイレモン",
+    "role": "title",
+    "date": "2025-06-11",
+    "year": 2025,
+    "release": "blue-hawaii-lemon",
+    "track": 1,
+    "lineup": "all",
+    "centers": [
+      "江角怜音"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "杉山勝彦・尾上榛",
+      "arranger": "尾上榛 ・杉山勝彦",
+      "mvDirector": "吉川エリ (EPOCH Inc.)",
+      "choreographer": "CRE8BOY"
+    },
+    "mv": "https://www.youtube.com/watch?v=cBtqEehEKuQ",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/34/",
+      "https://prtimes.jp/main/html/rd/p/000004525.000013546.html",
+      "https://www.youtube.com/watch?v=cBtqEehEKuQ"
+    ]
+  },
+  {
+    "slug": "sankagetsu",
+    "title": "♡3ヶ月♡",
+    "role": "cw",
+    "date": "2025-06-11",
+    "year": 2025,
+    "release": "blue-hawaii-lemon",
+    "track": 2,
+    "lineup": "all",
+    "centers": [
+      "大信田美月"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "Yu-ki Kokubo, YUU for YOU",
+      "arranger": "YUU for YOU",
+      "mvDirector": "ナカジマセイト (superbly inc.)",
+      "choreographer": "SACO MAKITA"
+    },
+    "mv": "https://www.youtube.com/watch?v=pPONF16ATGE",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/34/",
+      "https://prtimes.jp/main/html/rd/p/000004540.000013546.html",
+      "https://www.youtube.com/watch?v=pPONF16ATGE"
+    ]
+  },
+  {
+    "slug": "otasukeyasan",
+    "title": "0120お助け屋さん",
+    "role": "cw",
+    "date": "2025-06-11",
+    "year": 2025,
+    "release": "blue-hawaii-lemon",
+    "track": 3,
+    "lineup": "unit",
+    "members": [
+      "天野香乃愛",
+      "山野愛月"
+    ],
+    "centers": [],
+    "centerStatus": "unverified",
+    "jurii": "none",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "めんま",
+      "arranger": "めんま",
+      "mvDirector": "大野敏嗣",
+      "choreographer": "いどみん"
+    },
+    "mv": "https://www.youtube.com/watch?v=kXyvId1iIPI",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/34/",
+      "https://prtimes.jp/main/html/rd/p/000004549.000013546.html",
+      "https://www.youtube.com/watch?v=kXyvId1iIPI"
+    ],
+    "note": "兩人小隊曲，官方沒有另標 center。"
+  },
+  {
+    "slug": "hatsukoi-cinderella",
+    "title": "初恋シンデレラ",
+    "role": "title",
+    "date": "2024-10-16",
+    "year": 2024,
+    "release": "hatsukoi-cinderella",
+    "track": 1,
+    "lineup": "all",
+    "centers": [
+      "江角怜音"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "齋藤奏太",
+      "arranger": "齋藤奏太",
+      "mvDirector": "新宮良平 (BABEL LABEL)",
+      "choreographer": "武田舞香"
+    },
+    "mv": "https://www.youtube.com/watch?v=Vgwuc0C9UoQ",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/27/",
+      "https://prtimes.jp/main/html/rd/p/000004309.000013546.html",
+      "https://www.youtube.com/watch?v=Vgwuc0C9UoQ"
+    ]
+  },
+  {
+    "slug": "peach-tea-peach-pie",
+    "title": "ピーチティーとピーチパイ",
+    "role": "cw",
+    "date": "2024-10-16",
+    "year": 2024,
+    "release": "hatsukoi-cinderella",
+    "track": 2,
+    "lineup": "all",
+    "centers": [
+      "山田杏佳"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "本田正樹",
+      "arranger": "APAZZI",
+      "mvDirector": "ナカジマセイト (superbly inc.)",
+      "choreographer": "SACO MAKITA"
+    },
+    "mv": "https://www.youtube.com/watch?v=833EAafCHsY",
+    "mvAbsence": "大西葵は体調不良のため、ダンスシーン、及び一部シーンに出演しておりません",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/27/",
+      "https://prtimes.jp/main/html/rd/p/000004354.000013546.html",
+      "https://www.youtube.com/watch?v=833EAafCHsY"
+    ]
+  },
+  {
+    "slug": "dadada-datte",
+    "title": "だだだ、だって。",
+    "role": "cw",
+    "date": "2024-10-16",
+    "year": 2024,
+    "release": "hatsukoi-cinderella",
+    "track": 3,
+    "lineup": "unit",
+    "members": [
+      "市原愛弓",
+      "大信田美月",
+      "村山結香"
+    ],
+    "centers": [
+      "市原愛弓"
+    ],
+    "jurii": "none",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "中村歩、齋藤奏太",
+      "arranger": "中村歩、齋藤奏太",
+      "mvDirector": "大野敏嗣",
+      "choreographer": "CRE8BOY"
+    },
+    "mv": "https://www.youtube.com/watch?v=Fuojikxc-bM",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/27/",
+      "https://prtimes.jp/main/html/rd/p/000004367.000013546.html",
+      "https://www.youtube.com/watch?v=Fuojikxc-bM"
+    ],
+    "note": "≒JOY 第一首小隊曲。"
+  },
+  {
+    "slug": "taiikukan-disco",
+    "title": "体育館ディスコ",
+    "role": "title",
+    "date": "2024-06-12",
+    "year": 2024,
+    "release": "taiikukan-disco",
+    "track": 1,
+    "lineup": "all",
+    "centers": [
+      "江角怜音"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "後藤康二 (ck510)",
+      "arranger": "後藤康二 (ck510)",
+      "mvDirector": "YOUYOU",
+      "choreographer": "武田舞香"
+    },
+    "mv": "https://www.youtube.com/watch?v=pwT02lNsloU",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/19/",
+      "https://prtimes.jp/main/html/rd/p/000004177.000013546.html",
+      "https://www.youtube.com/watch?v=pwT02lNsloU"
+    ]
+  },
+  {
+    "slug": "yumemiru-idol",
+    "title": "夢見る♡アイドル",
+    "role": "cw",
+    "date": "2024-06-12",
+    "year": 2024,
+    "release": "taiikukan-disco",
+    "track": 2,
+    "lineup": "all",
+    "centers": [
+      "天野香乃愛"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "塚田耕平",
+      "arranger": "塚田耕平",
+      "mvDirector": "大野敏嗣",
+      "choreographer": "CRE8BOY"
+    },
+    "mv": "https://www.youtube.com/watch?v=8BG1qeZyuWk",
+    "mvAbsence": "大西葵は体調不良のためダンスシーン、及び一部シーンに参加しておりません",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/19/",
+      "https://prtimes.jp/main/html/rd/p/000004227.000013546.html",
+      "https://www.youtube.com/watch?v=8BG1qeZyuWk"
+    ]
+  },
+  {
+    "slug": "nebagiba-ikiro",
+    "title": "ネバギバ！生きろ",
+    "role": "cw",
+    "date": "2024-06-12",
+    "year": 2024,
+    "release": "taiikukan-disco",
+    "track": 3,
+    "lineup": "all",
+    "centers": [],
+    "centerStatus": "unverified",
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "金山秀士",
+      "arranger": "めんま",
+      "mvDirector": "大野敏嗣",
+      "choreographer": "三ツ井裕美"
+    },
+    "mv": "https://www.youtube.com/watch?v=PHK6IUivfBo",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/19/",
+      "https://www.youtube.com/watch?v=PHK6IUivfBo"
+    ],
+    "note": "官方資料沒寫 center；粉絲站寫江角怜音，待確認。"
+  },
+  {
+    "slug": "mubojin",
+    "title": "無謀人",
+    "role": "lead",
+    "date": "2024-01-17",
+    "year": 2024,
+    "release": "kitto-zettai-zettai",
+    "track": 2,
+    "lineup": "all",
+    "centers": [
+      "江角怜音"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "YU-JIN SHIN",
+      "arranger": "YU-JIN SHIN",
+      "mvDirector": "shun murakami (vil tokyo)",
+      "choreographer": "CRE8BOY"
+    },
+    "mv": "https://www.youtube.com/watch?v=qUzXtUsVgH8",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/13/",
+      "https://prtimes.jp/main/html/rd/p/000003989.000013546.html",
+      "https://www.youtube.com/watch?v=qUzXtUsVgH8"
+    ]
+  },
+  {
+    "slug": "kitto-aoi",
+    "title": "きっと、青い",
+    "role": "album",
+    "date": "2024-01-17",
+    "year": 2024,
+    "release": "kitto-zettai-zettai",
+    "track": 10,
+    "lineup": "all",
+    "centers": [
+      "江角怜音"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "ヤナガワタカオ",
+      "arranger": "ヤナガワタカオ",
+      "mvDirector": "大野敏嗣",
+      "choreographer": "CRE8BOY"
+    },
+    "mv": "https://www.youtube.com/watch?v=gQ81Vl0OBlQ",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/13/",
+      "https://prtimes.jp/main/html/rd/p/000003980.000013546.html",
+      "https://www.youtube.com/watch?v=gQ81Vl0OBlQ"
+    ]
+  },
+  {
+    "slug": "sonosakiwa-exalt",
+    "title": "その先はイグザルト",
+    "role": "album",
+    "date": "2023-09-06",
+    "year": 2023,
+    "release": "kitto-zettai-zettai",
+    "track": 9,
+    "firstRelease": {
+      "title": "≠ME 7th 單曲《想わせぶりっこ》",
+      "edition": "Type C",
+      "url": "https://www.youtube.com/watch?v=x68AnwPpT-s"
+    },
+    "lineup": "all",
+    "centers": [
+      "江角怜音"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "高木龍一",
+      "arranger": "APAZZI",
+      "mvDirector": "高橋栄樹",
+      "choreographer": "CRE8BOY"
+    },
+    "mv": "https://www.youtube.com/watch?v=x68AnwPpT-s",
+    "mvAbsence": "山野愛月は体調不良のためダンスシーンに参加しておりません",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/13/",
+      "https://www.youtube.com/watch?v=x68AnwPpT-s",
+      "https://natalie.mu/music/news/536983"
+    ]
+  },
+  {
+    "slug": "oozora-byunto",
+    "title": "大空、ビュンと",
+    "role": "album",
+    "date": "2023-07-19",
+    "year": 2023,
+    "release": "kitto-zettai-zettai",
+    "track": 8,
+    "firstRelease": {
+      "title": "=LOVE 14th 單曲《ナツマトペ》",
+      "edition": "Type D",
+      "url": "https://www.youtube.com/watch?v=pCd1pWJW2SU"
+    },
+    "lineup": "all",
+    "centers": [
+      "市原愛弓"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "yuma",
+      "arranger": "めんま",
+      "mvDirector": "大野敏嗣",
+      "choreographer": "CRE8BOY"
+    },
+    "mv": "https://www.youtube.com/watch?v=pCd1pWJW2SU",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/13/",
+      "https://www.youtube.com/watch?v=pCd1pWJW2SU"
+    ]
+  },
+  {
+    "slug": "kyoumo-kimino-yume",
+    "title": "今日も君の夢を見たんだ",
+    "role": "album",
+    "date": "2023-04-12",
+    "year": 2023,
+    "release": "kitto-zettai-zettai",
+    "track": 7,
+    "firstRelease": {
+      "title": "≠ME 6th 單曲《天使は何処へ》",
+      "edition": "Type C",
+      "url": "https://www.youtube.com/watch?v=2ltZx6FkU4w"
+    },
+    "lineup": "all",
+    "centers": [
+      "村山結香"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "本多友紀",
+      "arranger": "脇 眞富",
+      "mvDirector": "ナカジマセイト",
+      "choreographer": "CRE8BOY"
+    },
+    "mv": "https://www.youtube.com/watch?v=2ltZx6FkU4w",
+    "mvAbsence": "山田杏佳は足の怪我のため、ダンスシーンには参加しておりません",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/13/",
+      "https://www.youtube.com/watch?v=2ltZx6FkU4w"
+    ]
+  },
+  {
+    "slug": "sweet-sixteen",
+    "title": "スイートシックスティーン",
+    "role": "album",
+    "date": "2023-02-22",
+    "year": 2023,
+    "release": "kitto-zettai-zettai",
+    "track": 6,
+    "firstRelease": {
+      "title": "=LOVE 13th 單曲《この空がトリガー》",
+      "edition": "Type D",
+      "url": "https://www.youtube.com/watch?v=GuvkL9Gz9P0"
+    },
+    "lineup": "all",
+    "centers": [
+      "天野香乃愛"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "中村歩、菊池博人",
+      "arranger": "中村歩、菊池博人",
+      "mvDirector": "吉川エリ",
+      "choreographer": "CRE8BOY"
+    },
+    "mv": "https://www.youtube.com/watch?v=GuvkL9Gz9P0",
+    "mvAbsence": "山田杏佳は足の怪我のため、ダンスシーンには参加しておりません",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/13/",
+      "https://www.youtube.com/watch?v=GuvkL9Gz9P0"
+    ]
+  },
+  {
+    "slug": "chokodoku-lion",
+    "title": "超孤独ライオン",
+    "role": "album",
+    "date": "2022-11-23",
+    "year": 2022,
+    "release": "kitto-zettai-zettai",
+    "track": 5,
+    "firstRelease": {
+      "title": "≠ME 5th 單曲《はにかみショート》",
+      "edition": "Type C",
+      "url": "https://www.youtube.com/watch?v=Ry9UCc9H3nw"
+    },
+    "lineup": "all",
+    "centers": [],
+    "centerStatus": "unverified",
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "鈴木裕明",
+      "arranger": "鈴木裕明",
+      "mvDirector": "高橋栄樹",
+      "choreographer": "CRE8BOY"
+    },
+    "mv": "https://www.youtube.com/watch?v=Ry9UCc9H3nw",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/13/",
+      "https://www.youtube.com/watch?v=Ry9UCc9H3nw"
+    ],
+    "note": "發行時團體是 13 人編制（含 2023 年 3 月畢業的福山萌叶）。官方資料沒寫 center；維基百科與粉絲站寫江角怜音，待確認。"
+  },
+  {
+    "slug": "waratte-fragile",
+    "title": "笑って フラジール",
+    "role": "album",
+    "date": "2022-09-28",
+    "year": 2022,
+    "release": "kitto-zettai-zettai",
+    "track": 4,
+    "firstRelease": {
+      "title": "=LOVE 12th 單曲《Be Selfish》",
+      "edition": "Type D",
+      "url": "https://www.youtube.com/watch?v=YCbV-2dCyiM"
+    },
+    "lineup": "all",
+    "centers": [
+      "江角怜音"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "Haggy Rock",
+      "arranger": "佐藤厚仁",
+      "mvDirector": "高橋栄樹",
+      "choreographer": "CRE8BOY"
+    },
+    "mv": "https://www.youtube.com/watch?v=YCbV-2dCyiM",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/13/",
+      "https://www.youtube.com/watch?v=YCbV-2dCyiM",
+      "https://prtimes.jp/main/html/rd/p/000003400.000013546.html"
+    ],
+    "note": "發行時團體是 13 人編制（含 2023 年 3 月畢業的福山萌叶）。"
+  },
+  {
+    "slug": "triple-date",
+    "title": "トリプルデート",
+    "role": "digital",
+    "date": "2022-07-20",
+    "year": 2022,
+    "firstRelease": {
+      "title": "配信單曲",
+      "url": "https://prtimes.jp/main/html/rd/p/000003323.000013546.html"
+    },
+    "lineup": "joint",
+    "centers": [],
+    "centerStatus": "unverified",
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "本多友紀",
+      "arranger": "脇眞富",
+      "mvDirector": "吉川エリ"
+    },
+    "mv": "https://www.youtube.com/watch?v=gkabNNfTjX4",
+    "sources": [
+      "https://prtimes.jp/main/html/rd/p/000003323.000013546.html",
+      "https://www.youtube.com/watch?v=gkabNNfTjX4",
+      "https://prtimes.jp/main/html/rd/p/000003288.000013546.html"
+    ],
+    "note": "イコノイジョイ（=LOVE、≠ME、≒JOY 三團 36 人）名義的合同曲，MV 在 =LOVE 官方頻道。官方資料沒寫 center。"
+  },
+  {
+    "slug": "nearly-equal-joy",
+    "title": "≒JOY",
+    "role": "album",
+    "date": null,
+    "year": 2022,
+    "release": "kitto-zettai-zettai",
+    "track": 3,
+    "firstRelease": {
+      "title": "配信單曲",
+      "url": "https://www.youtube.com/watch?v=2nOHrLolG08"
+    },
+    "lineup": "all",
+    "centers": [
+      "江角怜音"
+    ],
+    "jurii": "member",
+    "credits": {
+      "lyricist": "指原莉乃",
+      "composer": "鈴木裕明",
+      "arranger": "古川貴浩",
+      "mvDirector": "高橋栄樹",
+      "choreographer": "shoji（s**t kingz）"
+    },
+    "mv": "https://www.youtube.com/watch?v=2nOHrLolG08",
+    "sources": [
+      "https://nearly-equal-joy.jp/discography/detail/13/",
+      "https://www.youtube.com/watch?v=2nOHrLolG08"
+    ],
+    "note": "發行時團體是 13 人編制（含 2023 年 3 月畢業的福山萌叶）。配信開始日有 7/2（MV 說明欄寫「本日」）與 7/3（維基百科）兩說，先留空。"
+  }
+]

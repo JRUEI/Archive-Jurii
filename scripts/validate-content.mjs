@@ -10,6 +10,7 @@ const articlesPath = path.join(projectRoot, "content", "articles.json");
 const articlesDirectory = path.join(projectRoot, "content", "articles");
 const dossiersDirectory = path.join(projectRoot, "content", "dossiers");
 const membersPath = path.join(projectRoot, "content", "members.json");
+const contentDirectory = path.join(projectRoot, "content");
 const strict = process.argv.includes("--strict");
 const EPISODE_ID_RE = /^\d{6}(?:-[2-9]\d*)?$/;
 // 逐字稿單列口語字數上限（不含 [音效] 標記），斷句規則見 docs/episode-workflow.md
@@ -584,6 +585,222 @@ function validateMembers() {
   return data.members.length;
 }
 
+function readJson(name) {
+  const file = `content/${name}.json`;
+  try {
+    return JSON.parse(fs.readFileSync(path.join(contentDirectory, `${name}.json`), "utf8"));
+  } catch (error) {
+    report(errors, file, `無法讀取：${error.message}`);
+    return null;
+  }
+}
+
+const isText = (value) => typeof value === "string" && value.trim() !== "";
+const isWebUrl = (value) => typeof value === "string" && /^https:\/\/\S+$/.test(value);
+const isDate = (value) =>
+  typeof value === "string" &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) &&
+  new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
+
+/** 沒看過的欄位多半是打錯字，寫錯的資料會默默不顯示，所以直接擋 */
+function checkFields(label, item, allowed) {
+  for (const key of Object.keys(item)) {
+    if (!allowed.includes(key)) report(errors, label, `未知欄位 ${key}`);
+  }
+}
+
+function checkUnique(seen, value, label, name) {
+  if (seen.has(value)) report(errors, label, `${name}重複：${value}（${seen.get(value)}）`);
+  else seen.set(value, label);
+}
+
+/** 「歌曲・影片」的四份資料：分類、發行、歌曲、影片，彼此要對得上。新增流程見 docs/songs-workflow.md */
+function validateSongsAndVideos() {
+  const categories = readJson("songs-videos-categories");
+  const releases = readJson("releases");
+  const songs = readJson("songs");
+  const videos = readJson("videos");
+  const members = readJson("members")?.members;
+  if (!categories || !Array.isArray(members)) return { songs: 0, releases: 0, videos: 0 };
+  for (const [name, list] of Object.entries({ songs, releases, videos })) {
+    if (list && !Array.isArray(list)) report(errors, `content/${name}.json`, "根層必須是陣列");
+  }
+  const listOf = (value) => (Array.isArray(value) ? value : []);
+  const objects = (list, name) =>
+    listOf(list).flatMap((item, index) => {
+      if (item && typeof item === "object" && !Array.isArray(item)) return [[item, `content/${name}.json[${index}]`]];
+      report(errors, `content/${name}.json[${index}]`, "每筆必須是物件");
+      return [];
+    });
+
+  const memberNames = new Set(members.map((member) => member.name));
+  const hostName = members.find((member) => member.isHost)?.name;
+  const checkMembers = (label, field, value) => {
+    if (!Array.isArray(value)) {
+      report(errors, label, `${field} 必須是陣列`);
+      return;
+    }
+    if (new Set(value).size !== value.length) report(errors, label, `${field} 有重複的名字`);
+    for (const name of value) {
+      if (!memberNames.has(name)) report(errors, label, `${field} 的「${name}」不在 content/members.json`);
+    }
+  };
+
+  // 分類定義
+  const categoriesFile = "content/songs-videos-categories.json";
+  const songValues = {};
+  const facetFields = ["role", "lineup", "jurii", "year", "centers"];
+  for (const facet of listOf(categories.songs)) {
+    if (!facetFields.includes(facet?.field) || !isText(facet.label)) {
+      report(errors, categoriesFile, `歌曲分類的 field 或 label 不對：${JSON.stringify(facet?.field)}`);
+      continue;
+    }
+    if (Array.isArray(facet.options)) {
+      songValues[facet.field] = new Set(facet.options.flatMap((option) => option.match ?? [option.id]));
+      const seenOptions = new Map();
+      for (const option of facet.options) {
+        checkUnique(seenOptions, option.id, `${categoriesFile} ${facet.field}`, "選項 ");
+        if (!isText(option.label)) report(errors, `${categoriesFile} ${facet.field}`, `選項 ${option.id} 缺少 label`);
+      }
+    }
+  }
+  for (const field of facetFields) {
+    if (!listOf(categories.songs).some((facet) => facet?.field === field)) report(errors, categoriesFile, `缺少歌曲分類 ${field}`);
+  }
+  const subUse = new Map();
+  const seenTypes = new Map();
+  const typeIds = new Set();
+  for (const type of listOf(categories.videos)) {
+    const label = `${categoriesFile} ${type?.id}`;
+    if (!isText(type?.id) || !isText(type.label) || !listOf(type.subs).length) {
+      report(errors, label, "影片大類要有 id、label 和至少一個 subs");
+      continue;
+    }
+    checkUnique(seenTypes, type.id, label, "大類 ");
+    typeIds.add(type.id);
+    for (const sub of type.subs) {
+      if (!isText(sub?.id) || !isText(sub.label)) report(errors, label, "小類要有 id 和 label");
+      else if (subUse.has(`${type.id}/${sub.id}`)) report(errors, label, `小類重複：${sub.id}`);
+      else subUse.set(`${type.id}/${sub.id}`, 0);
+    }
+  }
+
+  // 發行
+  const seenReleases = new Map();
+  const seenEditions = new Map();
+  const discSlugs = new Set();
+  for (const [release, label] of objects(releases, "releases")) {
+    checkFields(label, release, ["slug", "kind", "label", "title", "date", "editions", "url", "note"]);
+    if (!isText(release.slug) || !/^[a-z0-9-]+$/.test(release.slug)) report(errors, label, `slug 須為英數小寫加連字號：${release.slug}`);
+    else checkUnique(seenReleases, release.slug, label, "slug ");
+    if (!["single", "album", "video"].includes(release.kind)) report(errors, label, `未知的 kind：${release.kind}`);
+    if (release.kind === "single" || release.kind === "album") discSlugs.add(release.slug);
+    for (const field of ["label", "title"]) if (!isText(release[field])) report(errors, label, `缺少 ${field}`);
+    if (!isDate(release.date)) report(errors, label, `date 必須是存在的 YYYY-MM-DD：${release.date}`);
+    if (!isWebUrl(release.url)) report(errors, label, "缺來源：url 必須是 https 網址");
+    if (!listOf(release.editions).length) report(errors, label, "editions 至少要有一個版本");
+    listOf(release.editions).forEach((edition, index) => {
+      const editionLabel = `${label}.editions[${index}]`;
+      checkFields(editionLabel, edition, ["type", "label", "format", "catalogNo", "priceTaxIn", "bonus", "date", "url"]);
+      for (const field of ["label", "format", "catalogNo"]) if (!isText(edition[field])) report(errors, editionLabel, `缺少 ${field}`);
+      if (isText(edition.catalogNo)) checkUnique(seenEditions, edition.catalogNo, editionLabel, "品番");
+      if (!Number.isInteger(edition.priceTaxIn) || edition.priceTaxIn <= 0) report(errors, editionLabel, "priceTaxIn 必須是正整數");
+      if (edition.bonus !== undefined && (!Array.isArray(edition.bonus) || !edition.bonus.length || !edition.bonus.every(isText))) report(errors, editionLabel, "bonus 必須是非空字串陣列，沒有特典就不要寫");
+      if (!isWebUrl(edition.url)) report(errors, editionLabel, "缺來源：url 必須是 https 網址");
+    });
+  }
+
+  // 影片
+  const seenVideos = new Map();
+  const videoById = new Map();
+  const videoSongs = [];
+  for (const [video, label] of objects(videos, "videos")) {
+    checkFields(label, video, ["id", "type", "sub", "title", "date", "seconds", "short", "version", "songSlug", "member", "jurii", "note", "url"]);
+    if (!/^[\w-]{11}$/.test(video.id ?? "")) report(errors, label, `id 不是 YouTube 影片代碼：${video.id}`);
+    else {
+      checkUnique(seenVideos, video.id, label, "影片 id ");
+      videoById.set(video.id, video);
+    }
+    const key = `${video.type}/${video.sub}`;
+    if (!typeIds.has(video.type)) report(errors, label, `未知分類 type：${video.type}`);
+    else if (!subUse.has(key)) report(errors, label, `未知分類 sub：${key}`);
+    else subUse.set(key, subUse.get(key) + 1);
+    if (!isText(video.title)) report(errors, label, "缺少 title");
+    if (!isDate(video.date)) report(errors, label, `date 必須是存在的 YYYY-MM-DD：${video.date}`);
+    if (!Number.isInteger(video.seconds) || video.seconds <= 0) report(errors, label, "seconds 必須是正整數");
+    if (video.short !== undefined && video.short !== true) report(errors, label, "short 只能是 true，長片就不要寫");
+    if (video.member !== undefined && !memberNames.has(video.member)) report(errors, label, `member「${video.member}」不在 content/members.json`);
+    if (video.jurii !== undefined && !["title", "description"].includes(video.jurii)) report(errors, label, `jurii 只能是 title 或 description：${video.jurii}`);
+    if (video.songSlug !== undefined) videoSongs.push([video.songSlug, label]);
+    const expectedUrl = video.short ? `https://www.youtube.com/shorts/${video.id}` : `https://www.youtube.com/watch?v=${video.id}`;
+    if (video.url !== expectedUrl) report(errors, label, `缺來源或跟 id 對不上：url 應為 ${expectedUrl}`);
+  }
+  for (const [key, count] of subUse) {
+    if (!count) report(warnings, categoriesFile, `小類 ${key} 沒有任何影片，頁面不會顯示`);
+  }
+
+  // 歌曲
+  const seenSongs = new Map();
+  const seenTitles = new Map();
+  const seenTracks = new Map();
+  const releaseRoles = new Map();
+  for (const [song, label] of objects(songs, "songs")) {
+    checkFields(label, song, ["slug", "title", "role", "date", "year", "release", "track", "firstRelease", "lineup", "members", "centers", "centerStatus", "jurii", "credits", "mv", "mvAbsence", "sources", "note"]);
+    if (!isText(song.slug) || !/^[a-z0-9-]+$/.test(song.slug)) report(errors, label, `slug 須為英數小寫加連字號：${song.slug}`);
+    else checkUnique(seenSongs, song.slug, label, "slug ");
+    if (!isText(song.title)) report(errors, label, "缺少 title");
+    else checkUnique(seenTitles, song.title, label, "歌名");
+    for (const field of ["role", "lineup", "jurii"]) {
+      if (songValues[field] && !songValues[field].has(song[field])) report(errors, label, `未知分類 ${field}：${song[field]}`);
+    }
+    if (song.date !== null && !isDate(song.date)) report(errors, label, `date 必須是存在的 YYYY-MM-DD，查不到寫 null：${song.date}`);
+    if (!Number.isInteger(song.year) || (isDate(song.date) && song.year !== Number(song.date.slice(0, 4)))) report(errors, label, `year（${song.year}）跟 date（${song.date}）對不上`);
+
+    if (song.release !== undefined) {
+      if (!discSlugs.has(song.release)) report(errors, label, `release「${song.release}」不是 content/releases.json 裡的單曲或專輯`);
+      if (!Number.isInteger(song.track) || song.track <= 0) report(errors, label, "有 release 就要有 track（曲序）");
+      else checkUnique(seenTracks, `${song.release} 第 ${song.track} 首`, label, "曲序");
+      if (song.role === "digital") report(errors, label, "收進單曲或專輯的歌，role 不能是 digital");
+      releaseRoles.set(song.release, [...(releaseRoles.get(song.release) ?? []), song.role]);
+    } else if (song.role !== "digital") {
+      report(errors, label, `role 是 ${song.role} 卻沒有 release，這首歌會被當成配信單曲`);
+    }
+
+    checkMembers(label, "centers", song.centers);
+    if (listOf(song.centers).length === 0 && song.centerStatus !== "unverified") report(errors, label, "沒有 center 時要寫 centerStatus: \"unverified\"（畫面標待查）");
+    if (listOf(song.centers).length > 0 && song.centerStatus !== undefined) report(errors, label, "已經有 center，centerStatus 要拿掉");
+    if (song.members !== undefined) checkMembers(label, "members", song.members);
+    if ((song.lineup === "unit" || song.lineup === "solo") && !listOf(song.members).length) report(errors, label, "小隊與個人曲要列 members");
+    if (Array.isArray(song.members)) {
+      for (const name of listOf(song.centers)) if (!song.members.includes(name)) report(errors, label, `center「${name}」不在 members 裡`);
+      if (song.members.includes(hostName) !== (song.jurii !== "none")) report(errors, label, `jurii（${song.jurii}）跟 members 對不上`);
+    }
+    if (listOf(song.centers).includes(hostName) !== (song.jurii === "center")) report(errors, label, `jurii（${song.jurii}）跟 centers 對不上`);
+
+    if (!song.credits || typeof song.credits !== "object") report(errors, label, "缺少 credits，查不到寫空物件");
+    if (song.firstRelease !== undefined && (!isText(song.firstRelease?.title) || !isWebUrl(song.firstRelease?.url))) report(errors, label, "firstRelease 要有 title 和 https 網址");
+    if (!listOf(song.sources).length || !song.sources.every(isWebUrl)) report(errors, label, "缺來源：sources 至少一個 https 網址");
+    if (song.mv !== null) {
+      const id = typeof song.mv === "string" ? song.mv.match(/^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/)?.[1] : undefined;
+      if (!id) report(errors, label, `mv 必須是 https://www.youtube.com/watch?v=…，沒有 MV 寫 null：${song.mv}`);
+      else if (videoById.has(id) && videoById.get(id).songSlug !== song.slug) report(errors, label, `mv 指到的影片 ${id}，在 videos.json 記的是另一首歌（${videoById.get(id).songSlug}）`);
+      else if (Array.isArray(videos) && !videoById.has(id) && song.lineup !== "joint") report(warnings, label, `mv ${id} 還沒收進 content/videos.json`);
+    }
+  }
+  if (Array.isArray(songs)) {
+    for (const [slug, label] of videoSongs) {
+      if (!seenSongs.has(slug)) report(errors, label, `對不到歌曲：songSlug「${slug}」不在 content/songs.json`);
+    }
+    for (const slug of discSlugs) {
+      const roles = releaseRoles.get(slug) ?? [];
+      if (!roles.length) report(warnings, "content/releases.json", `「${slug}」還沒有任何歌曲，頁面不會顯示`);
+      else if (roles.filter((role) => role === "title" || role === "lead").length !== 1) report(errors, "content/releases.json", `「${slug}」要剛好有一首 title 或 lead 當主圖`);
+    }
+  }
+  return { songs: listOf(songs).length, releases: listOf(releases).length, videos: listOf(videos).length };
+}
+
 let episodeFiles = [];
 if (!fs.existsSync(episodesDirectory)) {
   report(errors, "content/episodes", "資料夾不存在");
@@ -626,6 +843,7 @@ for (const fileName of episodeFiles) {
 validateGlossary();
 const articleCount = validateArticles();
 const memberCount = validateMembers();
+const media = validateSongsAndVideos();
 
 for (const warning of warnings) console.warn(`WARN  ${warning}`);
 for (const error of errors) console.error(`ERROR ${error}`);
@@ -633,7 +851,7 @@ for (const error of errors) console.error(`ERROR ${error}`);
 const failed = errors.length > 0 || (strict && warnings.length > 0);
 const result = failed ? "failed" : "passed";
 console.log(
-  `Content validation ${result}: ${episodeFiles.length} episodes, ${transcriptLines} transcript lines, ${articleCount} articles, ${memberCount} members, ${errors.length} errors, ${warnings.length} warnings.`,
+  `Content validation ${result}: ${episodeFiles.length} episodes, ${transcriptLines} transcript lines, ${articleCount} articles, ${memberCount} members, ${media.songs} songs, ${media.releases} releases, ${media.videos} videos, ${errors.length} errors, ${warnings.length} warnings.`,
 );
 if (strict && warnings.length) {
   console.error("Strict mode treats warnings as errors.");

@@ -1,0 +1,676 @@
+[
+  {
+    "slug": "rockstarsama",
+    "kind": "single",
+    "label": "6th 單曲",
+    "title": "ロックスター様",
+    "date": "2026-11-25",
+    "editions": [
+      {
+        "type": "Type A",
+        "label": "初回仕様限定盤",
+        "format": "CD＋Blu-ray",
+        "catalogNo": "VVCL-3066~3067",
+        "priceTaxIn": 2200,
+        "bonus": [
+          "ニアジョイ エンジョイ部 ミラクルチャレンジ６ 前編"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/60/"
+      },
+      {
+        "type": "Type B",
+        "label": "初回仕様限定盤",
+        "format": "CD＋Blu-ray",
+        "catalogNo": "VVCL-3068~3069",
+        "priceTaxIn": 2200,
+        "bonus": [
+          "ニアジョイ エンジョイ部 ミラクルチャレンジ６ 後編"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/61/"
+      },
+      {
+        "type": "Type C",
+        "label": "初回仕様限定盤",
+        "format": "CD＋Blu-ray",
+        "catalogNo": "VVCL-3070~3071",
+        "priceTaxIn": 1800,
+        "bonus": [
+          "≒JOY SPECIAL SUMMER LIVE presented by BEAT AX：ニアジョイ音頭、電話番号教えて！、愛が痛かった、ピーチティーとピーチパイ"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/62/"
+      },
+      {
+        "type": "Type D",
+        "label": "完全生産限定盤",
+        "format": "CD（LP 尺寸紙盒）",
+        "catalogNo": "VVCL-3072~3073",
+        "priceTaxIn": 2500,
+        "url": "https://nearly-equal-joy.jp/discography/detail/63/"
+      },
+      {
+        "type": "Type E",
+        "label": "通常盤",
+        "format": "CD",
+        "catalogNo": "VVCL-3074",
+        "priceTaxIn": 1200,
+        "url": "https://nearly-equal-joy.jp/discography/detail/64/"
+      }
+    ],
+    "url": "https://nearly-equal-joy.jp/discography/detail/60/"
+  },
+  {
+    "slug": "tour-2025",
+    "kind": "video",
+    "label": "演唱會 DVD／BD",
+    "title": "≒JOY 全国ツアー2025「Our moon is getting full」",
+    "date": "2026-09-30",
+    "editions": [
+      {
+        "label": "初回生産限定盤",
+        "format": "Blu-ray2枚組",
+        "catalogNo": "VVBL-228~299",
+        "priceTaxIn": 10780,
+        "bonus": [
+          "≒JOY 全国ツアー2025「Our moon is getting full」 メイキング"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/57/"
+      },
+      {
+        "label": "初回仕様限定盤",
+        "format": "Blu-ray",
+        "catalogNo": "VVXL-300",
+        "priceTaxIn": 7700,
+        "url": "https://nearly-equal-joy.jp/discography/detail/58/"
+      },
+      {
+        "label": "初回仕様限定盤",
+        "format": "DVD",
+        "catalogNo": "VVBL-232",
+        "priceTaxIn": 6600,
+        "url": "https://nearly-equal-joy.jp/discography/detail/59/"
+      }
+    ],
+    "url": "https://nearly-equal-joy.jp/discography/detail/57/",
+    "note": "官網 2 枚組 Blu-ray 的品番寫 VVBL-228~299，與 3 週年 DVD（VVBL-228）撞號，疑似誤植，照官網原文保留。"
+  },
+  {
+    "slug": "summer-twintail",
+    "kind": "single",
+    "label": "5th 單曲",
+    "title": "サマーツインテール",
+    "date": "2026-08-05",
+    "editions": [
+      {
+        "type": "Type A",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2960~2961",
+        "priceTaxIn": 1800,
+        "bonus": [
+          "ニアジョイ初めての海外！ in Thailand 〜前編"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/52/"
+      },
+      {
+        "type": "Type B",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2962~2963",
+        "priceTaxIn": 1800,
+        "bonus": [
+          "ニアジョイ初めての海外！ in Thailand 〜後編"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/53/"
+      },
+      {
+        "type": "Type C",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2964~2965",
+        "priceTaxIn": 1800,
+        "bonus": [
+          "イコノイジョイ大感謝祭2025 「≒JOY 秋のクイズ大会」"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/54/"
+      },
+      {
+        "type": "Type D",
+        "label": "完全生産限定盤",
+        "format": "CD（LP 尺寸紙盒）",
+        "catalogNo": "VVCL-2966~2967",
+        "priceTaxIn": 2500,
+        "url": "https://nearly-equal-joy.jp/discography/detail/55/"
+      },
+      {
+        "type": "Type E",
+        "label": "通常盤",
+        "format": "CD",
+        "catalogNo": "VVCL-2968",
+        "priceTaxIn": 1200,
+        "url": "https://nearly-equal-joy.jp/discography/detail/56/"
+      }
+    ],
+    "url": "https://nearly-equal-joy.jp/discography/detail/52/"
+  },
+  {
+    "slug": "3rd-anniversary",
+    "kind": "video",
+    "label": "演唱會 DVD／BD",
+    "title": "≒JOY 3rd ANNIVERSARY PREMIUM CONCERT",
+    "date": "2026-03-11",
+    "editions": [
+      {
+        "label": "初回生産限定盤",
+        "format": "Blu-ray2枚組",
+        "catalogNo": "VVXL-280~281",
+        "priceTaxIn": 10780,
+        "bonus": [
+          "≒JOY 3周年コンサート「≒JOY 3rd ANNIVERSARY PREMIUM CONCERT」 メイキング"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/49/"
+      },
+      {
+        "label": "初回仕様限定盤",
+        "format": "Blu-ray",
+        "catalogNo": "VVXL-282",
+        "priceTaxIn": 7700,
+        "url": "https://nearly-equal-joy.jp/discography/detail/50/"
+      },
+      {
+        "label": "初回仕様限定盤",
+        "format": "DVD",
+        "catalogNo": "VVBL-228",
+        "priceTaxIn": 6600,
+        "date": "2026-03-10",
+        "url": "https://nearly-equal-joy.jp/discography/detail/51/"
+      }
+    ],
+    "url": "https://nearly-equal-joy.jp/discography/detail/49/",
+    "note": "官網 DVD 版寫 2026-03-10，Blu-ray 版寫 2026-03-11。"
+  },
+  {
+    "slug": "denwabangou",
+    "kind": "single",
+    "label": "4th 單曲",
+    "title": "電話番号教えて！",
+    "date": "2026-02-18",
+    "editions": [
+      {
+        "type": "Type A",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2850~2851",
+        "priceTaxIn": 1800,
+        "bonus": [
+          "電話番号教えて！Music Video",
+          "電話番号教えて！メイキング映像"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/44/"
+      },
+      {
+        "type": "Type B",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2852~2853",
+        "priceTaxIn": 1800,
+        "bonus": [
+          "ニアジョイ エンジョイ部 横浜★運試しツアー 前編"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/45/"
+      },
+      {
+        "type": "Type C",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2854~2855",
+        "priceTaxIn": 1800,
+        "bonus": [
+          "ニアジョイ エンジョイ部 横浜★運試しツアー 後編"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/46/"
+      },
+      {
+        "type": "Type D",
+        "label": "完全生産限定盤",
+        "format": "CD（LP 尺寸紙盒）",
+        "catalogNo": "VVCL-2856~2857",
+        "priceTaxIn": 2500,
+        "url": "https://nearly-equal-joy.jp/discography/detail/47/"
+      },
+      {
+        "type": "Type E",
+        "label": "通常盤",
+        "format": "CD",
+        "catalogNo": "VVCL-2858",
+        "priceTaxIn": 1100,
+        "url": "https://nearly-equal-joy.jp/discography/detail/48/"
+      }
+    ],
+    "url": "https://nearly-equal-joy.jp/discography/detail/44/"
+  },
+  {
+    "slug": "ikonoijoy-2024",
+    "kind": "video",
+    "label": "演唱會 DVD／BD",
+    "title": "イコノイジョイ 2024",
+    "date": "2025-09-24",
+    "editions": [
+      {
+        "type": "Type A",
+        "label": "初回生産限定盤",
+        "format": "Blu-ray2枚組",
+        "catalogNo": "VVXL-268~269",
+        "priceTaxIn": 15180,
+        "bonus": [
+          "イコノイジョイ 2024 メイキング映像"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/41/"
+      },
+      {
+        "type": "Type B",
+        "label": "初回仕様限定盤",
+        "format": "Blu-ray2枚組",
+        "catalogNo": "VVXL-270~271",
+        "priceTaxIn": 10780,
+        "url": "https://nearly-equal-joy.jp/discography/detail/42/"
+      },
+      {
+        "type": "Type C",
+        "label": "初回仕様限定盤",
+        "format": "DVD2枚組",
+        "catalogNo": "VVXL-225~226",
+        "priceTaxIn": 9570,
+        "url": "https://nearly-equal-joy.jp/discography/detail/43/"
+      }
+    ],
+    "url": "https://nearly-equal-joy.jp/discography/detail/41/"
+  },
+  {
+    "slug": "hall-tour-2024",
+    "kind": "video",
+    "label": "演唱會 DVD／BD",
+    "title": "≒JOY ホールツアー2024「今日から君は恋人」",
+    "date": "2025-09-10",
+    "editions": [
+      {
+        "label": "初回生産限定盤",
+        "format": "Blu-ray2枚組",
+        "catalogNo": "VVXL-257~258",
+        "priceTaxIn": 10780,
+        "bonus": [
+          "≒JOY ホールツアー2024「今日から君は恋人」 メイキング"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/38/"
+      },
+      {
+        "label": "初回仕様限定盤",
+        "format": "Blu-ray",
+        "catalogNo": "VVXL-259",
+        "priceTaxIn": 7700,
+        "url": "https://nearly-equal-joy.jp/discography/detail/39/"
+      },
+      {
+        "label": "初回仕様限定盤",
+        "format": "DVD",
+        "catalogNo": "VVXL-221",
+        "priceTaxIn": 6600,
+        "url": "https://nearly-equal-joy.jp/discography/detail/40/"
+      }
+    ],
+    "url": "https://nearly-equal-joy.jp/discography/detail/38/"
+  },
+  {
+    "slug": "blue-hawaii-lemon",
+    "kind": "single",
+    "label": "3rd 單曲",
+    "title": "ブルーハワイレモン",
+    "date": "2025-06-11",
+    "editions": [
+      {
+        "type": "Type A",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2683~2684",
+        "priceTaxIn": 1800,
+        "bonus": [
+          "イコノイジョイ大感謝祭2024 「ニアジョイ球技大会」"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/34/"
+      },
+      {
+        "type": "Type B",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2685~2686",
+        "priceTaxIn": 1800,
+        "bonus": [
+          "ニアジョイ エンジョイ部〜大阪なんでやねんツアー"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/35/"
+      },
+      {
+        "type": "Type C",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2687~2688",
+        "priceTaxIn": 1800,
+        "bonus": [
+          "ニアジョイ エンジョイ部〜大阪おもろいやんツアー"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/36/"
+      },
+      {
+        "type": "Type D",
+        "label": "通常盤",
+        "format": "CD",
+        "catalogNo": "VVCL-2689",
+        "priceTaxIn": 1100,
+        "url": "https://nearly-equal-joy.jp/discography/detail/37/"
+      }
+    ],
+    "url": "https://nearly-equal-joy.jp/discography/detail/34/"
+  },
+  {
+    "slug": "2nd-anniversary",
+    "kind": "video",
+    "label": "演唱會 DVD／BD",
+    "title": "≒JOY 2nd ANNIVERSARY PREMIUM CONCERT",
+    "date": "2024-12-11",
+    "editions": [
+      {
+        "label": "初回生産限定盤",
+        "format": "Blu-ray2枚組",
+        "catalogNo": "VVXL-228~229",
+        "priceTaxIn": 10780,
+        "bonus": [
+          "≒JOY 2nd ANNIVERSARY PREMIUM CONCERT メイキング"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/31/"
+      },
+      {
+        "label": "初回仕様限定盤",
+        "format": "Blu-ray",
+        "catalogNo": "VVXL-230",
+        "priceTaxIn": 7480,
+        "url": "https://nearly-equal-joy.jp/discography/detail/32/"
+      },
+      {
+        "label": "初回仕様限定盤",
+        "format": "DVD",
+        "catalogNo": "VVXL-212",
+        "priceTaxIn": 6380,
+        "url": "https://nearly-equal-joy.jp/discography/detail/33/"
+      }
+    ],
+    "url": "https://nearly-equal-joy.jp/discography/detail/31/"
+  },
+  {
+    "slug": "hatsukoi-cinderella",
+    "kind": "single",
+    "label": "2nd 單曲",
+    "title": "初恋シンデレラ",
+    "date": "2024-10-16",
+    "editions": [
+      {
+        "type": "Type A",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2570~2571",
+        "priceTaxIn": 1650,
+        "bonus": [
+          "初恋シンデレラ Music Video",
+          "初恋シンデレラ メイキング映像"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/27/"
+      },
+      {
+        "type": "Type B",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2572~2573",
+        "priceTaxIn": 1650,
+        "bonus": [
+          "ニアジョイ エンジョイ部 ～噓つきサルは誰だ？"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/28/"
+      },
+      {
+        "type": "Type C",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2574~2575",
+        "priceTaxIn": 1650,
+        "bonus": [
+          "ニアジョイ エンジョイ部 ～噓つきネコは誰だ？"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/29/"
+      },
+      {
+        "type": "Type D",
+        "label": "通常盤",
+        "format": "CD",
+        "catalogNo": "VVCL-2576",
+        "priceTaxIn": 1100,
+        "url": "https://nearly-equal-joy.jp/discography/detail/30/"
+      }
+    ],
+    "url": "https://nearly-equal-joy.jp/discography/detail/27/"
+  },
+  {
+    "slug": "ikonoijoy-2023",
+    "kind": "video",
+    "label": "演唱會 DVD／BD",
+    "title": "イコノイジョイ 2023",
+    "date": "2024-09-18",
+    "editions": [
+      {
+        "type": "Type A",
+        "label": "初回仕様限定盤",
+        "format": "Blu-ray2枚組",
+        "catalogNo": "VVXL-208~209",
+        "priceTaxIn": 15180,
+        "bonus": [
+          "イコノイジョイ 2023 メイキング映像"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/24/"
+      },
+      {
+        "type": "Type B",
+        "label": "初回仕様限定盤",
+        "format": "Blu-ray2枚組",
+        "catalogNo": "VVXL-210~211",
+        "priceTaxIn": 10780,
+        "url": "https://nearly-equal-joy.jp/discography/detail/25/"
+      },
+      {
+        "type": "Type C",
+        "label": "初回仕様限定盤",
+        "format": "DVD 2枚組",
+        "catalogNo": "VVBL-206~207",
+        "priceTaxIn": 9570,
+        "url": "https://nearly-equal-joy.jp/discography/detail/26/"
+      }
+    ],
+    "url": "https://nearly-equal-joy.jp/discography/detail/24/"
+  },
+  {
+    "slug": "taiikukan-disco",
+    "kind": "single",
+    "label": "1st 單曲",
+    "title": "体育館ディスコ",
+    "date": "2024-06-12",
+    "editions": [
+      {
+        "type": "Type A",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2481~2482",
+        "priceTaxIn": 1650,
+        "bonus": [
+          "体育館ディスコMusic Video",
+          "体育館ディスコメイキング映像"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/19/"
+      },
+      {
+        "type": "Type B",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2483~2484",
+        "priceTaxIn": 1650,
+        "bonus": [
+          "ニアジョイエンジョイ部in福岡 前編"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/20/"
+      },
+      {
+        "type": "Type C",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2485~2486",
+        "priceTaxIn": 1650,
+        "bonus": [
+          "ニアジョイエンジョイ部in福岡 後編"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/21/"
+      },
+      {
+        "type": "Type D",
+        "label": "初回仕様限定盤",
+        "format": "CD＋Blu-ray",
+        "catalogNo": "VVCL-2487~2488",
+        "priceTaxIn": 2200,
+        "bonus": [
+          "≒JOY 1st Tour「Absolute」＠Zepp Haneda (TOKYO)"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/22/"
+      },
+      {
+        "type": "Type E",
+        "label": "通常盤",
+        "format": "CD",
+        "catalogNo": "VVCL-2489",
+        "priceTaxIn": 1100,
+        "url": "https://nearly-equal-joy.jp/discography/detail/23/"
+      }
+    ],
+    "url": "https://nearly-equal-joy.jp/discography/detail/19/"
+  },
+  {
+    "slug": "1st-concert",
+    "kind": "video",
+    "label": "演唱會 DVD／BD",
+    "title": "≒JOY 1stコンサート「初めまして、≒JOYです。」",
+    "date": "2024-04-24",
+    "editions": [
+      {
+        "type": "Type A",
+        "label": "初回生産限定盤",
+        "format": "Blu-ray2枚組",
+        "catalogNo": "VVXL-195~196",
+        "priceTaxIn": 10780,
+        "bonus": [
+          "≒JOY 1stコンサート「初めまして、≒JOYです。」　メイキング",
+          "≒JOY 1stコンサート「初めまして、≒JOYです。」　夜公演アンコール映像 MC〜≒JOY"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/16/"
+      },
+      {
+        "type": "Type B",
+        "label": "初回仕様限定盤",
+        "format": "Blu-ray",
+        "catalogNo": "VVXL-197",
+        "priceTaxIn": 7480,
+        "url": "https://nearly-equal-joy.jp/discography/detail/17/"
+      },
+      {
+        "type": "Type C",
+        "label": "初回仕様限定盤",
+        "format": "DVD",
+        "catalogNo": "VVBL-204",
+        "priceTaxIn": 6380,
+        "url": "https://nearly-equal-joy.jp/discography/detail/18/"
+      }
+    ],
+    "url": "https://nearly-equal-joy.jp/discography/detail/16/"
+  },
+  {
+    "slug": "kitto-zettai-zettai",
+    "kind": "album",
+    "label": "出道迷你專輯",
+    "title": "きっと、絶対、絶対",
+    "date": "2024-01-17",
+    "editions": [
+      {
+        "type": "Type A",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2400~2401",
+        "priceTaxIn": 3300,
+        "bonus": [
+          "きっと、青い Music Video",
+          "無謀人 Music Video",
+          "無謀人 メイキング映像"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/13/"
+      },
+      {
+        "type": "Type B",
+        "label": "初回仕様限定盤",
+        "format": "CD＋DVD",
+        "catalogNo": "VVCL-2402~2403",
+        "priceTaxIn": 3300,
+        "bonus": [
+          "ニアジョイ課外活動 〜赤岳登山編〜"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/14/"
+      },
+      {
+        "type": "Type C",
+        "label": "デビュー記念特別プライス盤／通常盤",
+        "format": "CD",
+        "catalogNo": "VVCL-2404",
+        "priceTaxIn": 1650,
+        "url": "https://nearly-equal-joy.jp/discography/detail/15/"
+      }
+    ],
+    "url": "https://nearly-equal-joy.jp/discography/detail/13/"
+  },
+  {
+    "slug": "ikonoijoy-2022",
+    "kind": "video",
+    "label": "演唱會 DVD／BD",
+    "title": "イコノイジョイ 2022",
+    "date": "2023-07-26",
+    "editions": [
+      {
+        "type": "Type A",
+        "label": "初回仕様限定盤",
+        "format": "Blu-ray3枚組",
+        "catalogNo": "VVXL-164~166",
+        "priceTaxIn": 15180,
+        "bonus": [
+          "イコノイジョイ 2022 メイキング"
+        ],
+        "url": "https://nearly-equal-joy.jp/discography/detail/9/"
+      },
+      {
+        "type": "Type B",
+        "label": "初回仕様限定盤",
+        "format": "Blu-ray2枚組",
+        "catalogNo": "VVXL-167~168",
+        "priceTaxIn": 10780,
+        "url": "https://nearly-equal-joy.jp/discography/detail/10/"
+      },
+      {
+        "type": "Type C",
+        "label": "初回仕様限定盤",
+        "format": "DVD2枚組",
+        "catalogNo": "VVBL-200~201",
+        "priceTaxIn": 9570,
+        "url": "https://nearly-equal-joy.jp/discography/detail/11/"
+      }
+    ],
+    "url": "https://nearly-equal-joy.jp/discography/detail/9/"
+  }
+]
