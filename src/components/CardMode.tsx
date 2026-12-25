@@ -898,7 +898,8 @@ export default function CardMode({ episode, isLossless, onSeekSection }: { episo
       {/* --- Hidden Container for Exporting All Cards --- */}
       <div
         ref={hiddenContainerRef}
-        style={{ position: 'absolute', width: '1080px', visibility: 'hidden', overflow: 'hidden', height: 0, pointerEvents: 'none' }}
+        // 靠零寬高裁掉來藏。不能用 visibility:hidden：html-to-image 會把它一起抄進去，下載的圖就變成全透明
+        style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none' }}
         aria-hidden="true"
       >
         {cardsToRender.map((card, i) => (
