@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { Cake, Mic } from 'lucide-react';
-import { getMembersData, getAge } from '@/lib/members';
+import { getMembersData, getAge, type Member } from '@/lib/members';
 import MemberSnsLinks from '@/components/MemberSnsLinks';
 import OfficialLinks from '@/components/OfficialLinks';
+import { BrowsePage, MUTED, PROSE, RULE, SectionHeading, TAG } from '@/components/PageParts';
 
 export const metadata: Metadata = {
   title: '≒JOY 成員介紹 — 逢田珠里依｜SHOWROOM',
@@ -19,164 +19,100 @@ function formatDebut(debut: string) {
   return `${year} 年 ${Number(month)} 月`;
 }
 
+function MemberFacts({ member }: { member: Member }) {
+  return (
+    <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-meta md:mt-3">
+      <dt className={MUTED}>暱稱</dt>
+      <dd>{member.nicknames.join('、')}</dd>
+      <dt className={MUTED}>生日</dt>
+      <dd>
+        {formatBirthday(member.birthday)}（{getAge(member.birthday)} 歲）
+      </dd>
+    </dl>
+  );
+}
+
 export default function MembersPage() {
   const { group, sources, members } = getMembersData();
   const buildYear = new Date().getFullYear();
+  const host = members.find((member) => member.isHost);
+  const others = members.filter((member) => member !== host);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-      {/* Hero */}
-      <header className="mb-10 sm:mb-14 text-center">
-        <div className="inline-flex items-center px-4 py-1.5 mb-4 rounded-full bg-brand-yellow/10 dark:bg-brand-yellow/15 text-brand-brown dark:text-brand-yellow text-meta font-bold tracking-[0.2em]">
-          {group.reading}
-        </div>
-        <h1 className="text-title mb-4">
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-yellow to-brand-brown">
-            {group.name}
-          </span>
-          <span className="ml-3">成員介紹</span>
-        </h1>
-        <div className="text-zinc-500 dark:text-zinc-400 text-body leading-reading max-w-2xl mx-auto space-y-1.5 [text-wrap:balance]">
-          <p>
-            {group.producer}製作，繼 {group.siblings.join('、')} 之後的第三組同門團體，
-            通稱「{group.alias}」。
-          </p>
-          <p>
-            {formatDebut(group.revealed)}公開 {members.length} 位成員，
-            {formatDebut(group.debut)}以迷你專輯《{group.debutWork}》出道。
-          </p>
-          <p>
-            直播裡大家多半互叫暱稱，這頁整理每位成員的本名、讀音、中文譯名與官方帳號。
-          </p>
-        </div>
-        <div className="mt-6">
+    <BrowsePage>
+      <header className="mb-8 md:mb-(--space-500)">
+        <h1 className="text-title">{group.name} 成員介紹</h1>
+        <p className={`mt-1 text-meta ${MUTED}`}>{group.reading}</p>
+        <p className={`mt-2 max-w-[40em] ${PROSE}`}>
+          {group.producer}製作，繼 {group.siblings.join('、')} 之後的第三組同門團體，通稱「{group.alias}」。{formatDebut(group.revealed)}公開 {members.length} 位成員，{formatDebut(group.debut)}以迷你專輯《{group.debutWork}》出道。直播裡大家多半互叫暱稱，這頁整理每位成員的本名、讀音、中文譯名與官方帳號。
+        </p>
+        <div className="mt-4">
           <OfficialLinks links={group.links} />
         </div>
       </header>
 
-      {/* 成員表：桌機表格 */}
-      <section className="mb-12">
-        {/* 標題跟人數字級不同，文字走 baseline，色條另外置中 */}
-        <h2 className="text-section mb-4 flex items-baseline gap-2">
-          <span className="w-1 h-6 bg-brand-yellow rounded-full self-center" />
-          成員一覽
-          <span className="text-meta font-normal text-zinc-500 dark:text-zinc-400">{members.length} 名</span>
-        </h2>
+      {host && (
+        <section
+          aria-label="本站主角"
+          className="mb-10 grid grid-cols-1 items-center gap-x-10 gap-y-3 rounded-2xl border border-brand-yellow/60 bg-white p-5 dark:bg-zinc-900 md:grid-cols-[minmax(0,1fr)_auto] md:p-6"
+        >
+          <div>
+            <h2 className="text-section">
+              {host.name} <span className={`text-body font-bold ${TAG}`}>{host.zh}</span>
+            </h2>
+            <p className={`text-meta ${MUTED}`}>{host.kana}　本站主角</p>
+            <MemberFacts member={host} />
+          </div>
+          <MemberSnsLinks sns={host.sns} name={host.name} labelled />
+        </section>
+      )}
 
-        <div className="hidden md:block overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm">
-          <table className="w-full text-meta">
-            <thead>
-              <tr className="bg-brand-yellow/8 dark:bg-zinc-950/60 text-left">
-                <th className="px-4 py-3 font-bold whitespace-nowrap">漢字名</th>
-                <th className="px-4 py-3 font-bold whitespace-nowrap">讀音</th>
-                <th className="px-4 py-3 font-bold whitespace-nowrap">暱稱</th>
-                <th className="px-4 py-3 font-bold whitespace-nowrap">中文譯名</th>
-                <th className="px-4 py-3 font-bold whitespace-nowrap">生日</th>
-                <th className="px-4 py-3 font-bold whitespace-nowrap">官方連結</th>
-              </tr>
-            </thead>
-            <tbody>
-              {members.map((member) => (
-                <tr
-                  key={member.name}
-                  className="border-t border-zinc-100 dark:border-zinc-800 hover:bg-brand-yellow/5 dark:hover:bg-zinc-800/40 transition-colors"
-                >
-                  <td className="px-4 py-3 text-body font-bold whitespace-nowrap">
-                    <span className="inline-flex items-center gap-1.5">
-                      {member.name}
-                      {member.isHost && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink text-meta font-bold">
-                          <Mic size={11} />
-                          本站主角
-                        </span>
-                      )}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-zinc-500 dark:text-zinc-400 whitespace-nowrap">{member.kana}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">{member.nicknames.join('、')}</td>
-                  <td className="px-4 py-3 font-bold text-brand-ochre dark:text-brand-yellow whitespace-nowrap">
-                    {member.zh}
-                  </td>
-                  <td className="px-4 py-3 text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
-                    {formatBirthday(member.birthday)}
-                    <span className="text-zinc-500 dark:text-zinc-400 ml-1.5">
-                      {getAge(member.birthday)} 歲
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <MemberSnsLinks sns={member.sns} name={member.name} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* 成員表：手機卡片 */}
-        <div className="md:hidden flex flex-col gap-3">
-          {members.map((member) => (
-            <div
+      <section>
+        <SectionHeading note={`${others.length} 名`}>其他成員</SectionHeading>
+        {/* 手機一人一列、用細線分開；md 起變成卡片 */}
+        <div className="mt-2 grid grid-cols-1 md:mt-4 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
+          {others.map((member) => (
+            <article
               key={member.name}
-              className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-sm"
+              className={`grid grid-cols-[minmax(0,1fr)_auto] items-center border-b py-4 md:block md:rounded-2xl md:border md:bg-white md:px-6 md:pt-5 md:pb-2 dark:md:bg-zinc-900 ${RULE}`}
             >
-              <div className="flex items-start justify-between gap-3 mb-2">
-                <div>
-                  <div className="font-bold text-body flex items-center gap-1.5 flex-wrap">
-                    {member.name}
-                    {member.isHost && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink text-meta font-bold">
-                        <Mic size={11} />
-                        本站主角
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-meta text-zinc-500 dark:text-zinc-400 mt-0.5">{member.kana}</div>
+              <div>
+                <div className="flex items-baseline gap-3 md:justify-between">
+                  <h3 className="text-item">{member.name}</h3>
+                  <span className={`text-body ${TAG}`}>{member.zh}</span>
                 </div>
-                <div className="text-right shrink-0">
-                  <div className="text-brand-ochre dark:text-brand-yellow font-bold">{member.zh}</div>
-                  {/* 用區塊 flex 靠右，inline-flex 會吃到外層 16px 字的行高，比左邊讀音那行低 3px */}
-                  <div className="text-meta text-zinc-500 dark:text-zinc-400 flex items-center justify-end gap-1 mt-0.5">
-                    <Cake size={12} />
-                    {formatBirthday(member.birthday)}
-                  </div>
-                </div>
+                <p className={`text-meta ${MUTED}`}>{member.kana}</p>
+                <MemberFacts member={member} />
               </div>
-              <div className="text-meta mb-3">
-                <span className="text-zinc-500 dark:text-zinc-400">暱稱　</span>
-                {member.nicknames.join('、')}
+              <div className="max-md:-mr-3.5 max-md:ml-3.5 md:mt-2">
+                <MemberSnsLinks sns={member.sns} name={member.name} />
               </div>
-              <MemberSnsLinks sns={member.sns} name={member.name} />
-            </div>
+            </article>
           ))}
         </div>
-        <p className="text-meta text-zinc-500 dark:text-zinc-400 mt-3">
-          年齡以網站建置時間（{buildYear} 年）計算。官方連結依序為 X、Instagram、TikTok、SHOWROOM，取自官方 PROFILE 頁。
-        </p>
       </section>
 
-      {/* 出處 */}
-      <section>
-        <h2 className="text-item text-zinc-500 dark:text-zinc-400 mb-3">資料來源</h2>
-        <ul className="flex flex-wrap gap-x-5 gap-y-2 text-meta">
+      <footer className={`mt-8 text-meta leading-reading ${MUTED}`}>
+        <p>
+          年齡以網站建置時間（{buildYear} 年）計算，官方連結取自官方 PROFILE 頁。本頁為非官方粉絲整理，內容與 {group.name} 官方及所屬事務所無關。
+        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-5">
+          資料來源
           {[{ label: `${group.name} 官方網站`, url: group.officialUrl }, ...sources]
             .filter((source, index, list) => list.findIndex((item) => item.url === source.url) === index)
             .map((source) => (
-              <li key={source.url}>
-                <a
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-zinc-500 dark:text-zinc-400 hover:text-brand-ochre dark:hover:text-brand-yellow underline underline-offset-4 decoration-zinc-300 dark:decoration-zinc-700 transition-colors"
-                >
-                  {source.label}
-                </a>
-              </li>
+              <a
+                key={source.url}
+                href={source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center underline decoration-zinc-300 underline-offset-4 hover:text-foreground dark:decoration-zinc-700"
+              >
+                {source.label}
+              </a>
             ))}
-        </ul>
-        <p className="text-meta text-zinc-500 dark:text-zinc-400 mt-4">
-          本頁為非官方粉絲整理，內容與 {group.name} 官方及所屬事務所無關。
-        </p>
-      </section>
-    </div>
+        </div>
+      </footer>
+    </BrowsePage>
   );
 }
