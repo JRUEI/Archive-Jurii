@@ -3,31 +3,13 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
-import { formatDuration } from '@/lib/format';
+import { formatDuration, parseDate, WEEKDAYS, weekdayOf } from '@/lib/format';
 import type { EpisodeListItem, EpisodeSection } from '@/lib/markdown';
+import EpisodeArchive, { type MonthGroup } from './EpisodeArchive';
 import { useHomeLayout } from './HomeLayoutProvider';
 import { readStoredBoolean, readStoredString, useHydrated, writeStoredBoolean, writeStoredString } from '@/lib/client-state';
 
-const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 const NO_SUMMARY = '尚未整理摘要';
-
-type MonthGroup = {
-  key: string;
-  year: number;
-  month: number;
-  episodes: EpisodeListItem[];
-};
-
-// 「2026-08-05」→ { year, month, day }，不經過 Date 以免受時區影響。
-function parseDate(date: string) {
-  const [year, month, day] = date.split('-').map(Number);
-  return { year, month, day };
-}
-
-function weekdayOf(date: string) {
-  const { year, month, day } = parseDate(date);
-  return WEEKDAYS[new Date(year, month - 1, day).getDay()];
-}
 
 function monthDay(date: string) {
   const { month, day } = parseDate(date);
@@ -51,42 +33,6 @@ function groupByMonth(episodes: EpisodeListItem[]): MonthGroup[] {
   }
 
   return groups;
-}
-
-function SectionTitle({ children, note }: { children: React.ReactNode; note?: string }) {
-  return (
-    // 標題跟旁註字級不同，文字走 baseline，色條另外置中
-    <h2 className="text-section mb-4 lg:mb-(--space-400) flex items-baseline gap-2 lg:gap-(--space-150)">
-      <span className="w-1 h-6 bg-brand-yellow rounded-full self-center" />
-      {children}
-      {note && <span className="text-meta font-normal text-zinc-500 dark:text-zinc-400">{note}</span>}
-    </h2>
-  );
-}
-
-/** 段落目錄：無損還原的每個 ### 標題，limit 之後收成「還有 N 段」 */
-function SectionList({ sections, limit }: { sections: EpisodeSection[]; limit?: number }) {
-  const shown = limit ? sections.slice(0, limit) : sections;
-  const rest = sections.length - shown.length;
-
-  return (
-    <ul className="grid gap-x-8 gap-y-0.5 sm:grid-cols-2">
-      {shown.map((section, index) => (
-        <li key={`${section.tag}-${index}`} className="text-meta leading-reading text-zinc-600 dark:text-zinc-400">
-          {/* 標籤占固定寬度，標題的左緣才會對齊；四個字的標籤少見，讓它超出去 */}
-          {section.tag && (
-            <span className="inline-block min-w-[3.5em] font-mono text-meta leading-[inherit] text-brand-ochre dark:text-brand-yellow mr-2">
-              {section.tag}
-            </span>
-          )}
-          {section.title}
-        </li>
-      ))}
-      {rest > 0 && (
-        <li className="text-meta leading-reading text-zinc-500 dark:text-zinc-400">還有 {rest} 段</li>
-      )}
-    </ul>
-  );
 }
 
 /** 目錄一頁最多幾列。再多就換頁，讓每一列都留得下兩行標題 */
@@ -229,16 +175,6 @@ function SpeechStrip({
       })}
     </div>
   );
-}
-
-/** 「11 段 · 207 句」，缺哪一項就少哪一項。時長由呼叫端決定放哪裡 */
-function metaOf(episode: EpisodeListItem) {
-  return [
-    episode.sections.length ? `${episode.sections.length} 段` : '',
-    episode.lineCount ? `${episode.lineCount} 句` : '',
-  ]
-    .filter(Boolean)
-    .join(' · ');
 }
 
 /** 找前／後一個有簡述的段落索引；找不到回傳 null */
@@ -764,106 +700,6 @@ function MonthDigest({
   );
 }
 
-/** 全部紀錄：一集一列，點列去那一回，點箭頭在原地展開段落目錄 */
-function EpisodeRow({ episode, isSelected }: { episode: EpisodeListItem; isSelected: boolean }) {
-  // 滑過去就展開；點箭頭可以釘住，觸控裝置沒有 hover 時也用得到
-  const [hovered, setHovered] = useState(false);
-  const [pinned, setPinned] = useState(false);
-  const hasSections = episode.sections.length > 0;
-  const meta = metaOf(episode);
-  const duration = formatDuration(episode.durationMinutes);
-  const open = hasSections && (hovered || pinned);
-  // 亮色選取列有淡金底，zinc-500 疊上去只剩 4.3:1，深一階才過 4.5
-  const muted = isSelected ? 'lg:text-zinc-600' : 'lg:text-zinc-500';
-
-  return (
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      // lg 以上列與列靠留白分開，不畫線；負邊距讓選取底色往外長，文字左緣才對齊
-      className={`border-b border-zinc-100 dark:border-zinc-800/80 lg:border-b-0 lg:-mx-(--space-150) lg:px-(--space-150) lg:rounded-xl transition-colors ${
-        isSelected
-          ? 'bg-brand-yellow/10 dark:bg-zinc-900 shadow-[inset_2px_0_0_var(--color-brand-brown)] dark:shadow-[inset_2px_0_0_var(--color-brand-tan)]'
-          : 'hover:bg-brand-yellow/5 dark:hover:bg-zinc-900'
-      }`}
-    >
-      <div className="flex items-center gap-1 lg:gap-(--space-100)">
-        <Link
-          href={`/episodes/${episode.id}`}
-          className="group flex flex-1 flex-wrap lg:grid lg:grid-cols-[5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 lg:gap-x-(--space-100) gap-y-1 min-w-0 px-2 sm:px-3 lg:px-0 py-3 rounded-xl"
-        >
-          <span className="w-[4.2rem] lg:w-auto shrink-0 font-mono tabular-nums text-body text-zinc-700 lg:text-zinc-600 dark:text-zinc-300">
-            {monthDay(episode.date)}
-            <span className={`ml-1 text-note font-normal text-zinc-600 ${muted} dark:text-zinc-400`}>
-              {weekdayOf(episode.date)}
-            </span>
-          </span>
-
-          {/* 桌機：日期右邊第一行話題、第二行次要資訊。
-              手機：次要資訊跟日期同一行，話題換到下面，只放兩個、一行一個，太長就截斷。
-              lg 以上：時長從次要資訊裡拿出來，靠右自成一欄，上下才比得出長短 */}
-          <span className="contents sm:flex sm:flex-1 sm:min-w-0 sm:flex-col sm:gap-1 lg:contents">
-            {episode.topics.length > 0 && (
-              <span className="order-last sm:order-none lg:col-start-2 lg:row-start-1 basis-full sm:basis-auto min-w-0 flex flex-col sm:flex-row gap-y-0.5 text-body font-medium text-zinc-800 dark:text-zinc-100 lg:text-zinc-900 dark:lg:text-zinc-50">
-                {episode.topics.map((topic, index) => (
-                  <span
-                    key={topic}
-                    className={`min-w-0 truncate ${index > 0 ? "sm:before:content-['／'] sm:before:text-zinc-400 dark:sm:before:text-zinc-500" : ''} ${index > 1 ? 'hidden sm:block' : ''}`}
-                  >
-                    {topic}
-                  </span>
-                ))}
-              </span>
-            )}
-
-            <span className={`lg:col-start-2 ${episode.topics.length > 0 ? 'lg:row-start-2' : 'lg:row-start-1'} flex-1 sm:flex-none min-w-0 flex flex-wrap items-baseline gap-x-1.5 sm:gap-x-2 text-note tabular-nums text-zinc-500 ${muted} dark:text-zinc-400`}>
-              <span className="shrink-0">{episode.episodeLabel || `第 ${episode.episodeNumber} 回`}</span>
-              {episode.guest && (
-                <span className="shrink-0 font-bold text-brand-brown dark:text-brand-yellow">
-                  來賓：{episode.guest}
-                </span>
-              )}
-              {/* 手機這一行跟日期同列，句數放不下就會折行，留到單集頁再看 */}
-              <span className="sm:hidden">
-                {[duration, hasSections ? `${episode.sections.length} 段` : ''].filter(Boolean).join(' · ') || NO_SUMMARY}
-              </span>
-              <span className="hidden sm:inline lg:hidden">{[duration, meta].filter(Boolean).join(' · ') || NO_SUMMARY}</span>
-              <span className="hidden lg:inline">{meta || (duration ? '' : NO_SUMMARY)}</span>
-            </span>
-          </span>
-
-          {duration && (
-            <span className={`hidden lg:block lg:col-start-3 lg:row-start-1 text-right whitespace-nowrap tabular-nums text-meta ${muted} dark:text-zinc-400`}>
-              {duration}
-            </span>
-          )}
-        </Link>
-
-        {hasSections && (
-          <button
-            type="button"
-            onClick={() => setPinned((value) => !value)}
-            onFocus={() => setHovered(true)}
-            onBlur={() => setHovered(false)}
-            aria-expanded={open}
-            aria-label={open ? '收合段落目錄' : '展開段落目錄'}
-            className="shrink-0 w-8 h-8 mr-1 lg:w-11 lg:h-11 lg:-mr-(--space-100) rounded-lg inline-flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-brand-ochre dark:hover:text-brand-yellow hover:bg-brand-yellow/10 dark:hover:bg-zinc-800 transition-colors"
-          >
-            <ChevronDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
-          </button>
-        )}
-      </div>
-
-      {open && (
-        // lg 的縮排＝日期欄 5rem＋欄距，段落目錄左緣對齊話題
-        <div className="px-2 sm:px-3 lg:px-0 pb-4 pl-2 sm:pl-[5.2rem] lg:pl-[calc(5rem+var(--space-100))]">
-          <SectionList sections={episode.sections} />
-        </div>
-      )}
-    </div>
-  );
-}
-
 const SELECTED_STORAGE_KEY = 'jurii-selected-episode';
 
 export default function HomeEpisodeList({ episodes }: { episodes: EpisodeListItem[] }) {
@@ -922,33 +758,7 @@ export default function HomeEpisodeList({ episodes }: { episodes: EpisodeListIte
         </section>
       )}
 
-      <section>
-        <SectionTitle note={`共 ${episodes.length} 回`}>全部紀錄</SectionTitle>
-        <div className="flex flex-col gap-8 lg:gap-(--space-600)">
-          {groups.map((group) => (
-            // 寬螢幕把月份移到左欄並跟著捲動，往下翻時隨時知道在哪個月；窄螢幕月份疊在上面
-            <div key={group.key} className="lg:grid lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-x-(--space-400)">
-              <div className="flex items-baseline gap-3 pb-2 mb-1 border-b border-zinc-200 dark:border-zinc-800 lg:sticky lg:top-24 lg:self-start lg:flex-col lg:gap-(--space-050) lg:pt-2 lg:pb-0 lg:mb-0 lg:border-b-0">
-                <span className="text-item lg:whitespace-nowrap">
-                  {group.year} 年 {group.month} 月
-                </span>
-                <span className="font-mono tabular-nums text-meta text-zinc-500 dark:text-zinc-400">
-                  {group.episodes.length} 回
-                </span>
-              </div>
-              <div className="min-w-0">
-                {group.episodes.map((episode) => (
-                  <EpisodeRow
-                    key={episode.id}
-                    episode={episode}
-                    isSelected={showCalendar && episode.id === selected.id}
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <EpisodeArchive groups={groups} total={episodes.length} selectedId={showCalendar ? selected.id : undefined} />
     </div>
   );
 }

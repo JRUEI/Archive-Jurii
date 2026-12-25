@@ -18,3 +18,16 @@ export function formatDuration(minutes: number | undefined): string {
   const rest = minutes % 60;
   return rest === 0 ? `${hours} 小時` : `${hours} 小時 ${rest} 分`;
 }
+
+export const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+
+/** 「2026-08-05」→ { year, month, day }，不經過 Date 以免受時區影響 */
+export function parseDate(date: string) {
+  const [year, month, day] = date.split('-').map(Number);
+  return { year, month, day };
+}
+
+export function weekdayOf(date: string) {
+  const { year, month, day } = parseDate(date);
+  return WEEKDAYS[new Date(year, month - 1, day).getDay()];
+}
