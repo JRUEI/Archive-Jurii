@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import { FocusModeProvider } from "@/components/FocusModeProvider";
 import { HomeLayoutProvider } from "@/components/HomeLayoutProvider";
 import { getMembersData } from "@/lib/members";
+import { STASH_QUERY_SCRIPT } from "@/lib/stash-query";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -63,6 +64,7 @@ export default function RootLayout({
           content="object-src 'none'; base-uri 'self'; form-action 'self'"
         />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
+        <script dangerouslySetInnerHTML={{ __html: STASH_QUERY_SCRIPT }} />
         {process.env.NODE_ENV === 'development' && (
           <script
             dangerouslySetInnerHTML={{

@@ -1,0 +1,97 @@
+/** 歌曲・影片三頁共用的資料型別與小工具。伺服器和瀏覽器都會用到，不要在這裡讀檔 */
+
+export type SongRole = 'title' | 'lead' | 'cw' | 'album' | 'digital';
+
+export interface Song {
+  slug: string;
+  title: string;
+  role: SongRole;
+  /** 首次發行日；查不到就是 null，年份另外看 year */
+  date: string | null;
+  year: number;
+  release?: string;
+  track?: number;
+  lineup: 'all' | 'unit' | 'solo' | 'joint';
+  members?: string[];
+  /** 空陣列＝官方沒有寫，畫面標「待查」 */
+  centers: string[];
+  jurii: 'center' | 'member' | 'none';
+  credits: { lyricist?: string; composer?: string; arranger?: string };
+  firstRelease?: string;
+  note?: string;
+  source: string;
+  /** 播放用的影片：有 MV 用 MV，沒有就用現場版 */
+  video?: { id: string; live?: boolean };
+  longCount: number;
+  shortCount: number;
+}
+
+export interface Edition {
+  type?: string;
+  label: string;
+  format: string;
+  catalogNo: string;
+  priceTaxIn: number;
+  bonus?: string[];
+  url: string;
+}
+
+export interface Release {
+  slug: string;
+  kind: 'single' | 'album' | 'video';
+  label: string;
+  title: string;
+  date: string;
+  editions: Edition[];
+}
+
+export interface FacetOption {
+  id: string;
+  label: string;
+  /** 這個選項包含哪些值；沒寫就只有 id 自己 */
+  match?: string[];
+}
+
+export interface SongFacet {
+  field: 'role' | 'lineup' | 'jurii' | 'year' | 'centers';
+  label: string;
+  options: FacetOption[] | 'values-desc' | 'values-by-count';
+  unverifiedLabel?: string;
+}
+
+export interface VideoType {
+  id: string;
+  label: string;
+  subs: { id: string; label: string; note?: string }[];
+}
+
+/** 送到瀏覽器的影片資料。Shorts 有四百多支，欄位名縮短、空的不送 */
+export interface Video {
+  id: string;
+  type: string;
+  sub: string;
+  /** 卡片標題：長片用原標題，Shorts 用版本名 */
+  name: string;
+  date: string;
+  sec: number;
+  song?: string;
+  member?: string;
+  jurii?: true;
+}
+
+export const ROLE_LABEL: Record<SongRole, string> = {
+  title: '表題曲',
+  lead: '主打曲',
+  cw: 'c/w',
+  album: '收錄曲',
+  digital: '配信',
+};
+
+export const formatDate = (date: string | null) => (date ? date.replaceAll('-', '/') : '日期待查');
+
+export const formatSeconds = (sec: number) => {
+  const hours = Math.floor(sec / 3600);
+  const minutes = Math.floor((sec % 3600) / 60);
+  const rest = String(sec % 60).padStart(2, '0');
+  return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
+};

@@ -1,0 +1,436 @@
+{
+  "about": "歌曲・影片的分類定義。songs 的每個 field 對應 songs.json 的欄位；videos 的 type／sub 對應 videos.json。陣列順序就是顯示順序，筆數由資料算，0 筆不顯示。",
+  "songs": [
+    {
+      "field": "role",
+      "label": "發行",
+      "options": [
+        {
+          "id": "title",
+          "label": "表題曲",
+          "match": [
+            "title",
+            "lead"
+          ],
+          "note": "單曲主打，含出道迷你專輯的主打〈無謀人〉"
+        },
+        {
+          "id": "cw",
+          "label": "c/w"
+        },
+        {
+          "id": "album",
+          "label": "專輯收錄曲"
+        },
+        {
+          "id": "digital",
+          "label": "配信單曲"
+        }
+      ]
+    },
+    {
+      "field": "lineup",
+      "label": "演唱",
+      "options": [
+        {
+          "id": "all",
+          "label": "全員"
+        },
+        {
+          "id": "unit",
+          "label": "小隊"
+        },
+        {
+          "id": "solo",
+          "label": "個人"
+        },
+        {
+          "id": "joint",
+          "label": "三團合同",
+          "note": "=LOVE、≠ME、≒JOY 一起"
+        }
+      ]
+    },
+    {
+      "field": "jurii",
+      "label": "珠里依",
+      "options": [
+        {
+          "id": "center",
+          "label": "擔任 center"
+        },
+        {
+          "id": "member",
+          "label": "有參加",
+          "match": [
+            "center",
+            "member"
+          ],
+          "note": "含擔任 center 的歌"
+        },
+        {
+          "id": "none",
+          "label": "沒參加"
+        }
+      ]
+    },
+    {
+      "field": "year",
+      "label": "首次發行年",
+      "options": "values-desc"
+    },
+    {
+      "field": "centers",
+      "label": "center",
+      "options": "values-by-count",
+      "unverifiedLabel": "待查",
+      "unverifiedField": "centerStatus"
+    }
+  ],
+  "videos": [
+    {
+      "id": "mv",
+      "label": "MV",
+      "group": "song",
+      "subs": [
+        {
+          "id": "mv-title",
+          "label": "表題曲 MV"
+        },
+        {
+          "id": "mv-cw",
+          "label": "c/w MV"
+        },
+        {
+          "id": "mv-digital",
+          "label": "配信單曲 MV"
+        },
+        {
+          "id": "mv-album",
+          "label": "專輯收錄曲 MV"
+        },
+        {
+          "id": "all-lip",
+          "label": "全員對嘴版"
+        }
+      ]
+    },
+    {
+      "id": "dance",
+      "label": "舞蹈版",
+      "group": "song",
+      "subs": [
+        {
+          "id": "dance-version",
+          "label": "舞蹈版 MV"
+        },
+        {
+          "id": "one-take",
+          "label": "One-Take 一鏡到底"
+        },
+        {
+          "id": "dance-practice",
+          "label": "Dance Practice 練習室"
+        },
+        {
+          "id": "position-shuffle",
+          "label": "Position Shuffle 換位置"
+        },
+        {
+          "id": "special-dance",
+          "label": "Special Dance"
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "label": "現場演出",
+      "group": "song",
+      "subs": [
+        {
+          "id": "tour-2026",
+          "label": "全國巡演 2026"
+        },
+        {
+          "id": "tour-2025",
+          "label": "全國巡演 2025"
+        },
+        {
+          "id": "hall-tour-2024",
+          "label": "Hall Tour 2024"
+        },
+        {
+          "id": "anniversary-4",
+          "label": "4 週年演唱會"
+        },
+        {
+          "id": "anniversary-2",
+          "label": "2 週年演唱會"
+        },
+        {
+          "id": "summer-live-2026",
+          "label": "SUMMER LIVE 2026"
+        },
+        {
+          "id": "yokosuka-2026",
+          "label": "橫須賀海邊 LIVE 2026"
+        },
+        {
+          "id": "ikonoijoy-2024",
+          "label": "イコノイジョイ 2024"
+        },
+        {
+          "id": "ikonoijoy-2023",
+          "label": "イコノイジョイ 2023"
+        },
+        {
+          "id": "tif-2026",
+          "label": "TIF 2026",
+          "note": "TOKYO IDOL FESTIVAL"
+        },
+        {
+          "id": "luckyfes-2026",
+          "label": "LuckyFes 2026"
+        },
+        {
+          "id": "jingu-hanabi-2026",
+          "label": "神宮外苑花火大會 2026"
+        },
+        {
+          "id": "release-event-6",
+          "label": "6th 單曲發行活動"
+        },
+        {
+          "id": "release-event-5",
+          "label": "5th 單曲發行活動"
+        },
+        {
+          "id": "release-event-4",
+          "label": "4th 單曲發行活動"
+        },
+        {
+          "id": "release-event-3",
+          "label": "3rd 單曲發行活動"
+        },
+        {
+          "id": "venue-unknown",
+          "label": "初披露（場地待查）",
+          "note": "標題只寫「初披露映像」，說明欄空白"
+        }
+      ]
+    },
+    {
+      "id": "solo-song",
+      "label": "個人對嘴・演出",
+      "group": "solo",
+      "subs": [
+        {
+          "id": "costume-half",
+          "label": "歌唱衣裝 半身"
+        },
+        {
+          "id": "costume-full",
+          "label": "歌唱衣裝 全身"
+        },
+        {
+          "id": "lip",
+          "label": "Lip 對嘴特寫",
+          "note": "Solo Lip、Summer Lip、Light Lip"
+        },
+        {
+          "id": "close-up",
+          "label": "MV 造型特寫",
+          "note": "Close-up ver."
+        },
+        {
+          "id": "guitar-play",
+          "label": "吉他演奏"
+        }
+      ]
+    },
+    {
+      "id": "solo-dance",
+      "label": "個人舞蹈",
+      "group": "solo",
+      "subs": [
+        {
+          "id": "dance-focus",
+          "label": "Dance Focus 個人直拍"
+        },
+        {
+          "id": "dance-break",
+          "label": "Dance Break 段落"
+        },
+        {
+          "id": "costume-dance",
+          "label": "歌唱衣裝 Dance"
+        }
+      ]
+    },
+    {
+      "id": "visual",
+      "label": "造型・海報",
+      "group": "solo",
+      "subs": [
+        {
+          "id": "artwork-image",
+          "label": "封面造型"
+        },
+        {
+          "id": "poster",
+          "label": "動態海報",
+          "note": "Poster Image、Moving poster"
+        },
+        {
+          "id": "guitar-image",
+          "label": "吉他造型"
+        },
+        {
+          "id": "summer-collection",
+          "label": "Summer Collection"
+        },
+        {
+          "id": "idol360",
+          "label": "IDOL360 轉圈看造型"
+        },
+        {
+          "id": "autograph",
+          "label": "簽名"
+        }
+      ]
+    },
+    {
+      "id": "scene",
+      "label": "情境短片",
+      "group": "solo",
+      "subs": [
+        {
+          "id": "phone-call",
+          "label": "來電・講電話",
+          "note": "CALL IMAGE、電話が来ました"
+        },
+        {
+          "id": "valentine",
+          "label": "情人節"
+        }
+      ]
+    },
+    {
+      "id": "documentary",
+      "label": "紀錄片",
+      "group": "other",
+      "subs": [
+        {
+          "id": "teaser",
+          "label": "預告"
+        },
+        {
+          "id": "ep-0",
+          "label": "第 0 集"
+        },
+        {
+          "id": "ep-1",
+          "label": "第 1 集"
+        },
+        {
+          "id": "ep-1-5",
+          "label": "第 1.5 集"
+        },
+        {
+          "id": "ep-2",
+          "label": "第 2 集"
+        },
+        {
+          "id": "ep-3",
+          "label": "第 3 集"
+        },
+        {
+          "id": "ep-4",
+          "label": "第 4 集"
+        },
+        {
+          "id": "ep-5",
+          "label": "第 5 集"
+        },
+        {
+          "id": "ep-6",
+          "label": "第 6 集"
+        },
+        {
+          "id": "ep-7",
+          "label": "第 7 集"
+        },
+        {
+          "id": "ep-8",
+          "label": "第 8 集"
+        },
+        {
+          "id": "ep-9",
+          "label": "第 9 集"
+        }
+      ]
+    },
+    {
+      "id": "variety",
+      "label": "綜藝企劃",
+      "group": "other",
+      "subs": [
+        {
+          "id": "enjoy-bu",
+          "label": "エンジョイ部"
+        },
+        {
+          "id": "overseas",
+          "label": "初めての海外（泰國）"
+        },
+        {
+          "id": "kagai",
+          "label": "課外活動（登山）"
+        }
+      ]
+    },
+    {
+      "id": "making",
+      "label": "幕後花絮",
+      "group": "other",
+      "subs": [
+        {
+          "id": "making-full",
+          "label": "Making of 完整花絮"
+        },
+        {
+          "id": "mv-making",
+          "label": "MV 拍攝花絮"
+        },
+        {
+          "id": "mv-shooting",
+          "label": "MV 片場個人鏡頭",
+          "note": "Music Video Shooting ver."
+        },
+        {
+          "id": "artwork-making",
+          "label": "封面拍攝花絮"
+        }
+      ]
+    },
+    {
+      "id": "promo",
+      "label": "宣傳・預告",
+      "group": "other",
+      "subs": [
+        {
+          "id": "debut-movie",
+          "label": "出道紀念影片"
+        },
+        {
+          "id": "teaser",
+          "label": "特典預告"
+        },
+        {
+          "id": "ticket",
+          "label": "演唱會售票"
+        }
+      ]
+    }
+  ]
+}

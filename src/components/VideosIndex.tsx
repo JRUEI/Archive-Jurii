@@ -1,0 +1,206 @@
+'use client';
+
+import { ChevronDown, X } from 'lucide-react';
+import { formatDate, type Video, type VideoType } from '@/lib/songs-types';
+import { setQuery, useQuery, type QueryChanges } from '@/lib/use-query';
+import { Chip, ChipRow } from './MediaPage';
+import { MUTED, TAG, TAG_ON_TINT, TEXT_BUTTON } from './PageParts';
+import VideoPlayer, { PlayLink } from './VideoPlayer';
+import VideoThumb from './VideoThumb';
+
+const PAGE_SIZE = 24;
+/** 總覽時每一類先放幾支。手機一列一支（Shorts 一列三支），所以更少，超過的用 CSS 藏 */
+const PREVIEW = { long: { desktop: 4, phone: 3 }, short: { desktop: 6, phone: 3 } };
+/** 整批不到這個數量就全部攤開，不用再點「看全部」 */
+const SHOW_ALL_BELOW = 40;
+const NO_MEMBER = 'none';
+const SCROLL_TARGET = 'video-results';
+
+function LongCard({ video, subLabel, params, className }: { video: Video; subLabel: string; params: URLSearchParams; className: string }) {
+  return (
+    <li className={className}>
+      <PlayLink id={video.id} params={params} className="group grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3 rounded-xl md:block">
+        <VideoThumb id={video.id} sec={video.sec} />
+        <span className="block min-w-0 md:pt-2">
+          <span className="line-clamp-2 text-meta font-bold transition-colors group-hover:text-brand-ochre dark:group-hover:text-brand-yellow">{video.name}</span>
+          <span className={`mt-1 flex flex-wrap gap-x-2 text-note ${MUTED}`}>
+            <span className={TAG}>{subLabel}</span>
+            <span className="tabular-nums">{formatDate(video.date)}</span>
+          </span>
+        </span>
+      </PlayLink>
+    </li>
+  );
+}
+
+function ShortCard({ video, songTitle, showMember, params, className }: { video: Video; songTitle?: string; showMember: boolean; params: URLSearchParams; className: string }) {
+  return (
+    <li className={className}>
+      <PlayLink id={video.id} params={params} className="group block rounded-xl">
+        <VideoThumb id={video.id} sec={video.sec} shape="portrait" />
+        <span className="mt-1.5 block text-meta font-bold break-words transition-colors group-hover:text-brand-ochre dark:group-hover:text-brand-yellow">{video.name}</span>
+        <span className={`block text-note ${MUTED}`}>
+          {showMember && video.member && <span className="block">{video.member}</span>}
+          {songTitle && <span className="block">{songTitle}</span>}
+          <span className="tabular-nums">{formatDate(video.date)}</span>
+        </span>
+      </PlayLink>
+    </li>
+  );
+}
+
+export default function VideosIndex({ kind, videos, types, songTitles, host, members }: { kind: 'long' | 'short'; videos: Video[]; types: VideoType[]; songTitles: Record<string, string>; host: string; members: string[] }) {
+  const params = useQuery();
+  const isShort = kind === 'short';
+
+  /* 條件：成員（Shorts 才有，預設珠里依）→ 歌 → 大類 → 小類 */
+  const who = params.get('who') ?? host;
+  const song = params.get('song');
+  const onlyJurii = !isShort && params.get('jurii') === '1';
+  const inSong = song ? videos.filter((video) => video.song === song) : videos;
+  const byMember = (name: string) => inSong.filter((video) => name === 'all' || (name === NO_MEMBER ? !video.member : video.member === name));
+  const base = isShort ? byMember(who) : onlyJurii ? inSong.filter((video) => video.jurii) : inSong;
+
+  const countBy = (list: Video[], key: 'type' | 'sub') => {
+    const counts = new Map<string, number>();
+    for (const video of list) counts.set(video[key], (counts.get(video[key]) ?? 0) + 1);
+    return counts;
+  };
+  const typeCounts = countBy(base, 'type');
+  const shownTypes = types.filter((type) => typeCounts.has(type.id));
+  // 網址帶了目前沒有的分類就當作沒選，不要給一個空頁
+  const type = shownTypes.find((item) => item.id === params.get('type'));
+  const inType = type ? base.filter((video) => video.type === type.id) : base;
+  const subCounts = countBy(inType, 'sub');
+  const subs = type?.subs.filter((sub) => subCounts.has(sub.id)) ?? [];
+  const sub = subs.find((item) => item.id === params.get('sub'));
+  const results = sub ? inType.filter((video) => video.sub === sub.id) : inType;
+  const limit = Math.max(PAGE_SIZE, Number(params.get('n')) || 0);
+
+  const setFilter = (changes: QueryChanges) => {
+    setQuery({ ...changes, n: undefined });
+    const top = document.getElementById(SCROLL_TARGET);
+    if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView();
+  };
+
+  const subLabel = new Map(types.flatMap((item) => item.subs.map((entry) => [`${item.id}/${entry.id}`, entry.label])));
+  const labelOf = (video: Video) => subLabel.get(`${video.type}/${video.sub}`)!;
+  const grid = (list: Video[], phoneLimit = Infinity) => (
+    <ul className={isShort ? 'grid grid-cols-3 gap-x-2 gap-y-4 md:grid-cols-6 md:gap-x-4 md:gap-y-6' : 'grid gap-4 md:grid-cols-3 md:gap-y-6 lg:grid-cols-4'}>
+      {list.map((video, index) => {
+        const className = index >= phoneLimit ? 'max-md:hidden' : '';
+        return isShort ? (
+          <ShortCard key={video.id} video={video} songTitle={video.song && songTitles[video.song]} showMember={who !== video.member} params={params} className={className} />
+        ) : (
+          <LongCard key={video.id} video={video} subLabel={labelOf(video)} params={params} className={className} />
+        );
+      })}
+    </ul>
+  );
+
+  const playing = videos.find((video) => video.id === params.get('v'));
+  const others = members.filter((name) => videos.some((video) => video.member === name));
+  const pickedOther = isShort && who !== host && who !== 'all';
+
+  return (
+    <>
+      <div id={SCROLL_TARGET} className="grid scroll-mt-(--header-h) gap-1 pt-3 pb-4">
+        {song && songTitles[song] && (
+          <div>
+            <Chip on label={`取消只看《${songTitles[song]}》`} onClick={() => setFilter({ song: undefined, who: undefined })}>
+              只看《{songTitles[song]}》
+              <X size={14} aria-hidden="true" />
+            </Chip>
+          </div>
+        )}
+        {isShort && (
+          <ChipRow label="成員">
+            <Chip on={who === host} count={byMember(host).length} onClick={() => setFilter({ who: undefined })}>珠里依</Chip>
+            <Chip on={who === 'all'} count={byMember('all').length} onClick={() => setFilter({ who: 'all' })}>全部成員</Chip>
+            {/* 輸入元件字級要 16，iPhone 點下去才不會放大頁面 */}
+            <span className="relative inline-flex shrink-0 items-center">
+              <select
+                aria-label="看其他成員"
+                value={pickedOther ? who : ''}
+                onChange={(event) => setFilter({ who: event.target.value || undefined })}
+                className={`h-11 w-36 cursor-pointer appearance-none truncate rounded-full bg-transparent pr-8 pl-3.5 text-body font-bold pointer-fine:text-meta focus-visible:-outline-offset-2 [&>option]:bg-white [&>option]:text-zinc-900 ${pickedOther ? TAG_ON_TINT : ''}`}
+              >
+                <option value="">其他成員</option>
+                {others.map((name) => <option key={name} value={name}>{name}（{byMember(name).length}）</option>)}
+                <option value={NO_MEMBER}>全員・沒標名字（{byMember(NO_MEMBER).length}）</option>
+              </select>
+              <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-3" />
+            </span>
+          </ChipRow>
+        )}
+        <ChipRow label="種類">
+          <Chip on={!type} count={base.length} onClick={() => setFilter({ type: undefined, sub: undefined })}>全部</Chip>
+          {shownTypes.map((item) => (
+            <Chip key={item.id} on={type === item} count={typeCounts.get(item.id)} onClick={() => setFilter({ type: item.id, sub: undefined })}>{item.label}</Chip>
+          ))}
+          {!isShort && (onlyJurii || inSong.some((video) => video.jurii)) && (
+            <Chip on={onlyJurii} count={inSong.filter((video) => video.jurii).length} onClick={() => setFilter({ jurii: onlyJurii ? undefined : '1', type: undefined, sub: undefined })}>標題或說明有珠里依</Chip>
+          )}
+        </ChipRow>
+        {/* 第二層：左邊一條線，看得出是上面那一類底下的 */}
+        {type && subs.length > 1 && (
+          <div className="border-l-2 border-brand-yellow/60 max-md:overflow-hidden max-md:pl-2 md:ml-1 md:pl-2">
+            <ChipRow label={`${type.label}的細分類`}>
+              <Chip on={!sub} count={inType.length} onClick={() => setFilter({ sub: undefined })}>全部</Chip>
+              {subs.map((item) => (
+                <Chip key={item.id} on={sub === item} count={subCounts.get(item.id)} onClick={() => setFilter({ sub: item.id })}>{item.label}</Chip>
+              ))}
+            </ChipRow>
+          </div>
+        )}
+      </div>
+
+      <p role="status" className={type || !results.length ? `mb-3 text-meta ${MUTED}` : 'sr-only'}>
+        {results.length ? `${results.length} 支，新的在前${sub?.note ? `・${sub.note}` : ''}` : '沒有符合的影片。'}
+      </p>
+
+      {type ? (
+        <>
+          {grid(results.slice(0, limit))}
+          {results.length > limit && (
+            <div className="mt-6 text-center">
+              <button type="button" onClick={() => setQuery({ n: String(limit + PAGE_SIZE) }, 'replace')} className={`${TEXT_BUTTON} bg-zinc-100 dark:bg-zinc-800`}>
+                再看 {Math.min(PAGE_SIZE, results.length - limit)} 支（還有 {results.length - limit} 支）
+              </button>
+            </div>
+          )}
+        </>
+      ) : (
+        shownTypes.map((item) => {
+          const list = base.filter((video) => video.type === item.id);
+          const showAll = base.length < SHOW_ALL_BELOW;
+          const { desktop, phone } = PREVIEW[kind];
+          return (
+            <section key={item.id} className="mb-8 md:mb-10">
+              <div className="mb-2 flex min-h-11 items-center justify-between gap-3">
+                <h2 className="text-item">
+                  {item.label} <span className={`text-meta font-normal tabular-nums ${MUTED}`}>{list.length} 支</span>
+                </h2>
+                {!showAll && list.length > phone && (
+                  <button type="button" onClick={() => setFilter({ type: item.id, sub: undefined })} aria-label={`看全部 ${list.length} 支${item.label}`} className={`${TEXT_BUTTON} -mr-3 ${TAG_ON_TINT} ${list.length <= desktop ? 'md:hidden' : ''}`}>
+                    看全部
+                  </button>
+                )}
+              </div>
+              {showAll ? grid(list) : grid(list.slice(0, desktop), phone)}
+            </section>
+          );
+        })
+      )}
+
+      <VideoPlayer
+        video={playing && {
+          id: playing.id,
+          title: isShort ? [playing.name, playing.member, playing.song && songTitles[playing.song]].filter(Boolean).join('・') : playing.name,
+          meta: `${labelOf(playing)}・${formatDate(playing.date)}`,
+          portrait: isShort,
+        }}
+      />
+    </>
+  );
+}
