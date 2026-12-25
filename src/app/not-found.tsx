@@ -4,9 +4,9 @@ export default function NotFound() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="text-center max-w-md">
-        <div className="text-8xl font-black text-brand-yellow/20 mb-4">404</div>
-        <h1 className="text-2xl font-bold mb-3 text-zinc-900 dark:text-zinc-100">找不到這個頁面</h1>
-        <p className="text-zinc-500 dark:text-zinc-400 mb-8 leading-relaxed">
+        <p className="text-meta font-bold text-brand-ochre dark:text-brand-yellow mb-2">404</p>
+        <h1 className="text-title mb-3 text-zinc-900 dark:text-zinc-100">找不到這個頁面</h1>
+        <p className="text-zinc-500 dark:text-zinc-400 mb-8 text-body leading-reading">
           您要找的頁面可能已經被移除、名稱已經變更，或是暫時無法使用。
         </p>
         <Link

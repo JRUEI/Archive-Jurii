@@ -510,7 +510,7 @@ export default function TranscriptMode({
     if (!active) return null;
     return (
       <div className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 md:p-12 shadow-xl flex items-center justify-center min-h-[300px]">
-        <p className="text-zinc-500 text-lg">目前此集數尚未提供逐字稿。</p>
+        <p className="text-zinc-500 text-body">目前此集數尚未提供逐字稿。</p>
       </div>
     );
   }
@@ -598,7 +598,7 @@ export default function TranscriptMode({
                     />
                   ))}
                   {hint && (
-                    <p className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/55 px-4 py-1.5 text-base text-white backdrop-blur">
+                    <p className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/55 px-4 py-1.5 text-body text-white backdrop-blur">
                       輕點影片兩側邊緣顯示退出鈕，或於邊緣向內滑動退出
                     </p>
                   )}
@@ -692,7 +692,7 @@ export default function TranscriptMode({
             className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-4 sm:p-5 pt-3 sm:pt-4 shadow-lg flex flex-col gap-2.5"
           >
             {/* 標題列的 pb 跟卡片的 pt-3 sm:pt-4 同值：上緣離卡片邊 = 下緣離分隔線，字才會落在這一段的正中；要調鬆緊兩處一起改 */}
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400 pb-3 sm:pb-4 border-b border-zinc-100 dark:border-zinc-800/80">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-meta text-zinc-500 dark:text-zinc-400 pb-3 sm:pb-4 border-b border-zinc-100 dark:border-zinc-800/80">
               <span className="flex items-center gap-1.5 font-bold text-zinc-700 dark:text-zinc-200">
                 <span className="w-2 h-2 rounded-full bg-brand-yellow animate-ping"></span>
                 即時字幕群<span className="max-sm:hidden">（{groupSize} 句同步）</span>
@@ -707,7 +707,7 @@ export default function TranscriptMode({
                   aria-label="顯示時間"
                   title="顯示／隱藏每句前面的時間"
                   onClick={handleGroupTimeToggle}
-                  className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[10px] px-0.5 text-[13px] font-bold text-zinc-700 transition hover:bg-brand-yellow/10 dark:text-zinc-200 sm:gap-1.5 sm:px-2"
+                  className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[10px] px-0.5 text-meta font-bold text-zinc-700 transition hover:bg-brand-yellow/10 dark:text-zinc-200 sm:gap-1.5 sm:px-2"
                 >
                   <Clock size={16} aria-hidden="true" />
                   <span className="max-sm:hidden">時間</span>
@@ -722,7 +722,7 @@ export default function TranscriptMode({
                         e.stopPropagation();
                         handleSetGroupSize(num);
                       }}
-                      className={`px-1.5 sm:px-2 py-0.5 rounded-md font-mono text-xs font-bold transition-all ${
+                      className={`px-1.5 sm:px-2 py-0.5 rounded-md font-mono text-note font-bold transition-all ${
                         groupSize === num
                           ? `${SOLID_ACCENT} shadow-sm`
                           : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
@@ -748,10 +748,10 @@ export default function TranscriptMode({
                 >
                   {/* 時間：純數字欄，關掉時只留給螢幕閱讀器（sr-only）。
                       欄寬 = 這組最長的時間字數（ch），各列文字左緣才切齊。
-                      高度 = 內文行高（text-sm / sm:text-base × leading-relaxed = 22.75px / 26px），時間在裡面置中，
+                      高度 = 內文行高（text-body = 24px），時間在裡面置中，
                       對到內文第一行；top-[…] 是字型字面中心的校正值，換字型或字級要重量 */}
                   <span
-                    className={`${showGroupTime ? 'flex h-[22.75px] sm:h-[26px] w-(--time-w) shrink-0 items-center relative sm:top-[1px]' : 'sr-only'} font-mono text-xs tabular-nums text-zinc-400 dark:text-zinc-500 transition-colors group-hover:text-brand-brown dark:group-hover:text-brand-tan`}
+                    className={`${showGroupTime ? 'flex h-6 w-(--time-w) shrink-0 items-center relative sm:top-[1px]' : 'sr-only'} font-mono text-meta tabular-nums text-zinc-400 dark:text-zinc-500 transition-colors group-hover:text-brand-brown dark:group-hover:text-brand-tan`}
                     style={{ '--time-w': `${timeCh}ch` } as CSSProperties}
                   >
                     {line.time}
@@ -760,7 +760,7 @@ export default function TranscriptMode({
                   {/* 對話內文。全站都是單人直播，這張卡片不顯示說話者（抽屜裡仍有）。
                       button 裡只能放 phrasing content，所以這幾層都是 span */}
                   <span className="flex-1 min-w-0">
-                    <span className="block text-sm sm:text-base leading-relaxed text-zinc-900 dark:text-zinc-100 font-medium">
+                    <span className="block text-body text-zinc-900 dark:text-zinc-100 font-medium">
                       {line.text}
                     </span>
                   </span>
@@ -783,7 +783,7 @@ export default function TranscriptMode({
           title="畫面定位：一鍵平滑滾動畫面對齊至播放器與字幕"
         >
           <Crosshair size={18} />
-          <span className="text-[13px] tracking-wider [writing-mode:vertical-lr] font-bold">
+          <span className="text-meta tracking-wider [writing-mode:vertical-lr] font-bold">
             畫面定位
           </span>
         </button>
@@ -796,10 +796,10 @@ export default function TranscriptMode({
           title="展開逐字稿抽屜 (支援全文搜尋)"
         >
           <FileText size={18} />
-          <span className="text-[13px] tracking-wider [writing-mode:vertical-lr] font-black">
+          <span className="text-meta tracking-wider [writing-mode:vertical-lr] font-bold">
             逐字稿抽屜
           </span>
-          <span className="text-[10px] bg-black/15 dark:bg-black/20 px-1.5 py-0.5 rounded-full font-mono font-bold">
+          <span className="text-note bg-black/15 dark:bg-black/20 px-1.5 py-0.5 rounded-full font-mono font-bold">
             {parsedLines.length}
           </span>
         </button>
@@ -843,7 +843,7 @@ export default function TranscriptMode({
               type="button"
               aria-pressed={!isSectionTab}
               onClick={() => setDrawerTab('lines')}
-              className={`flex items-baseline gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-bold text-xs transition-all border ${
+              className={`flex items-baseline gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-bold text-meta transition-all border ${
                 !isSectionTab
                   ? 'bg-brand-yellow/15 dark:bg-brand-yellow/20 text-brand-brown dark:text-brand-yellow border-transparent dark:border-brand-yellow/20 shadow-sm'
                   : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -852,14 +852,14 @@ export default function TranscriptMode({
               {/* 分頁名跟句數字級不同，用 baseline 對齊，圖示另外置中 */}
               <FileText size={13} className="self-center" />
               <span>逐字稿</span>
-              <span className="font-mono text-[10px]">{parsedLines.length}</span>
+              <span className="font-mono text-note max-sm:hidden">{parsedLines.length}</span>
             </button>
             <button
               type="button"
               aria-pressed={isSectionTab}
               onClick={() => setDrawerTab('sections')}
               disabled={cards.length === 0}
-              className={`flex items-baseline gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-bold text-xs transition-all border disabled:opacity-40 disabled:cursor-not-allowed ${
+              className={`flex items-baseline gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-bold text-meta transition-all border disabled:opacity-40 disabled:cursor-not-allowed ${
                 isSectionTab
                   ? 'bg-brand-yellow/15 dark:bg-brand-yellow/20 text-brand-brown dark:text-brand-yellow border-transparent dark:border-brand-yellow/20 shadow-sm'
                   : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -867,7 +867,7 @@ export default function TranscriptMode({
             >
               <LayoutList size={13} className="self-center" />
               <span>段落紀錄</span>
-              <span className="font-mono text-[10px]">{cards.length}</span>
+              <span className="font-mono text-note max-sm:hidden">{cards.length}</span>
             </button>
           </div>
 
@@ -878,7 +878,7 @@ export default function TranscriptMode({
                 type="button"
                 onClick={scrollToActive}
                 disabled={activeIndex < 0}
-                className={`hidden sm:flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed shadow-sm active:scale-95 ${SOFT_ACCENT} enabled:hover:bg-brand-yellow/25 enabled:hover:border-brand-yellow`}
+                className={`hidden md:flex items-center gap-1.5 text-meta font-bold px-2.5 py-1.5 rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed shadow-sm active:scale-95 ${SOFT_ACCENT} enabled:hover:bg-brand-yellow/25 enabled:hover:border-brand-yellow`}
                 title="立即定位滾動至目前播放句"
               >
                 <Crosshair size={13} />
@@ -888,7 +888,7 @@ export default function TranscriptMode({
 
             {/* 跟隨播放開關 */}
             {!isSectionTab && (
-              <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 cursor-pointer select-none">
+              <label className="flex items-center gap-1.5 text-meta font-medium text-zinc-600 dark:text-zinc-300 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={autoScroll}
@@ -921,28 +921,28 @@ export default function TranscriptMode({
               onChange={e => setSearchKeyword(e.target.value)}
               placeholder={
                 isSectionTab
-                  ? '搜尋段落標題、簡述與重點...'
-                  : '搜尋逐字稿關鍵字（如：生誕祭、禮物、點歌）...'
+                  ? '搜尋標題、簡述與重點'
+                  : '搜尋逐字稿，例如：生誕祭'
               }
-              className="w-full pl-10 pr-20 py-2.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:border-brand-yellow shadow-sm transition"
+              className="w-full pl-10 pr-20 py-2.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl text-body text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:border-brand-yellow shadow-sm transition"
             />
             {searchKeyword ? (
               <button
                 type="button"
                 onClick={() => setSearchKeyword('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 p-1"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-meta text-zinc-500 dark:text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 p-1"
                 title="清除搜尋"
               >
                 <X size={14} />
               </button>
             ) : (
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-zinc-500 dark:text-zinc-400 font-mono">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-meta text-zinc-500 dark:text-zinc-400 font-mono">
                 {isSectionTab ? `${filteredCards.length} 段` : `${filteredLines.length} 句`}
               </span>
             )}
           </div>
           {searchKeyword && (
-            <div className="mt-2 text-xs text-zinc-500 dark:text-zinc-400 flex items-center justify-between px-1">
+            <div className="mt-2 text-meta text-zinc-500 dark:text-zinc-400 flex items-center justify-between px-1">
               <span>
                 {isSectionTab
                   ? `找到 ${filteredCards.length} 段提到「${searchKeyword}」`
@@ -964,10 +964,10 @@ export default function TranscriptMode({
           <div className="border-b border-zinc-200 dark:border-zinc-800 border-l-[3px] border-l-brand-yellow bg-brand-yellow/[0.07] dark:bg-brand-yellow/10 px-4 py-3">
             {/* 「對照中」跟標題字級不同，文字走 baseline，右邊兩顆按鈕自己置中 */}
             <div className="flex items-baseline gap-2">
-              <span className="text-[13px] font-mono font-bold tracking-widest text-brand-brown dark:text-brand-yellow shrink-0">
+              <span className="text-meta font-mono font-bold text-brand-brown dark:text-brand-yellow shrink-0">
                 對照中
               </span>
-              <h4 className="flex-1 min-w-0 truncate text-sm font-bold text-zinc-900 dark:text-white m-0">
+              <h4 className="flex-1 min-w-0 truncate text-body font-bold text-zinc-900 dark:text-white m-0">
                 {pinned.tag ? `[${pinned.tag}] ` : ''}
                 {pinned.title}
               </h4>
@@ -992,7 +992,7 @@ export default function TranscriptMode({
             {isPinExpanded && (
               <div className="mt-2 flex flex-col gap-2">
                 {pinned.brief && (
-                  <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 m-0">{pinned.brief}</p>
+                  <p className="text-body leading-reading text-zinc-700 dark:text-zinc-300 m-0">{pinned.brief}</p>
                 )}
                 <CardBullets content={pinned.content} />
               </div>
@@ -1051,7 +1051,7 @@ export default function TranscriptMode({
                 {/* 時間戳播放按鈕：外層 baseline 對齊，跟右邊內文第一行同一條線 */}
                 <span className="shrink-0">
                   <span
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-xs font-bold transition-all ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-meta font-bold transition-all ${
                       isActive
                         ? `${SOLID_ACCENT} shadow-md`
                         : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
@@ -1066,7 +1066,7 @@ export default function TranscriptMode({
                 {/* 對話內文。button 裡只能放 phrasing content，所以這幾層都是 span */}
                 <span className="flex-1 min-w-0">
                   <span
-                    className={`block text-sm sm:text-base leading-relaxed transition-colors ${
+                    className={`block text-body transition-colors ${
                       isActive
                         ? 'text-zinc-950 dark:text-zinc-50 font-medium'
                         : 'text-zinc-700 dark:text-zinc-300 group-hover:text-zinc-900 dark:group-hover:text-zinc-100'
@@ -1093,7 +1093,7 @@ export default function TranscriptMode({
             <button
               type="button"
               onClick={scrollToActive}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-full font-bold text-xs shadow-2xl active:scale-95 ${SOLID_ACCENT} ${SOLID_ACCENT_HOVER}`}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-full font-bold text-meta shadow-2xl active:scale-95 ${SOLID_ACCENT} ${SOLID_ACCENT_HOVER}`}
               title="立即平滑滾動定位至目前播放句"
             >
               <Crosshair size={14} />
@@ -1109,7 +1109,7 @@ export default function TranscriptMode({
       <button
         type="button"
         onClick={onReturn}
-        className={`fixed bottom-5 right-4 sm:right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full font-bold text-xs shadow-2xl active:scale-95 ${SOLID_ACCENT} ${SOLID_ACCENT_HOVER}`}
+        className={`fixed bottom-5 right-4 sm:right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full font-bold text-meta shadow-2xl active:scale-95 ${SOLID_ACCENT} ${SOLID_ACCENT_HOVER}`}
         title="回到逐字稿與播放器"
       >
         <FileText size={14} className="shrink-0" />
@@ -1127,7 +1127,7 @@ export default function TranscriptMode({
 function CardBullets({ content, keyword = '' }: { content: string[]; keyword?: string }) {
   if (content.length === 0) {
     return (
-      <p className="text-xs text-zinc-500 dark:text-zinc-400 m-0">這一段只有簡述，沒有條列重點。</p>
+      <p className="text-meta text-zinc-500 dark:text-zinc-400 m-0">這一段只有簡述，沒有條列重點。</p>
     );
   }
 
@@ -1137,7 +1137,7 @@ function CardBullets({ content, keyword = '' }: { content: string[]; keyword?: s
         if (line.startsWith('QUOTE:')) {
           return (
             <li key={idx} className="list-none -ml-4">
-              <span className="block border-l-2 border-brand-yellow pl-2.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+              <span className="block border-l-2 border-brand-yellow pl-2.5 text-body leading-reading text-zinc-600 dark:text-zinc-300">
                 {highlightText(line.slice('QUOTE:'.length), keyword)}
               </span>
             </li>
@@ -1147,7 +1147,7 @@ function CardBullets({ content, keyword = '' }: { content: string[]; keyword?: s
         const labelled = line.match(/^\*\s*\*\*(.*?)\*\*[：:]?\s*(.*)$/);
         if (labelled) {
           return (
-            <li key={idx} className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+            <li key={idx} className="text-body leading-reading text-zinc-600 dark:text-zinc-300">
               <b className="text-zinc-900 dark:text-zinc-100">{highlightText(labelled[1], keyword)}</b>
               {labelled[2] ? <>：{highlightText(labelled[2], keyword)}</> : null}
             </li>
@@ -1155,7 +1155,7 @@ function CardBullets({ content, keyword = '' }: { content: string[]; keyword?: s
         }
 
         return (
-          <li key={idx} className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+          <li key={idx} className="text-body leading-reading text-zinc-600 dark:text-zinc-300">
             {highlightText(line.replace(/^\*\s*/, ''), keyword)}
           </li>
         );
@@ -1197,7 +1197,7 @@ function DrawerSectionCard({
           <button
             type="button"
             onClick={onSeek}
-            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-brand-ochre dark:hover:text-brand-yellow transition"
+            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-meta font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-brand-ochre dark:hover:text-brand-yellow transition"
             title="影片跳到這一段開始的地方"
           >
             <Play size={10} className="fill-current" />
@@ -1211,20 +1211,20 @@ function DrawerSectionCard({
           className="flex-1 min-w-0 text-left"
         >
           <div className="flex items-baseline gap-2 flex-wrap mb-1">
-            <span className="font-mono text-[10px] font-bold text-zinc-500 dark:text-zinc-400 tabular-nums">
+            <span className="font-mono text-note font-bold text-zinc-500 dark:text-zinc-400 tabular-nums">
               {String(index + 1).padStart(2, '0')}
             </span>
             {card.tag && (
-              <span className={`font-bold text-[13px] px-2 py-0.5 rounded-full ${SOFT_ACCENT}`}>
+              <span className={`font-bold text-meta px-2 py-0.5 rounded-full ${SOFT_ACCENT}`}>
                 {highlightText(card.tag, keyword)}
               </span>
             )}
-            <span className="font-bold text-sm text-zinc-900 dark:text-zinc-100">
+            <span className="font-bold text-body text-zinc-900 dark:text-zinc-100">
               {highlightText(card.title, keyword)}
             </span>
           </div>
           {card.brief && (
-            <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 m-0">
+            <p className="text-body leading-reading text-zinc-600 dark:text-zinc-400 m-0">
               {highlightText(card.brief, keyword)}
             </p>
           )}

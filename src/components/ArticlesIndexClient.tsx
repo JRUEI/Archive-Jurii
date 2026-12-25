@@ -19,17 +19,17 @@ export default function ArticlesIndexClient({ groups }: { groups: ArticleGroup[]
     <div className="max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 lg:px-(--space-200) py-8 sm:py-12">
       <header className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 lg:mb-(--space-600) lg:gap-(--space-400)">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight mb-2.5 lg:mb-(--space-100) text-zinc-900 dark:text-zinc-50">
+          <h1 className="text-title mb-2.5 lg:mb-(--space-100) text-zinc-900 dark:text-zinc-50">
             報導・訪談
           </h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-xl lg:max-w-[38em]">
+          <p className="text-body leading-reading text-zinc-500 dark:text-zinc-400 max-w-xl lg:max-w-[38em]">
             中文整理為本站自行歸納的重點，完整全文與寫真請見各媒體原文；原文若下架可改開「存檔」。
           </p>
         </div>
 
         {hasNonJurii && (
           <div
-            className="inline-flex self-start sm:self-auto p-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs lg:text-sm font-bold shrink-0"
+            className="inline-flex self-start sm:self-auto p-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-meta font-bold shrink-0"
             role="group"
             aria-label="篩選報導範圍"
           >
@@ -75,11 +75,11 @@ export default function ArticlesIndexClient({ groups }: { groups: ArticleGroup[]
             <section key={group.key} aria-label={group.work}>
               {/* 作品期別分組標頭 */}
               <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 mb-4 border-b border-zinc-200 dark:border-zinc-800 lg:gap-x-(--space-200) lg:gap-y-(--space-050) lg:pb-0 lg:border-b-0">
-                <h2 className="text-lg font-extrabold lg:text-xl lg:font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2.5 lg:gap-(--space-100)">
-                  <span className="w-1 h-5 rounded-full bg-brand-yellow shrink-0" />
+                <h2 className="text-section text-zinc-900 dark:text-zinc-100 flex items-center gap-2.5 lg:gap-(--space-100)">
+                  <span className="w-1 h-6 rounded-full bg-brand-yellow shrink-0" />
                   {group.work}
                 </h2>
-                <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                <span className="text-meta font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
                   {group.articles.length} 篇（珠里依出場 {groupJuriiCount} 篇）
                 </span>
               </div>
@@ -90,16 +90,16 @@ export default function ArticlesIndexClient({ groups }: { groups: ArticleGroup[]
                   <div className="absolute left-0 top-0 bottom-0 w-1.5 lg:w-1 bg-gradient-to-b from-brand-yellow to-brand-brown" />
                   <div className="pl-2 lg:pl-0">
                     <div className="flex flex-wrap items-center gap-2 mb-2 lg:mb-(--space-150)">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 lg:px-2 py-0.5 rounded-full text-xs font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 lg:px-2 py-0.5 rounded-full text-meta font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink">
                         <Layers size={12} />
                         跨篇專題總整
                       </span>
-                      <span className="font-mono text-xs tabular-nums text-brand-ochre dark:text-brand-yellow font-bold">
+                      <span className="font-mono text-meta tabular-nums text-brand-ochre dark:text-brand-yellow font-bold">
                         {dossier.period}
                       </span>
                     </div>
 
-                    <h3 className="text-lg sm:text-xl lg:text-2xl font-black text-zinc-900 dark:text-zinc-50 leading-snug">
+                    <h3 className="text-item text-zinc-900 dark:text-zinc-50">
                       <Link
                         href={`/articles/topics/${dossier.slug}`}
                         className="lg:block lg:py-2 lg:-my-2 hover:text-brand-ochre dark:hover:text-brand-yellow transition-colors"
@@ -107,12 +107,12 @@ export default function ArticlesIndexClient({ groups }: { groups: ArticleGroup[]
                         {dossier.title}
                       </Link>
                     </h3>
-                    <p className="mt-1.5 lg:mt-(--space-100) lg:max-w-[38em] text-sm leading-relaxed lg:leading-[1.7] text-zinc-600 dark:text-zinc-300">
+                    <p className="mt-1.5 lg:mt-(--space-100) lg:max-w-[38em] text-body leading-reading text-zinc-600 dark:text-zinc-300">
                       {dossier.subtitle}
                     </p>
 
                     <div className="mt-4 lg:mt-(--space-300) flex flex-wrap items-center justify-between gap-3 lg:gap-(--space-200)">
-                      <div className="flex flex-wrap gap-2 text-xs">
+                      <div className="flex flex-wrap gap-2 text-meta">
                         <span className="px-2.5 lg:px-2 py-1 rounded-lg bg-white/80 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium">
                           {dossier.topics.length} 大主題去重
                         </span>
@@ -124,7 +124,7 @@ export default function ArticlesIndexClient({ groups }: { groups: ArticleGroup[]
                       </div>
                       <Link
                         href={`/articles/topics/${dossier.slug}`}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 lg:gap-2 lg:px-5 lg:min-h-11 rounded-full text-xs sm:text-sm font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink hover:opacity-90 transition-opacity"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 lg:gap-2 lg:px-5 lg:min-h-11 rounded-full text-meta font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink hover:opacity-90 transition-opacity"
                       >
                         進入本期專題總整
                         <ArrowRight size={14} />
@@ -152,35 +152,35 @@ export default function ArticlesIndexClient({ groups }: { groups: ArticleGroup[]
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 lg:justify-start lg:gap-x-(--space-150) lg:gap-y-(--space-050) lg:mb-(--space-100)">
                         <div className="flex flex-wrap items-center gap-2 lg:contents">
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink lg:p-0 lg:text-sm lg:bg-transparent dark:lg:bg-transparent lg:text-zinc-700 dark:lg:text-zinc-200">
+                          <span className="px-2.5 py-0.5 rounded-full text-meta font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink lg:p-0 lg:bg-transparent dark:lg:bg-transparent lg:text-zinc-700 dark:lg:text-zinc-200">
                             {article.media}
                           </span>
                           {featured ? (
-                            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-yellow/15 text-brand-brown dark:text-brand-yellow border border-brand-yellow/30 lg:order-2 lg:ml-auto lg:px-2 lg:border-0">
+                            <span className="px-2.5 py-0.5 rounded-full text-meta font-bold bg-brand-yellow/15 text-brand-brown dark:text-brand-yellow border border-brand-yellow/30 lg:order-2 lg:ml-auto lg:px-2 lg:border-0">
                               珠里依受訪
                             </span>
                           ) : (
-                            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-dashed border-zinc-300 dark:border-zinc-700 lg:order-2 lg:ml-auto lg:p-0 lg:border-0 lg:bg-transparent dark:lg:bg-transparent lg:font-normal">
+                            <span className="px-2.5 py-0.5 rounded-full text-meta font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-dashed border-zinc-300 dark:border-zinc-700 lg:order-2 lg:ml-auto lg:p-0 lg:border-0 lg:bg-transparent dark:lg:bg-transparent lg:font-normal">
                               珠里依未出場・僅團體參考
                             </span>
                           )}
                         </div>
                         <time
                           dateTime={article.date}
-                          className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400 lg:order-1"
+                          className="font-mono text-meta tabular-nums text-zinc-500 dark:text-zinc-400 lg:order-1"
                         >
                           {formatArticleDate(article.date)}
                         </time>
                       </div>
 
                       {article.angle && (
-                        <p className="text-xs font-bold text-brand-ochre dark:text-brand-yellow mb-1.5 lg:order-1 lg:mt-(--space-100) lg:mb-0 lg:text-sm lg:leading-relaxed lg:font-normal">
+                        <p className="text-meta leading-reading font-bold text-brand-ochre dark:text-brand-yellow mb-1.5 lg:order-1 lg:mt-(--space-100) lg:mb-0 lg:font-normal">
                           {article.angle}
                         </p>
                       )}
 
                       <h3
-                        className={`text-lg sm:text-[19px] lg:text-xl font-bold leading-snug lg:leading-7 text-zinc-900 dark:text-zinc-100 ${
+                        className={`text-item text-zinc-900 dark:text-zinc-100 ${
                           featured ? 'dark:lg:text-zinc-50' : 'lg:font-medium lg:text-zinc-700 dark:lg:text-zinc-300'
                         }`}
                       >
@@ -197,7 +197,7 @@ export default function ArticlesIndexClient({ groups }: { groups: ArticleGroup[]
                       </h3>
 
                       {article.headline && (
-                        <p className="mt-1.5 text-xs sm:text-[13px] lg:order-2 lg:mt-(--space-050) lg:text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                        <p className="mt-1.5 text-meta leading-reading lg:order-2 lg:mt-(--space-050) text-zinc-500 dark:text-zinc-400">
                           {article.title}
                         </p>
                       )}
@@ -207,7 +207,7 @@ export default function ArticlesIndexClient({ groups }: { groups: ArticleGroup[]
                           {article.tags.map((tag) => (
                             <span
                               key={tag}
-                              className="px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-100 dark:bg-zinc-800/80 text-zinc-700 dark:text-zinc-300 lg:p-0 lg:font-normal lg:bg-transparent dark:lg:bg-transparent lg:text-zinc-600 dark:lg:text-zinc-400"
+                              className="px-2.5 py-1 rounded-lg text-meta font-medium bg-zinc-100 dark:bg-zinc-800/80 text-zinc-700 dark:text-zinc-300 lg:p-0 lg:font-normal lg:bg-transparent dark:lg:bg-transparent lg:text-zinc-600 dark:lg:text-zinc-400"
                             >
                               # {tag}
                             </span>
@@ -215,7 +215,7 @@ export default function ArticlesIndexClient({ groups }: { groups: ArticleGroup[]
                         </div>
                       ) : (
                         article.summary && (
-                          <p className="mt-2.5 lg:order-3 lg:mt-(--space-200) lg:max-w-[38em] text-sm leading-relaxed lg:leading-[1.7] text-zinc-600 dark:text-zinc-400">
+                          <p className="mt-2.5 lg:order-3 lg:mt-(--space-200) lg:max-w-[38em] text-body leading-reading text-zinc-600 dark:text-zinc-400">
                             {article.summary}
                           </p>
                         )
@@ -226,17 +226,17 @@ export default function ArticlesIndexClient({ groups }: { groups: ArticleGroup[]
                         {article.slug ? (
                           <Link
                             href={`/articles/${article.slug}`}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink hover:opacity-90 transition-opacity lg:min-h-11 lg:px-2 lg:-ml-2 lg:rounded-lg lg:bg-transparent dark:lg:bg-transparent lg:text-brand-brown dark:lg:text-brand-tan lg:hover:bg-brand-yellow/10 dark:lg:hover:bg-brand-yellow/10 lg:hover:opacity-100 lg:transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-meta font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink hover:opacity-90 transition-opacity lg:min-h-11 lg:px-2 lg:-ml-2 lg:rounded-lg lg:bg-transparent dark:lg:bg-transparent lg:text-brand-brown dark:lg:text-brand-tan lg:hover:bg-brand-yellow/10 dark:lg:hover:bg-brand-yellow/10 lg:hover:opacity-100 lg:transition-colors"
                           >
                             看中文整理
                             <ArrowRight size={13} className="lg:hidden" />
                             <ArrowRight size={14} className="hidden lg:block" />
                           </Link>
                         ) : (
-                          <span className="text-xs text-zinc-400 lg:text-zinc-500 dark:lg:text-zinc-400">僅收錄原文連結</span>
+                          <span className="text-meta text-zinc-400 lg:text-zinc-500 dark:lg:text-zinc-400">僅收錄原文連結</span>
                         )}
 
-                        <div className="flex items-center gap-4 lg:gap-0 lg:-mr-2 text-xs sm:text-sm">
+                        <div className="flex items-center gap-4 lg:gap-0 lg:-mr-2 text-meta">
                           <a
                             href={article.url}
                             target="_blank"

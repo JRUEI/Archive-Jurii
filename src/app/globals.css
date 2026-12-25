@@ -33,6 +33,31 @@
      錨點、播放器定位都從這裡推算，改高度只改這裡 */
   --header-h: 53px;
 
+  /* 字級。全站只用下面這幾個名字（class 是 text-title、text-section…），不要再寫 text-sm 或 text-[13px]。
+     級距取自首頁最新一集大卡、月曆與單集頁標題。
+       title    頁標題（每頁一個 h1）          30，768px 起 36
+       figure   大卡上的日期                    24，768px 起 30，1024px 起 32
+       section  區塊標題（h2）                  24
+       item     月份、段落、卡片的標題（h3）    20
+       body     內文、清單主文字、輸入框        16（輸入框小於 16，iPhone 點下去會自動放大頁面）
+       meta     標籤、按鈕、時長、日期、說明    14
+       note     計數、刻度、圖例，最小就到這裡  12
+     會讀好幾行的段落再加 leading-reading */
+  --type-title: 1.875rem;
+  --type-figure: 1.5rem;
+  --type-figure-lh: 2rem;
+
+  /* 首頁大卡、月曆、站名在小螢幕上的既有大小。這幾塊的外觀已定案，只給它們用；
+     桌機（1024px 起）全部落回上面的級距 */
+  --type-hero-brand: 1rem;
+  --type-hero-meta: 0.8125rem;
+  --type-hero-meta-lh: 1.5;
+  --type-hero-count: 0.8125rem;
+  --type-hero-count-lh: 1.5;
+  --type-hero-open: 0.9375rem;
+  --type-hero-brief: 1.1875rem;
+  --type-hero-brief-lh: 1.9;
+
   /* 疊層級距。之前散落 z-50 / z-[100] / z-[9999]，Header 跟抽屜還撞在同一層 */
   --z-sticky: 50;   /* 站頂 Header */
   --z-drawer: 60;   /* 逐字稿側邊抽屜與它的遮罩 */
@@ -44,6 +69,29 @@
 @media (min-width: 45rem) {
   :root {
     --header-h: 65px;
+    --type-hero-brand: 1.125rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --type-title: 2.25rem;
+    --type-figure: 1.875rem;
+    --type-figure-lh: 2.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --type-figure: 2rem;
+    --type-hero-brand: 1.5rem;
+    --type-hero-meta: 0.875rem;
+    --type-hero-meta-lh: 1.25rem;
+    --type-hero-count: 0.75rem;
+    --type-hero-count-lh: 1rem;
+    --type-hero-open: 1rem;
+    --type-hero-brief: 1.25rem;
+    --type-hero-brief-lh: 1.8;
   }
 }
 
@@ -73,6 +121,38 @@
   --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Helvetica Neue", var(--font-noto-sans-tc), "Microsoft JhengHei", sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-serif: var(--font-noto-serif-tc), "Songti TC", "PMingLiU", serif;
+
+  /* 字級，用途見 :root 的說明 */
+  --text-title: var(--type-title);
+  --text-title--line-height: 1.25;
+  --text-title--font-weight: 700;
+  --text-figure: var(--type-figure);
+  --text-figure--line-height: var(--type-figure-lh);
+  --text-figure--font-weight: 700;
+  --text-section: 1.5rem;
+  --text-section--line-height: 2rem;
+  --text-section--font-weight: 700;
+  --text-item: 1.25rem;
+  --text-item--line-height: 1.75rem;
+  --text-item--font-weight: 700;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.25rem;
+  --text-note: 0.75rem;
+  --text-note--line-height: 1rem;
+  --leading-reading: 1.8;
+
+  --text-hero-brand: var(--type-hero-brand);
+  --text-hero-brand--line-height: calc(1em + 8px);
+  --text-hero-meta: var(--type-hero-meta);
+  --text-hero-meta--line-height: var(--type-hero-meta-lh);
+  --text-hero-count: var(--type-hero-count);
+  --text-hero-count--line-height: var(--type-hero-count-lh);
+  --text-hero-open: var(--type-hero-open);
+  --text-hero-open--line-height: 1.5;
+  --text-hero-brief: var(--type-hero-brief);
+  --text-hero-brief--line-height: var(--type-hero-brief-lh);
 }
 
 @keyframes spin-slow {
@@ -134,9 +214,12 @@ body {
 }
 
 @layer base {
-  /* 手機寬度標題折成兩行時，第二行只剩一兩個字，改成兩行等長 */
+  /* 手機寬度標題折成兩行時，第二行只剩一兩個字，改成兩行等長。
+     keep-all 讓標題只在標點、空格處換行，不會把一個詞切成兩半；真的放不下才從中間斷 */
   h1, h2, h3, h4 {
     text-wrap-style: balance;
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 
   /* 鍵盤焦點。原本全站只有 3 處 focus-visible，Header 設定鈕與逐字稿搜尋框

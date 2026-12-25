@@ -63,7 +63,7 @@ export default function ArticleDetailClient({
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <Link
           href="/articles"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-500 dark:text-zinc-400 hover:text-brand-ochre dark:hover:text-brand-yellow transition-colors"
+          className="inline-flex items-center gap-1.5 text-meta font-bold text-zinc-500 dark:text-zinc-400 hover:text-brand-ochre dark:hover:text-brand-yellow transition-colors"
         >
           <ArrowLeft size={15} />
           報導・訪談
@@ -72,7 +72,7 @@ export default function ArticleDetailClient({
         {dossier && (
           <Link
             href={`/articles/topics/${dossier.slug}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-yellow/15 text-brand-brown dark:text-brand-yellow border border-brand-yellow/30 hover:bg-brand-yellow/25 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-meta font-bold bg-brand-yellow/15 text-brand-brown dark:text-brand-yellow border border-brand-yellow/30 hover:bg-brand-yellow/25 transition-colors"
           >
             <Layers size={12} />
             看本期跨篇總整
@@ -85,45 +85,45 @@ export default function ArticleDetailClient({
       <header className="rounded-2xl bg-zinc-50/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 mb-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink">
+            <span className="px-2.5 py-0.5 rounded-full text-meta font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink">
               {article.media}
             </span>
             {article.work && (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+              <span className="px-2.5 py-0.5 rounded-full text-meta font-bold bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
                 {article.work}
               </span>
             )}
             {featured ? (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-yellow/15 text-brand-brown dark:text-brand-yellow border border-brand-yellow/30">
+              <span className="px-2.5 py-0.5 rounded-full text-meta font-bold bg-brand-yellow/15 text-brand-brown dark:text-brand-yellow border border-brand-yellow/30">
                 珠里依受訪
               </span>
             ) : (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-dashed border-zinc-300 dark:border-zinc-700">
+              <span className="px-2.5 py-0.5 rounded-full text-meta font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-dashed border-zinc-300 dark:border-zinc-700">
                 珠里依未出場
               </span>
             )}
           </div>
           <time
             dateTime={article.date}
-            className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400"
+            className="font-mono text-meta tabular-nums text-zinc-500 dark:text-zinc-400"
           >
             {formatArticleDate(article.date)}
           </time>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-black leading-snug text-zinc-900 dark:text-zinc-50">
+        <h1 className="text-title text-zinc-900 dark:text-zinc-50">
           {article.headline || article.title}
         </h1>
 
         {article.headline && (
-          <p className="mt-2 text-xs sm:text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+          <p className="mt-2 text-meta leading-reading text-zinc-500 dark:text-zinc-400">
             {article.title}
           </p>
         )}
 
-        <dl className="mt-5 pt-4 border-t border-zinc-200/80 dark:border-zinc-800 grid sm:grid-cols-2 gap-4 text-sm">
+        <dl className="mt-5 pt-4 border-t border-zinc-200/80 dark:border-zinc-800 grid sm:grid-cols-2 gap-4 text-meta">
           <div>
-            <dt className="text-xs font-bold text-zinc-500 dark:text-zinc-400 mb-1.5">
+            <dt className="text-meta font-bold text-zinc-500 dark:text-zinc-400 mb-1.5">
               受訪陣容{article.groupNote ? `（${article.groupNote}）` : ''}
             </dt>
             <dd>
@@ -134,7 +134,7 @@ export default function ArticleDetailClient({
                     return (
                       <span
                         key={member}
-                        className={`px-2 py-0.5 rounded-md text-xs ${
+                        className={`px-2 py-0.5 rounded-md text-meta ${
                           isHost
                             ? 'bg-brand-yellow/15 text-brand-brown dark:text-brand-yellow border border-brand-yellow/35 font-bold'
                             : 'bg-white dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700/60 text-zinc-700 dark:text-zinc-300'
@@ -146,7 +146,7 @@ export default function ArticleDetailClient({
                   })}
                 </div>
               ) : (
-                <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+                <p className="text-body leading-reading text-zinc-600 dark:text-zinc-300">
                   {renderInlineStrong(parsed.intro)}
                 </p>
               )}
@@ -154,16 +154,16 @@ export default function ArticleDetailClient({
           </div>
 
           <div>
-            <dt className="text-xs font-bold text-zinc-500 dark:text-zinc-400 mb-1.5">
+            <dt className="text-meta font-bold text-zinc-500 dark:text-zinc-400 mb-1.5">
               採訪與原文
             </dt>
             <dd className="space-y-2">
               {article.interviewer && (
-                <div className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300">
+                <div className="text-meta text-zinc-700 dark:text-zinc-300">
                   採訪：{article.interviewer}
                 </div>
               )}
-              <div className="flex flex-wrap items-center gap-4 text-sm">
+              <div className="flex flex-wrap items-center gap-4 text-meta">
                 <a
                   href={article.url}
                   target="_blank"
@@ -189,7 +189,7 @@ export default function ArticleDetailClient({
 
       {/* 未出場提醒（僅在非珠里依受訪篇顯示） */}
       {!featured && (
-        <div className="mb-6 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50/70 dark:bg-zinc-900/50 px-4 py-3 text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+        <div className="mb-6 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50/70 dark:bg-zinc-900/50 px-4 py-3 text-body leading-reading text-zinc-600 dark:text-zinc-300">
           本篇為團體作品參考整理，<strong>{hostName}未出場</strong>；收錄作為同張作品的背景脈絡。
         </div>
       )}
@@ -197,7 +197,7 @@ export default function ArticleDetailClient({
       {/* 30 秒重點速覽（TL;DR） */}
       {article.tldr && article.tldr.length > 0 && (
         <section className="mb-7 rounded-2xl bg-brand-yellow/8 dark:bg-brand-yellow/10 border border-brand-yellow/30 dark:border-brand-yellow/25 p-5">
-          <h2 className="text-xs font-black tracking-wider text-brand-brown dark:text-brand-yellow flex items-center gap-1.5 mb-3">
+          <h2 className="text-item text-brand-brown dark:text-brand-yellow flex items-center gap-1.5 mb-3">
             <Sparkles size={14} />
             30 秒重點速覽
           </h2>
@@ -205,7 +205,7 @@ export default function ArticleDetailClient({
             {article.tldr.map((point, idx) => (
               <li
                 key={idx}
-                className="relative pl-4 text-[15px] sm:text-[15.5px] leading-[1.75] text-zinc-800 dark:text-zinc-100"
+                className="relative pl-4 text-body leading-reading text-zinc-800 dark:text-zinc-100"
               >
                 <span className="absolute left-0 top-[11px] w-1.5 h-1.5 rounded-full bg-brand-yellow" />
                 {point}
@@ -218,13 +218,13 @@ export default function ArticleDetailClient({
       {/* 只看珠里依 / 完整整理切換列 */}
       {canToggleJuriiOnly && (
         <div className="mb-7 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 px-4 py-3">
-          <span className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
+          <span className="text-meta text-zinc-600 dark:text-zinc-400">
             {juriiOnly
               ? `已隱藏 ${secondaryCount} 個其他成員與作品背景章節`
               : `顯示完整整理（共 ${parsed.sections.length} 個章節）`}
           </span>
           <div
-            className="inline-flex p-0.5 rounded-full bg-zinc-200/70 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-bold"
+            className="inline-flex p-0.5 rounded-full bg-zinc-200/70 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-meta font-bold"
             role="group"
             aria-label="閱讀範圍切換"
           >
@@ -258,9 +258,9 @@ export default function ArticleDetailClient({
       <div className="space-y-10">
         {visibleSections.map((section) => (
           <section key={section.id} id={section.id}>
-            <h2 className="text-xl font-black text-zinc-900 dark:text-zinc-50 pb-2.5 mb-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-2.5">
+            <h2 className="text-section text-zinc-900 dark:text-zinc-50 pb-2.5 mb-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-2.5">
               <span
-                className={`w-1 h-5 rounded-full shrink-0 ${
+                className={`w-1 h-6 rounded-full shrink-0 ${
                   section.isJurii ? 'bg-brand-yellow' : 'bg-brand-ochre/60'
                 }`}
               />
@@ -271,7 +271,7 @@ export default function ArticleDetailClient({
               {section.groups.map((group, gIdx) => (
                 <div key={gIdx}>
                   {group.title && (
-                    <h3 className="text-xs font-extrabold tracking-widest text-zinc-500 dark:text-zinc-400 mb-3">
+                    <h3 className="text-item text-zinc-500 dark:text-zinc-400 mb-3">
                       {group.title}
                     </h3>
                   )}
@@ -282,7 +282,7 @@ export default function ArticleDetailClient({
                         return (
                           <p
                             key={bIdx}
-                            className="text-[15px] sm:text-base leading-[1.8] text-zinc-600 dark:text-zinc-300"
+                            className="text-body leading-reading text-zinc-600 dark:text-zinc-300"
                           >
                             {renderInlineStrong(block.text)}
                           </p>
@@ -293,7 +293,7 @@ export default function ArticleDetailClient({
                         return (
                           <div
                             key={bIdx}
-                            className="rounded-xl bg-white dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 px-4 py-3.5 text-[15.5px] sm:text-base leading-[1.8] text-zinc-700 dark:text-zinc-200 flex items-start gap-3"
+                            className="rounded-xl bg-white dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 px-4 py-3.5 text-body leading-reading text-zinc-700 dark:text-zinc-200 flex items-start gap-3"
                           >
                             <span className="mt-[11px] w-1.5 h-1.5 rounded-full bg-brand-yellow shrink-0" />
                             <span>{renderInlineStrong(block.text)}</span>
@@ -313,7 +313,7 @@ export default function ArticleDetailClient({
                             }`}
                           >
                             <div
-                              className={`text-sm font-extrabold leading-snug ${
+                              className={`text-body font-bold ${
                                 block.isHost
                                   ? 'text-brand-brown dark:text-brand-yellow'
                                   : 'text-zinc-900 dark:text-zinc-100'
@@ -321,7 +321,7 @@ export default function ArticleDetailClient({
                             >
                               {block.key}
                             </div>
-                            <div className="text-[15px] sm:text-[15.5px] leading-[1.78] text-zinc-700 dark:text-zinc-200">
+                            <div className="text-body leading-reading text-zinc-700 dark:text-zinc-200">
                               {renderInlineStrong(block.value)}
                             </div>
                           </div>
@@ -334,10 +334,10 @@ export default function ArticleDetailClient({
                           key={bIdx}
                           className="rounded-2xl bg-white dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 px-5 py-4 grid md:grid-cols-[9.5rem_1fr] gap-1.5 md:gap-6 items-baseline shadow-xs dark:shadow-none"
                         >
-                          <div className="text-sm sm:text-[15px] font-bold text-brand-ochre dark:text-brand-yellow leading-snug">
+                          <div className="text-body font-bold text-brand-ochre dark:text-brand-yellow">
                             {block.key}
                           </div>
-                          <div className="text-[15.5px] sm:text-base leading-[1.8] text-zinc-700 dark:text-zinc-200">
+                          <div className="text-body leading-reading text-zinc-700 dark:text-zinc-200">
                             {renderInlineStrong(block.value)}
                           </div>
                         </div>
@@ -351,7 +351,7 @@ export default function ArticleDetailClient({
             {/* 其他成員提到她：獨立引用條 */}
             {section.mentions.length > 0 && (
               <div className="mt-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/90 border border-brand-yellow/30 border-l-4 border-l-brand-ochre p-4 sm:p-5">
-                <div className="text-xs font-extrabold text-brand-ochre dark:text-brand-yellow flex items-center gap-1.5 mb-2.5">
+                <div className="text-meta font-bold text-brand-ochre dark:text-brand-yellow flex items-center gap-1.5 mb-2.5">
                   <MessageSquareQuote size={14} />
                   其他成員提到珠里依（{section.mentions.length} 則）
                 </div>
@@ -359,7 +359,7 @@ export default function ArticleDetailClient({
                   {section.mentions.map((mention, mIdx) => (
                     <p
                       key={mIdx}
-                      className="py-2 first:pt-0 last:pb-0 text-[15px] sm:text-[15.5px] leading-[1.8] text-zinc-700 dark:text-zinc-200"
+                      className="py-2 first:pt-0 last:pb-0 text-body leading-reading text-zinc-700 dark:text-zinc-200"
                     >
                       {renderInlineStrong(mention)}
                     </p>
@@ -373,7 +373,7 @@ export default function ArticleDetailClient({
 
       {/* 只看珠里依模式時的底部展開提示 */}
       {canToggleJuriiOnly && juriiOnly && (
-        <div className="mt-8 rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700 p-4 text-center text-sm text-zinc-500 dark:text-zinc-400">
+        <div className="mt-8 rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700 p-4 text-center text-meta text-zinc-500 dark:text-zinc-400">
           已隱藏 {secondaryCount} 個他團員與背景章節。
           <button
             type="button"
@@ -387,10 +387,10 @@ export default function ArticleDetailClient({
 
       {/* 頁尾免責與導覽 */}
       <footer className="mt-10 pt-5 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+        <p className="text-meta leading-reading text-zinc-500 dark:text-zinc-400">
           ※ 本頁為本站用中文整理的重點摘要，非全文翻譯；完整訪談內容與照片請閱讀原文。
         </p>
-        <div className="flex items-center gap-4 text-xs font-bold shrink-0">
+        <div className="flex items-center gap-4 text-meta font-bold shrink-0">
           <Link
             href="/articles"
             className="text-zinc-600 dark:text-zinc-400 hover:text-brand-ochre dark:hover:text-brand-yellow"

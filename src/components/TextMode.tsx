@@ -39,7 +39,7 @@ function SectionBlock({ card, index, isFocusMode, onSeek }: { card: EpisodeCard,
       <div className="mb-8 grid grid-cols-[auto_auto_1fr] items-center gap-4 sm:flex lg:grid lg:mb-0 lg:gap-x-(--space-150) lg:gap-y-(--space-100)">
         {card.tag && (
           <div className="inline-flex justify-self-start transition-all duration-500">
-            <span className="text-brand-ochre dark:text-brand-yellow border border-brand-yellow/50 bg-transparent px-4 py-1.5 lg:px-3 lg:py-1 rounded-full text-sm font-bold tracking-widest shadow-[0_0_8px_rgba(201,162,39,0.25)]">
+            <span className="text-brand-ochre dark:text-brand-yellow border border-brand-yellow/50 bg-transparent px-4 py-1.5 lg:px-3 lg:py-1 rounded-full text-meta font-bold tracking-widest shadow-[0_0_8px_rgba(201,162,39,0.25)]">
               {card.tag}
             </span>
           </div>
@@ -52,17 +52,17 @@ function SectionBlock({ card, index, isFocusMode, onSeek }: { card: EpisodeCard,
               onSeek(timeToSeconds(card.time ?? ''));
             }}
             title="跳到逐字稿這一段，從這裡開始播"
-            className="shrink-0 lg:min-h-11 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-mono text-sm font-bold tabular-nums bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:bg-brand-yellow/15 hover:text-brand-brown dark:hover:text-brand-yellow transition-colors cursor-pointer"
+            className="shrink-0 lg:min-h-11 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-mono text-meta font-bold tabular-nums bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:bg-brand-yellow/15 hover:text-brand-brown dark:hover:text-brand-yellow transition-colors cursor-pointer"
           >
             <Play size={12} fill="currentColor" className="shrink-0" />
             {card.time}
           </button>
         ) : (
-          <span className="shrink-0 px-3 py-1 rounded-lg font-mono text-sm font-bold tabular-nums bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">
+          <span className="shrink-0 px-3 py-1 rounded-lg font-mono text-meta font-bold tabular-nums bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">
             {card.time}
           </span>
         ))}
-        <h3 className="col-span-3 min-w-0 text-2xl font-bold text-zinc-900 dark:text-zinc-100 m-0 tracking-tight">
+        <h3 className="col-span-3 min-w-0 text-item text-zinc-900 dark:text-zinc-100 m-0">
           {card.title}
         </h3>
       </div>
@@ -71,7 +71,7 @@ function SectionBlock({ card, index, isFocusMode, onSeek }: { card: EpisodeCard,
           if (line.startsWith('QUOTE:')) {
             const quoteText = line.replace('QUOTE:', '');
             return (
-              <blockquote key={lineIdx} className="border-l-4 border-brand-yellow bg-brand-yellow/5 dark:bg-brand-yellow/10 p-4 rounded-r-lg text-zinc-700 dark:text-zinc-300">
+              <blockquote key={lineIdx} className="border-l-4 border-brand-yellow bg-brand-yellow/5 dark:bg-brand-yellow/10 p-4 rounded-r-lg text-body leading-reading text-zinc-700 dark:text-zinc-300">
                 {quoteText}
               </blockquote>
             );
@@ -84,10 +84,10 @@ function SectionBlock({ card, index, isFocusMode, onSeek }: { card: EpisodeCard,
             return (
               // 左右兩欄行高不同，用 baseline 讓小標跟內文第一行對齊
               <div key={lineIdx} className="bg-white dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-5 md:p-6 flex flex-col md:flex-row md:items-baseline gap-4 md:gap-8 lg:gap-(--space-300) hover:bg-zinc-50 dark:hover:bg-zinc-800/70 transition-colors shadow-sm dark:shadow-none">
-                <div className="text-brand-ochre text-lg md:w-32 lg:w-28 shrink-0 tracking-wider font-bold">
+                <div className="text-brand-ochre text-body font-bold md:w-32 lg:w-28 shrink-0">
                   {title}
                 </div>
-                <div className="text-zinc-700 dark:text-zinc-400 text-lg leading-relaxed lg:leading-[1.8] m-0 flex-1">
+                <div className="text-zinc-700 dark:text-zinc-400 text-body leading-reading m-0 flex-1">
                   {text}
                 </div>
               </div>
@@ -99,7 +99,7 @@ function SectionBlock({ card, index, isFocusMode, onSeek }: { card: EpisodeCard,
           if (bulletMatch) {
             return (
               <ul key={lineIdx} className="space-y-4 my-6 lg:my-0 pl-0">
-                <li className="text-lg leading-relaxed lg:leading-[1.8] text-zinc-700 dark:text-zinc-300 pl-6 list-disc marker:text-brand-yellow/60">
+                <li className="text-body leading-reading text-zinc-700 dark:text-zinc-300 pl-6 list-disc marker:text-brand-yellow/60">
                   {bulletMatch[1]}
                 </li>
               </ul>
@@ -107,7 +107,7 @@ function SectionBlock({ card, index, isFocusMode, onSeek }: { card: EpisodeCard,
           }
 
           return (
-            <p key={lineIdx} className="text-lg leading-relaxed lg:leading-[1.8] text-zinc-700 dark:text-zinc-300 my-4 lg:my-0">
+            <p key={lineIdx} className="text-body leading-reading text-zinc-700 dark:text-zinc-300 my-4 lg:my-0">
               {line}
             </p>
           );
@@ -125,12 +125,12 @@ export default function TextMode({ episode, isLossless, onSeekSection }: { episo
   if (!isLossless) {
     return (
       <div className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 md:p-12 lg:px-(--space-300) shadow-xl text-zinc-800 dark:text-zinc-200">
-        {/* 桌機內文 18px，欄寬收在 38 個全形字；標題跟內文共用同一條左緣，所以寬度設在外層 */}
-        <div className="lg:max-w-[42.75rem] lg:mx-auto">
-        <h2 className="text-2xl font-bold text-brand-yellow mb-6 pb-4 border-b border-zinc-200 dark:border-zinc-800 lg:mb-(--space-200) lg:pb-0 lg:border-b-0">精簡總結</h2>
+        {/* 桌機欄寬收在 40 個全形字（內文 16px）；標題跟內文共用同一條左緣，所以寬度設在外層 */}
+        <div className="lg:max-w-[40rem] lg:mx-auto">
+        <h2 className="text-section text-brand-yellow mb-6 pb-4 border-b border-zinc-200 dark:border-zinc-800 lg:mb-(--space-200) lg:pb-0 lg:border-b-0">精簡總結</h2>
         <ul className="space-y-4 lg:space-y-0 lg:flex lg:flex-col lg:gap-(--space-300)">
           {episode.summary.map((item, idx) => (
-            <li key={idx} className="text-lg leading-relaxed lg:leading-[1.8] text-zinc-700 dark:text-zinc-300">
+            <li key={idx} className="text-body leading-reading text-zinc-700 dark:text-zinc-300">
               <ReactMarkdown>{item}</ReactMarkdown>
             </li>
           ))}
@@ -147,8 +147,8 @@ export default function TextMode({ episode, isLossless, onSeekSection }: { episo
         style={{ scaleX: scrollYProgress }}
       />
       <div className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 md:p-12 lg:px-(--space-300) shadow-xl">
-        <div className="lg:max-w-[42.75rem] lg:mx-auto">
-        <h2 className="text-2xl font-bold text-brand-yellow mb-8 pb-4 border-b border-zinc-200 dark:border-zinc-800 lg:mb-(--space-300) lg:pb-0 lg:border-b-0">節目文字全紀錄</h2>
+        <div className="lg:max-w-[40rem] lg:mx-auto">
+        <h2 className="text-section text-brand-yellow mb-8 pb-4 border-b border-zinc-200 dark:border-zinc-800 lg:mb-(--space-300) lg:pb-0 lg:border-b-0">節目文字全紀錄</h2>
         
         {/* 桌機段與段 64px、段內 16px：不用分隔線也看得出哪些字屬於同一段 */}
         <div className="space-y-8 lg:space-y-0 lg:flex lg:flex-col lg:gap-(--space-800)">
