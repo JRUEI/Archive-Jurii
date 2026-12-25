@@ -10,6 +10,7 @@ const articlesPath = path.join(projectRoot, "content", "articles.json");
 const articlesDirectory = path.join(projectRoot, "content", "articles");
 const dossiersDirectory = path.join(projectRoot, "content", "dossiers");
 const membersPath = path.join(projectRoot, "content", "members.json");
+const thumbsDirectory = path.join(projectRoot, "public", "episode-thumbs");
 const contentDirectory = path.join(projectRoot, "content");
 const strict = process.argv.includes("--strict");
 const EPISODE_ID_RE = /^\d{6}(?:-[2-9]\d*)?$/;
@@ -18,6 +19,9 @@ const maxSpokenChars = 60;
 // 一段「」引述最多橫跨幾列、幾秒，超過多半是漏了」
 const maxQuoteRows = 8;
 const maxQuoteSeconds = 40;
+// 首頁標題（headline，選填）放得下的長度，自備畫面的檔案大小上限
+const maxHeadlineChars = 20;
+const maxThumbBytes = 300 * 1024;
 const errors = [];
 const warnings = [];
 
@@ -35,6 +39,21 @@ function timestampToSeconds(timestamp) {
   if (minutes >= 60 && parts.length === 3) return null;
   if (seconds >= 60) return null;
   return hours * 3600 + minutes * 60 + seconds;
+}
+
+/** 自備的首頁畫面：檔名要對得上集數，不然放了也不會出現 */
+function validateEpisodeThumbs() {
+  if (!fs.existsSync(thumbsDirectory)) return;
+  const ids = new Set(episodeFiles.map((fileName) => fileName.replace(/\.md$/, "")));
+  for (const name of fs.readdirSync(thumbsDirectory)) {
+    if (name.startsWith(".")) continue;
+    const relativePath = path.join("public", "episode-thumbs", name);
+    const match = /^(.+)\.(webp|avif|jpg|jpeg|png)$/.exec(name);
+    if (!match) report(warnings, relativePath, "只認小寫副檔名 webp、avif、jpg、jpeg、png，這個檔不會被用到");
+    else if (!ids.has(match[1])) report(warnings, relativePath, `找不到集數 ${match[1]}，檔名要跟 content/episodes 的集數檔一樣`);
+    const { size } = fs.statSync(path.join(thumbsDirectory, name));
+    if (size > maxThumbBytes) report(warnings, relativePath, `${Math.round(size / 1024)} KB，建議壓到 300 KB 以下`);
+  }
 }
 
 function validateEpisode(fileName) {
@@ -68,6 +87,16 @@ function validateEpisode(fileName) {
 
   if (!Number.isInteger(parsed.data.episode) || parsed.data.episode < 1) {
     report(errors, relativePath, "front matter 的 episode 必須是正整數");
+  }
+
+  // 首頁標題，選填：沒寫就從段落標題自動挑（規則見 src/lib/topics.ts 的 pickHeadline）
+  const headline = parsed.data.headline;
+  if (headline !== undefined) {
+    if (typeof headline !== "string" || !headline.trim()) {
+      report(errors, relativePath, "headline 必須是文字；不指定標題就整行拿掉");
+    } else if ([...headline.trim()].length > maxHeadlineChars) {
+      report(warnings, relativePath, `headline 有 ${[...headline.trim()].length} 字，超過 ${maxHeadlineChars} 字在首頁會折成三行`);
+    }
   }
 
   // 首頁卡片的「簡述」那一面讀 abstract，是另外寫的條列，不會退回去撈【精簡總結】
@@ -840,6 +869,7 @@ for (const fileName of episodeFiles) {
     report(errors, path.join("content", "episodes", fileName), error.message);
   }
 }
+validateEpisodeThumbs();
 validateGlossary();
 const articleCount = validateArticles();
 const memberCount = validateMembers();

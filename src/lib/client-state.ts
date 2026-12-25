@@ -58,6 +58,9 @@ export function writeStoredNumber(key: string, value: number) {
   }
 }
 
+/** 最後打開的那一集，單集頁寫、首頁讀 */
+export const LAST_OPENED_KEY = 'jurii-last-opened';
+
 export function readStoredString(key: string) {
   if (typeof window === 'undefined') return null;
 

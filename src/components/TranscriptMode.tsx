@@ -9,7 +9,7 @@ import {
   writeStoredNumber,
   writeStoredString,
 } from '@/lib/client-state';
-import { timeToSeconds } from '@/lib/format';
+import { extractYouTubeId, timeToSeconds } from '@/lib/format';
 import { scrollBehavior } from '@/lib/motion';
 import {
   buildSubtitleRows,
@@ -66,15 +66,6 @@ declare global {
     };
     onYouTubeIframeAPIReady?: () => void;
   }
-}
-
-// 從 YouTube URL 提取 videoId
-function extractYouTubeId(url?: string): string | null {
-  if (!url) return null;
-  const match = url.match(
-    /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|(?:embed|v)\/))([a-zA-Z0-9_-]{11})/,
-  );
-  return match ? match[1] : null;
 }
 
 export default function TranscriptMode({

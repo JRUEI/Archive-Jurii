@@ -176,6 +176,20 @@
   --text-hero-brief--line-height: var(--type-hero-brief-lh);
 }
 
+/* 沒有畫面的集數用日期當封面。字跟著格子寬度縮放，大卡小卡共用同一份 */
+.date-tile {
+  container-type: inline-size;
+}
+.date-tile b {
+  font-size: max(1.4375rem, 20cqw);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.date-tile span {
+  font-size: max(1rem, 4.8cqw);
+  line-height: 1.35;
+}
+
 @keyframes spin-slow {
   to { transform: rotate(360deg); }
 }

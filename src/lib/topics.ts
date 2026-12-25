@@ -93,3 +93,109 @@ export function pickTopics(sections: TopicSection[]): string[] {
 
   return picked.sort((a, b) => a.index - b.index).map((section) => section.title);
 }
+
+/* ===== 首頁「全部紀錄」每一集的標題與左右話題 ===== */
+
+export interface HeadlineSection extends TopicSection {
+  /** 這一段從第幾秒開始 */
+  start: number;
+}
+
+/** 這一段聊多久：到下一段開始為止，最後一段到整場結束 */
+function lengthOf(sections: HeadlineSection[], index: number, end: number) {
+  return Math.max(0, (sections[index + 1]?.start ?? end) - sections[index].start);
+}
+
+/**
+ * 首頁每一集用哪個話題當標題。集數檔寫了 headline 就照寫的；
+ * 沒寫就從 pickTopics 挑出來的 2～3 個話題裡，取聊得最久的那一個（一樣久取先播的）。
+ */
+export function pickHeadline(sections: HeadlineSection[], topics: string[], end: number, custom?: string): string {
+  if (custom?.trim()) return custom.trim();
+  const longest = (candidates: number[]) =>
+    candidates.sort((a, b) => lengthOf(sections, b, end) - lengthOf(sections, a, end) || a - b)[0];
+  const picked = topics.map((title) => sections.findIndex((section) => section.title === title)).filter((index) => index >= 0);
+  // 整集只有開場、結尾這類段落時挑不出話題，退回全部段落裡最長的
+  const best = longest(picked.length ? picked : sections.map((_, index) => index));
+  return sections[best]?.title ?? '';
+}
+
+/** 首頁一集旁邊要列的一段。index 是第幾段（從 0 起算） */
+export interface SideTopic {
+  index: number;
+  /** 前半場或後半場 */
+  half: 'first' | 'second';
+  /** both 桌機手機都有；wide 只在桌機；narrow 只在手機 */
+  show: 'both' | 'wide' | 'narrow';
+}
+
+/** 桌機左右兩欄一行放得下的寬度（全形字數）。超過一小時的集數時間碼較長，再扣一點 */
+const SIDE_WIDTH = { lead: 13, normal: 13.3 };
+const LONG_TIME_WIDTH = 1.2;
+const SIDE_ROWS = { lead: 6, normal: 3 };
+const NARROW_ROWS = 2;
+
+/**
+ * 標題以外還聊了什麼：照播出時間分到前半、後半，每邊取幾段。
+ * 一行放得下的優先，再來是 pickTopics 挑中的，再來是聊得久的；最後照時間排。
+ * 每月主打（lead）的副標已經列出 pickTopics 挑中的話題，左右就不重複。
+ */
+export function pickSideTopics(
+  sections: HeadlineSection[],
+  { topics, headline, end, lead }: { topics: string[]; headline: string; end: number; lead: boolean },
+): SideTopic[] {
+  const limit = (lead ? SIDE_WIDTH.lead : SIDE_WIDTH.normal) - (end >= 3600 ? LONG_TIME_WIDTH : 0);
+  const rest = sections
+    .map((section, index) => ({
+      index,
+      first: section.start < end / 2,
+      picked: topics.includes(section.title),
+      fits: widthOf(section.title) <= limit,
+      length: lengthOf(sections, index, end),
+      usable: !STRUCTURAL_TAGS.has(section.tag) && section.title !== headline,
+    }))
+    .filter((section) => section.usable);
+
+  const wide = new Set(
+    [true, false].flatMap((first) =>
+      rest
+        .filter((section) => section.first === first && !(lead && section.picked))
+        .sort((a, b) => Number(b.fits) - Number(a.fits) || Number(b.picked) - Number(a.picked) || b.length - a.length)
+        .slice(0, lead ? SIDE_ROWS.lead : SIDE_ROWS.normal)
+        .map((section) => section.index),
+    ),
+  );
+  const narrow = new Set(
+    [...rest]
+      .sort((a, b) => Number(b.picked) - Number(a.picked) || b.length - a.length)
+      .slice(0, NARROW_ROWS)
+      .map((section) => section.index),
+  );
+
+  return rest
+    .filter(({ index }) => wide.has(index) || narrow.has(index))
+    .map(({ index, first }) => ({
+      index,
+      half: first ? 'first' : 'second',
+      show: wide.has(index) ? (narrow.has(index) ? 'both' : 'wide') : 'narrow',
+    }));
+}
+
+const segmenter = new Intl.Segmenter('zh-Hant', { granularity: 'word' });
+
+/** 標題切成一個個詞，畫面上只在詞與詞之間換行。只在建置時跑：瀏覽器各家切法不同，會跟伺服器端對不起來 */
+export function breakable(text: string): string[] {
+  const parts: string[] = [];
+  for (const { segment } of segmenter.segment(text)) {
+    const last = parts.at(-1);
+    const glued =
+      last !== undefined &&
+      (/^[的了是著過與和，、。；：！？）」》〉…～ー・／\s]/.test(segment) ||
+        /[「《〈（]$/.test(last) ||
+        (/[ァ-ヶー]$/.test(last) && /^[ァ-ヶー様]/.test(segment)) ||
+        (/[0-9A-Za-z]$/.test(last) && /^[0-9A-Za-z.'-]/.test(segment)));
+    if (glued) parts[parts.length - 1] += segment;
+    else parts.push(segment);
+  }
+  return parts;
+}
