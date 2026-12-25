@@ -60,10 +60,10 @@ function placeSongs(songs: HistorySong[]): Placed[] {
 function EventBand({ event, follows }: { event: GroupEvent; follows: boolean }) {
   return (
     <div className={`border-b py-5 md:py-6 ${follows ? '-mt-5 md:-mt-6' : 'border-t'} ${RULE}`}>
-      <p className={`font-mono text-item tracking-tight tabular-nums ${MUTED}`}>
+      <p className="font-mono text-body font-bold tracking-tight tabular-nums md:text-item">
         {event.date.slice(5).replace('-', '/')}
       </p>
-      <h4 className="mt-0.5 text-figure">{event.label}</h4>
+      <h4 className="mt-0.5 text-section">{event.label}</h4>
       {!event.label.includes(event.title) && <p className="mt-0.5 text-body font-bold">{event.title}</p>}
       <p className={`text-body ${MUTED}`}>{event.text}</p>
     </div>
@@ -90,7 +90,7 @@ export default function SongHistory({ items }: { items: HistoryItem[] }) {
   const years = [...new Set(items.map(yearOf))];
   const songCount = items.filter((item) => item.type === 'song').length;
   return (
-    <section className="mt-(--space-800)">
+    <section className="mt-9 md:mt-11">
       <h2 className="flex items-baseline gap-3.5 text-section">
         從最新往回看
         <span className={`text-body font-normal ${MUTED}`}>共 {songCount} 首</span>
@@ -99,8 +99,8 @@ export default function SongHistory({ items }: { items: HistoryItem[] }) {
       {years.map((year) => {
         const own = items.filter((item) => yearOf(item) === year);
         return (
-          <section key={year} id={`year-${year}`} tabIndex={-1} className="scroll-mt-16 pt-2.5 outline-none not-first-of-type:mt-10 md:scroll-mt-[calc(var(--header-h)+60px)] md:pt-4 md:not-first-of-type:mt-(--space-800) [&_a]:scroll-mt-36">
-            <h3 className="mb-3 flex items-baseline gap-x-3.5 text-title md:mb-4">
+          <section key={year} id={`year-${year}`} tabIndex={-1} className="scroll-mt-16 pt-2.5 outline-none not-first-of-type:mt-7 md:scroll-mt-[calc(var(--header-h)+60px)] md:pt-4 md:not-first-of-type:mt-9 [&_a]:scroll-mt-36">
+            <h3 className="mb-2.5 flex items-baseline gap-x-3.5 text-section md:mb-3.5">
               <span className="font-mono tracking-tight tabular-nums">{year}</span>
               <span className={`text-meta font-normal ${MUTED}`}>{own.filter((item) => item.type === 'song').length} 首</span>
             </h3>

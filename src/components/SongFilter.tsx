@@ -1,9 +1,8 @@
 'use client';
 
 import { X } from 'lucide-react';
-import type { Song, SongFacet } from '@/lib/songs-types';
+import { UNVERIFIED, type Song, type SongFacet } from '@/lib/songs-types';
 import { MUTED, OUTLINE_BUTTON, RULE, SOLID_BUTTON, TAG_ON_TINT } from './PageParts';
-import { UNVERIFIED } from './SongCard';
 import { Portrait } from './VideoThumb';
 
 /** 一首歌在某個分類項目底下算哪幾類。有的歌同時算兩類（雙 center、擔任 center 也算有參加） */

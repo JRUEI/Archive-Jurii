@@ -11,6 +11,10 @@ const SHAPE = {
   card: { sizes: '(min-width: 768px) 360px, 152px', large: false },
   /** 跳到發行視窗裡的小圖 */
   mini: { sizes: '(min-width: 768px) 170px, 112px', large: false },
+  /** center 統計的小方格。只給小圖：裁成方形時，中圖的上下黑邊會露出來 */
+  tiny: { sizes: '', large: false },
+  /** 比例跟影片不一樣的大格子：只有這張沒有上下黑邊，拉高裁切才不會露出來 */
+  cover: { sizes: '', large: true },
   /** 直式短片：桌機一列六支，手機一列三支 */
   portrait: { sizes: '', large: false },
   /** 一組短片裡放大的第一支 */
@@ -26,25 +30,32 @@ function dropMissing(image: HTMLImageElement | null) {
 }
 
 /** YouTube 縮圖。直接用官方網址，新增影片不必另外存圖；捲到附近才載入 */
-export default function VideoThumb({ id, sec, shape = 'card', eager, frame }: { id: string; sec?: number; shape?: keyof typeof SHAPE; eager?: boolean; /** 換掉預設的圓角和比例 */ frame?: string }) {
+export default function VideoThumb({ id, sec, shape = 'card', still, eager, frame }: { /** 沒有影片就只剩底色 */ id?: string; sec?: number; shape?: keyof typeof SHAPE; /** 不用封面，改用影片前段（1）或中段（2）的畫面 */ still?: 1 | 2; eager?: boolean; /** 換掉預設的圓角和比例 */ frame?: string }) {
   const base = `https://i.ytimg.com/vi_webp/${id}`;
   const { sizes, large } = SHAPE[shape];
   const portrait = shape === 'portrait' || shape === 'portraitLead';
+  const small = `${base}/${still ? `mq${still}` : 'mqdefault'}.webp`;
+  const medium = `${base}/${still ? `sd${still}` : 'sddefault'}.webp`;
+  const big = `${base}/${still ? `maxres${still}` : 'hq720'}.webp`;
+  const wideSources = shape === 'tiny' ? undefined : shape === 'cover' ? big : `${small} 320w, ${medium} 640w${large ? `, ${big} 1280w` : ''}`;
   return (
     <span className={`relative block overflow-hidden ${TILE} ${frame ?? `rounded-[10px] ${portrait ? 'aspect-9/16' : 'aspect-video'}`}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- 靜態匯出沒有圖片最佳化伺服器 */}
-      <img
-        ref={dropMissing}
-        onLoad={(event) => dropMissing(event.currentTarget)}
-        src={`${base}/sddefault.webp`}
-        srcSet={portrait ? (large ? portraitSources(id) : undefined) : `${base}/mqdefault.webp 320w, ${base}/sddefault.webp 640w${large ? `, ${base}/hq720.webp 1280w` : ''}`}
-        sizes={sizes || undefined}
-        alt=""
-        loading={eager ? 'eager' : 'lazy'}
-        fetchPriority={eager ? 'high' : undefined}
-        decoding="async"
-        className="absolute inset-0 h-full w-full object-cover"
-      />
+      {id && (
+        // eslint-disable-next-line @next/next/no-img-element -- 靜態匯出沒有圖片最佳化伺服器
+        <img
+          // 只有大圖會缺。小格子的 naturalWidth 會照 sizes 換算，本來就可能不到 120，不能拿來判斷
+          ref={large ? dropMissing : undefined}
+          onLoad={large ? (event) => dropMissing(event.currentTarget) : undefined}
+          src={shape === 'tiny' ? small : medium}
+          srcSet={portrait ? (large ? portraitSources(id) : undefined) : wideSources}
+          sizes={sizes || undefined}
+          alt=""
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : undefined}
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
       {!!sec && <span className="absolute right-1.5 bottom-1.5 rounded bg-black/80 px-1.5 text-note leading-5 tabular-nums text-white">{formatSeconds(sec)}</span>}
     </span>
   );

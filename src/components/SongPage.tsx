@@ -2,26 +2,24 @@
 
 import { Suspense, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowUpRight, ChevronDown, Play } from 'lucide-react';
-import { formatArticleDate } from '@/lib/articles-types';
+import { ArrowUpRight, ChevronDown, Play } from 'lucide-react';
 import type { SongPageData, SongSetlist, TimelineEntry } from '@/lib/song-pages-types';
+import { formatDate } from '@/lib/songs-types';
 import { useQuery } from '@/lib/use-query';
+import { ArticleListCard } from './ArticleParts';
 import { QuerySync } from './MediaPage';
-import { BrowsePage, MUTED, PROSE, RULE, SectionHeading, SOLID_BUTTON, TAG, TAG_ON_TINT, TEXT_BUTTON } from './PageParts';
-import SongPicture from './SongPicture';
+import { BackLink, BrowsePage, CARD, GOLD_LINK, MUTED, PROSE, RULE, SectionHeading, SideHeading, SOLID_BUTTON, TILE } from './PageParts';
 import SongTalks from './SongTalks';
 import { NeighborTile } from './SongTile';
 import { singers } from './SongCard';
 import { Editions } from './SongsIndex';
 import VideoPlayer, { PlayLink } from './VideoPlayer';
-
-const CARD = `rounded-2xl border bg-white dark:bg-zinc-900 ${RULE}`;
-const SOURCE_LINK = `inline-flex min-h-11 items-center gap-1 text-meta font-bold ${TAG_ON_TINT}`;
+import VideoThumb from './VideoThumb';
 
 function Section({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
   return (
-    <section className="mt-(--space-600) md:mt-(--space-800)">
-      <SectionHeading note={note} className="mb-4 md:mb-5">
+    <section className="mt-9 md:mt-11">
+      <SectionHeading note={note} className="mb-3">
         {title}
       </SectionHeading>
       {children}
@@ -36,24 +34,31 @@ function Hero({ data, params }: { data: SongPageData; params: URLSearchParams })
   const { song, places, released, centerCount } = data;
   return (
     <div className="relative">
-      <div className="relative aspect-video overflow-hidden bg-zinc-200 max-md:-mx-4 max-md:sm:-mx-6 md:aspect-2/1 md:rounded-2xl md:after:absolute md:after:inset-0 md:after:bg-linear-to-t md:after:from-black/90 md:after:via-black/35 md:after:via-45% md:after:to-transparent md:after:to-75% dark:bg-zinc-800">
-        {song.video && <SongPicture id={song.video.id} size="big" eager />}
+      <div className="max-md:-mx-4 max-md:sm:-mx-6">
+        <VideoThumb
+          id={song.video?.id}
+          shape="cover"
+          eager
+          frame="aspect-video md:aspect-2/1 md:rounded-[10px] md:after:absolute md:after:inset-0 md:after:bg-linear-to-t md:after:from-black/90 md:after:via-black/35 md:after:via-45% md:after:to-transparent md:after:to-75%"
+        />
       </div>
       <div className="max-md:pt-4 md:absolute md:inset-x-0 md:bottom-0 md:z-10 md:p-8 md:text-white">
-        {song.jurii === 'center' && (
-          <p className="mb-2 inline-block rounded-full bg-brand-brown px-3 py-0.5 text-meta font-bold text-brand-cream dark:bg-brand-tan dark:text-brand-ink">
-            {centerCount > 1 ? `珠里依第 ${centerCount} 次當 center` : '珠里依第一次當 center'}
+        <p className="flex min-h-[34px] flex-wrap items-center gap-x-3 text-meta">
+          <span className="font-mono text-item tracking-tight tabular-nums md:text-section">{released}</span>
+          {song.jurii === 'center' && (
+            <span className="rounded-md bg-brand-tan px-2 font-bold whitespace-nowrap text-brand-ink">
+              {centerCount > 1 ? `珠里依第 ${centerCount} 次當 center` : '珠里依第一次當 center'}
+            </span>
+          )}
+        </p>
+        <h1 className="mt-0.5 text-title text-balance break-keep wrap-anywhere">{song.title}</h1>
+        {places.map((place) => (
+          <p key={place} className="mt-1 text-body max-md:text-zinc-700 max-md:dark:text-zinc-300">
+            {place}
           </p>
-        )}
-        <h1 className="text-title text-balance break-keep wrap-anywhere">{song.title}</h1>
-        <div className="mt-2 text-body max-md:text-zinc-700 max-md:dark:text-zinc-300">
-          <p className="font-mono text-item tracking-tight tabular-nums">{released}</p>
-          {places.map((place) => (
-            <p key={place}>{place}</p>
-          ))}
-        </div>
+        ))}
         {song.video && (
-          <PlayLink id={song.video.id} params={params} className={`${SOLID_BUTTON} mt-4 md:bg-white! md:text-brand-ink! md:hover:bg-brand-cream!`}>
+          <PlayLink id={song.video.id} params={params} className={`${SOLID_BUTTON} mt-3`}>
             <Play size={16} fill="currentColor" aria-hidden="true" />
             {song.video.live ? '看現場版' : '看 MV'}
           </PlayLink>
@@ -80,10 +85,9 @@ function About({ data }: { data: SongPageData }) {
     ['MV 導演', data.mvDirector],
     ['缺席', data.absence],
   ].filter((fact): fact is [string, string] => Boolean(fact[1]));
-  const linkClass = `${TEXT_BUTTON} ${TAG_ON_TINT}`;
   const hasIntro = intro.length > 0;
   return (
-    <div className={`mt-6 grid gap-6 md:mt-8 ${hasIntro ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-(--space-600)' : ''}`}>
+    <div className={`mt-5 grid gap-5 md:mt-7 ${hasIntro ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-(--space-600)' : ''}`}>
       {hasIntro && (
         <div>
           {intro.map((paragraph) => (
@@ -94,7 +98,7 @@ function About({ data }: { data: SongPageData }) {
           <p className="mt-1 flex flex-wrap items-center gap-x-4">
             <span className={`text-meta ${MUTED}`}>出處</span>
             {introSources.map((url) => (
-              <a key={url} href={url} target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>
+              <a key={url} href={url} target="_blank" rel="noopener noreferrer" className={GOLD_LINK}>
                 {sourceName(url)}
                 <ArrowUpRight size={14} aria-hidden="true" />
               </a>
@@ -102,7 +106,8 @@ function About({ data }: { data: SongPageData }) {
           </p>
         </div>
       )}
-      <div className={`px-5 py-4 ${CARD}`}>
+      <div className={`p-4 md:px-6 md:py-5 ${CARD}`}>
+        <SideHeading>歌曲資料</SideHeading>
         <dl className={`text-meta leading-reading ${hasIntro ? 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-4' : 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 md:grid-cols-[repeat(3,auto_minmax(0,1fr))]'}`}>
           {facts.map(([name, value]) => (
             <div key={name} className="contents">
@@ -113,12 +118,12 @@ function About({ data }: { data: SongPageData }) {
         </dl>
         {song.note && <p className={`mt-1 text-meta leading-reading ${MUTED}`}>{song.note}</p>}
         {(song.longCount > 0 || song.shortCount > 0) && (
-          <div className="mt-1 -mb-2 -ml-3 flex flex-wrap">
+          <div className="mt-1 -mb-2 flex flex-wrap gap-x-5">
             {song.longCount > 0 && (
-              <Link href={`/songs/videos?song=${song.slug}`} prefetch={false} className={linkClass}>影片 {song.longCount} 支</Link>
+              <Link href={`/songs/videos?song=${song.slug}`} prefetch={false} className={GOLD_LINK}>影片 {song.longCount} 支</Link>
             )}
             {song.shortCount > 0 && (
-              <Link href={`/songs/shorts?who=all&song=${song.slug}`} prefetch={false} className={linkClass}>Shorts {song.shortCount} 支</Link>
+              <Link href={`/songs/shorts?who=all&song=${song.slug}`} prefetch={false} className={GOLD_LINK}>Shorts {song.shortCount} 支</Link>
             )}
           </div>
         )}
@@ -133,22 +138,14 @@ function About({ data }: { data: SongPageData }) {
 function TimelinePicture({ entry }: { entry: TimelineEntry }) {
   if (!entry.image) {
     return (
-      <span className="flex aspect-video items-center justify-center rounded-[10px] bg-brand-tan/30 dark:bg-brand-brown/20">
-        <b className="text-item md:text-figure">{entry.label}</b>
-      </span>
+      <span className={`flex aspect-video items-center justify-center rounded-[10px] text-item ${TILE}`}>{entry.label}</span>
     );
   }
-  const { id, frame, portrait } = entry.image;
+  const { id, still, portrait } = entry.image;
+  if (!portrait) return <VideoThumb id={id} still={still} sec={entry.sec} />;
   return (
-    <span className="relative flex aspect-video justify-center overflow-hidden rounded-[10px] bg-brand-tan/30 dark:bg-brand-brown/20">
-      <span className={`relative block h-full overflow-hidden ${portrait ? 'aspect-9/16' : 'w-full'}`}>
-        <SongPicture id={id} frame={frame} size="card" />
-      </span>
-      {entry.play && (
-        <span aria-hidden="true" className="absolute right-2 bottom-2 inline-flex size-9 items-center justify-center rounded-full bg-black/80 text-white">
-          <Play size={16} fill="currentColor" />
-        </span>
-      )}
+    <span className={`flex aspect-video justify-center overflow-hidden rounded-[10px] ${TILE}`}>
+      <VideoThumb id={id} shape="portrait" still={still} sec={entry.sec} frame="aspect-9/16 h-full" />
     </span>
   );
 }
@@ -171,7 +168,7 @@ function Timeline({ entries, params }: { entries: TimelineEntry[]; params: URLSe
             <p className="font-mono text-body font-bold tracking-tight tabular-nums md:text-item">{entry.date}</p>
             <p className="text-body">{entry.text}</p>
             {entry.url && (
-              <a href={entry.url} target="_blank" rel="noopener noreferrer" aria-label={`${entry.text}（出處）`} className={`${SOURCE_LINK} max-md:-mb-2.5`}>
+              <a href={entry.url} target="_blank" rel="noopener noreferrer" aria-label={`${entry.text}（出處）`} className={`${GOLD_LINK} max-md:-mb-2.5`}>
                 出處
                 <ArrowUpRight size={14} aria-hidden="true" />
               </a>
@@ -220,35 +217,12 @@ function SetlistSection({ setlists }: { setlists: SongSetlist[] }) {
     <Section title="演唱會光碟裡的位置" note={`${setlists.length} 場`}>
       <Setlists setlists={more ? setlists.slice(0, SETLISTS_SHOWN) : setlists} />
       {more && (
-        <button type="button" onClick={() => setAll(true)} className={`${TEXT_BUTTON} mt-2 -ml-3`}>
+        <button type="button" onClick={() => setAll(true)} className={`${GOLD_LINK} mt-1 cursor-pointer`}>
           列出全部 {setlists.length} 場
           <ChevronDown size={16} aria-hidden="true" />
         </button>
       )}
     </Section>
-  );
-}
-
-/* ---------- 專訪 ---------- */
-
-function Articles({ articles }: { articles: SongPageData['articles'] }) {
-  return (
-    <ul className="grid gap-4 md:grid-cols-2">
-      {articles.map((article) => (
-        <li key={article.slug} className={`relative p-5 md:last:odd:col-span-2 transition-colors hover:border-brand-yellow/55 dark:hover:border-brand-yellow/55 md:p-6 ${CARD}`}>
-          <p className="flex flex-wrap items-baseline gap-x-3 text-meta">
-            <b className={TAG}>{article.media}</b>
-            <span className={`font-mono tracking-tight tabular-nums ${MUTED}`}>{formatArticleDate(article.date)}</span>
-          </p>
-          <h3 className="mt-1 text-item">
-            <Link href={`/articles/${article.slug}`} prefetch={false} className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-brand-ochre">
-              {article.title}
-            </Link>
-          </h3>
-          <p className={`mt-1 max-w-[40em] ${PROSE}`}>{article.text}</p>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -263,10 +237,7 @@ export default function SongPage({ data }: { data: SongPageData }) {
       <Suspense>
         <QuerySync />
       </Suspense>
-      <Link href="/songs/history" className={`${TEXT_BUTTON} -mt-3 -ml-3 mb-1`}>
-        <ArrowLeft size={16} aria-hidden="true" className="shrink-0" />
-        歷程
-      </Link>
+      <BackLink href="/songs">歌曲・影片</BackLink>
       <Hero data={data} params={params} />
       <About data={data} />
 
@@ -281,17 +252,22 @@ export default function SongPage({ data }: { data: SongPageData }) {
         </Section>
       )}
       {release && (
-        <Section title="收在哪一張" note={`第 ${song.track} 首`}>
-          <h3 className="mb-3 text-item">
-            {release.label}《{release.title}》
-          </h3>
-          <Editions release={release} />
+        <Section title="收在哪一張">
+          <div className={`p-4 md:p-6 ${CARD}`}>
+            <p className={`flex flex-wrap items-baseline gap-x-3 text-meta ${MUTED}`}>
+              <span className="font-mono text-body font-bold tracking-tight tabular-nums text-foreground">{formatDate(release.date)}</span>
+              <span>{release.label}</span>
+              <span>第 {song.track} 首</span>
+            </p>
+            <h3 className="text-item">{release.title}</h3>
+            <Editions release={release} />
+          </div>
         </Section>
       )}
       {setlists.length > 0 && <SetlistSection setlists={setlists} />}
       {articles.length > 0 && (
         <Section title="專訪裡提到" note={articles.length > 1 ? `${articles.length} 篇` : undefined}>
-          <Articles articles={articles} />
+          <ArticleListCard articles={articles} />
         </Section>
       )}
 

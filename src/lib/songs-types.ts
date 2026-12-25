@@ -102,6 +102,9 @@ export const ROLE_LABEL: Record<SongRole, string> = {
   digital: '配信單曲',
 };
 
+/** center 官方沒寫的歌 */
+export const UNVERIFIED = '待查';
+
 export const formatDate = (date: string | null) => (date ? date.replaceAll('-', '/') : '日期待查');
 
 export const formatSeconds = (sec: number) => {

@@ -5,8 +5,8 @@ import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { Article, ArticleDossier, ParsedArticleBlock, ParsedArticleContent, ParsedArticleSection } from '@/lib/articles-types';
 import { formatArticleDate, isJuriiFeatured } from '@/lib/articles-types';
-import { archiveUrl, BackToArticles, DossierCallout, WorkCover } from './ArticleParts';
-import { BrowsePage, CARD, chipClass, MUTED, OUTLINE_BUTTON, PageTop, PROSE, RULE, SectionHeading, TAG, TEXT_BUTTON, Words } from './PageParts';
+import { archiveUrl, DossierCallout, WorkCover } from './ArticleParts';
+import { BackLink, BrowsePage, CARD, chipClass, MUTED, OUTLINE_BUTTON, PageTop, PROSE, RULE, SectionHeading, TAG, TEXT_BUTTON, Words } from './PageParts';
 import PageToc, { TOC_LAYOUT, TOC_TARGET } from './PageToc';
 
 interface ArticleDetailClientProps {
@@ -127,7 +127,7 @@ export default function ArticleDetailClient({ article, parsed, dossier, hostName
   return (
     <BrowsePage>
       <article>
-        <BackToArticles />
+        <BackLink href="/articles">報導・訪談</BackLink>
         <PageTop image={<WorkCover id={article.coverId} work={article.work} frame="size-full" />}>
           <p className={`flex flex-wrap items-center gap-x-3 text-meta ${MUTED}`}>
             <span className={`font-bold ${TAG}`}>{article.media}</span>
