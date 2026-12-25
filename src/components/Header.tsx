@@ -22,16 +22,16 @@ const PAGES = [
 
 // 點擊範圍 44px，看得見的底色由 before 畫，上下各縮 4px
 const PILL_CLASS =
-  'relative isolate h-11 shrink-0 inline-flex items-center justify-center rounded-full text-sm font-bold whitespace-nowrap cursor-pointer transition-colors before:absolute before:inset-x-0 before:inset-y-1 before:-z-10 before:rounded-full before:transition-colors focus-visible:-outline-offset-2';
+  'relative isolate h-11 shrink-0 inline-flex items-center justify-center rounded-full text-meta font-bold whitespace-nowrap cursor-pointer transition-colors before:absolute before:inset-x-0 before:inset-y-1 before:-z-10 before:rounded-full before:transition-colors focus-visible:-outline-offset-2';
 const PILL_IDLE_CLASS =
   'text-zinc-600 dark:text-zinc-400 hover:text-foreground hover:before:bg-zinc-100 dark:hover:before:bg-zinc-800 aria-expanded:text-foreground aria-expanded:before:bg-zinc-100 dark:aria-expanded:before:bg-zinc-800';
 const PILL_CURRENT_CLASS =
   'text-brand-brown dark:text-brand-yellow before:bg-brand-yellow/14 dark:before:bg-brand-yellow/20';
 
 const MENU_ITEM_CLASS =
-  'flex w-full min-h-11 items-center gap-(--space-150) px-(--space-150) rounded-lg text-sm font-bold cursor-pointer transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800';
+  'flex w-full min-h-11 items-center gap-(--space-150) px-(--space-150) rounded-lg text-meta font-bold cursor-pointer transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800';
 const MENU_HEADING_CLASS =
-  'px-(--space-150) pt-(--space-100) pb-(--space-050) text-xs font-bold text-zinc-600 dark:text-zinc-400';
+  'px-(--space-150) pt-(--space-100) pb-(--space-050) text-note font-bold text-zinc-600 dark:text-zinc-400';
 
 function SiteNav({ pathname, className }: { pathname: string; className: string }) {
   return (
@@ -175,7 +175,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
       <header className="w-full h-(--header-h) border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl sticky top-0 z-[var(--z-sticky)]">
         <div className={`max-w-6xl h-full mx-auto ${gutterClass}`}>
           <div className="relative max-w-4xl lg:max-w-none h-full mx-auto flex items-center">
-            <Link href="/" className="shrink-0 h-11 inline-flex items-center text-base min-[45rem]:text-lg lg:text-2xl font-black tracking-tight whitespace-nowrap">
+            <Link href="/" className="shrink-0 h-11 inline-flex items-center text-hero-brand font-black tracking-tight whitespace-nowrap">
               <span>
                 逢田 珠里依の{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-yellow to-brand-brown">
@@ -184,7 +184,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
               </span>
             </Link>
             {isHome && (
-              <p className="hidden lg:block ml-(--space-150) text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+              <p className="hidden lg:block ml-(--space-150) text-note text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                 非公式內容紀錄
               </p>
             )}

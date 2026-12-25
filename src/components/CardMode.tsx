@@ -672,7 +672,7 @@ export default function CardMode({ episode, isLossless, onSeekSection }: { episo
               onClick={(e) => e.stopPropagation()}
             >
               {/* Progress counter badge (top-left) */}
-              <div className="pointer-events-auto bg-zinc-900/90 text-zinc-100 text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full border border-zinc-700/60 shadow-lg tracking-wider">
+              <div className="pointer-events-auto bg-zinc-900/90 text-zinc-100 text-meta font-bold px-4 py-1.5 rounded-full border border-zinc-700/60 shadow-lg tracking-wider">
                 {Math.min(currentIndex + 1, cardsToRender.length)} / {cardsToRender.length}
               </div>
 
@@ -749,7 +749,7 @@ export default function CardMode({ episode, isLossless, onSeekSection }: { episo
               <button
                 type="button"
                 onClick={() => onSeekSection(timeToSeconds(currentCard.time ?? ''))}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full font-bold font-mono tabular-nums text-xs transition-all shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 hover:border-zinc-400 dark:hover:border-zinc-500 active:scale-95"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full font-bold font-mono tabular-nums text-meta transition-all shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 hover:border-zinc-400 dark:hover:border-zinc-500 active:scale-95"
                 aria-label={`跳到逐字稿 ${currentCard.time}，從這一段開始播`}
                 title="跳到逐字稿這一段，從這裡開始播"
               >
@@ -758,13 +758,13 @@ export default function CardMode({ episode, isLossless, onSeekSection }: { episo
               </button>
             )}
           </div>
-          <div className="shrink-0 text-zinc-500 dark:text-zinc-400 font-bold bg-zinc-100 dark:bg-zinc-900 px-4 py-1.5 rounded-full text-xs sm:text-sm border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm tracking-wider">
+          <div className="shrink-0 text-zinc-500 dark:text-zinc-400 font-bold bg-zinc-100 dark:bg-zinc-900 px-4 py-1.5 rounded-full text-meta border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm tracking-wider">
             {Math.min(currentIndex + 1, cardsToRender.length)} / {cardsToRender.length}
           </div>
           <div className="flex-1 flex justify-end">
             <button
               onClick={() => setIsFullscreen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full font-bold text-xs transition-all shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 hover:border-zinc-400 dark:hover:border-zinc-500 active:scale-95"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full font-bold text-meta transition-all shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 hover:border-zinc-400 dark:hover:border-zinc-500 active:scale-95"
               aria-label="放大全螢幕"
               title="放大全螢幕檢視"
             >
@@ -851,7 +851,7 @@ export default function CardMode({ episode, isLossless, onSeekSection }: { episo
 
         {isDownloadOpen && (
           <div className="p-6 border-t border-zinc-200 dark:border-zinc-800">
-            <p className="text-zinc-600 dark:text-zinc-400 text-sm mb-4 leading-relaxed">
+            <p className="text-zinc-600 dark:text-zinc-400 text-meta leading-reading mb-4">
               {cardsToRender.length === 1
                 ? '將目前預覽的圖卡存成 PNG 圖片。手機版若跳出提示請允許下載。'
                 : `將會把目前預覽的所有圖卡（共 ${cardsToRender.length} 張）打包成單一 ZIP 壓縮檔下載。手機版若跳出提示請允許下載。`}

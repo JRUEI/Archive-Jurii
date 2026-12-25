@@ -43,12 +43,12 @@ const TOOLS: { id: Tool; name: string; Icon: LucideIcon }[] = [
   { id: 'slots', name: '快捷', Icon: Star },
 ];
 
-/* 工具列放得下「圖示＋文字」實量：滑鼠桌面 653.3px；觸控裝置的 Chrome／Edge 同時出現橫向放大＋截圖＋全螢幕是最寬情況，740.6px。
-   留 8px 餘裕取 749px（見下面的 @min-[749px]），比這窄就只留圖示，
-   名稱在 aria-label 與 title。Tailwind 只認原始碼裡寫死的 class，所以每處都直接寫 @min-[749px]，不能用變數拼 */
+/* 工具列放得下「圖示＋文字」實量：滑鼠桌面 684.2px；觸控裝置的 Chrome／Edge 同時出現橫向放大＋截圖＋全螢幕是最寬情況，776.2px。
+   留 8px 餘裕取 785px（見下面的 @min-[785px]），比這窄就只留圖示，
+   名稱在 aria-label 與 title。Tailwind 只認原始碼裡寫死的 class，所以每處都直接寫 @min-[785px]，不能用變數拼 */
 export const BAR_BTN =
-  'inline-flex h-8 min-w-6 flex-[0_1_36px] items-center justify-center gap-1 rounded-[10px] border border-transparent text-[13px] font-bold text-zinc-500 transition dark:text-zinc-400 enabled:hover:bg-brand-yellow/10 aria-expanded:border-brand-yellow/25 aria-expanded:bg-brand-yellow/10 aria-expanded:text-brand-brown dark:aria-expanded:text-brand-yellow aria-pressed:border-brand-yellow/25 aria-pressed:bg-brand-yellow/10 aria-pressed:text-brand-brown dark:aria-pressed:text-brand-yellow disabled:cursor-not-allowed disabled:opacity-40 @min-[749px]:flex-none @min-[749px]:px-1.5';
-export const LABEL = 'hidden @min-[749px]:inline';
+  'inline-flex h-8 min-w-6 flex-[0_1_36px] items-center justify-center gap-1 rounded-[10px] border border-transparent text-meta font-bold text-zinc-500 transition dark:text-zinc-400 enabled:hover:bg-brand-yellow/10 aria-expanded:border-brand-yellow/25 aria-expanded:bg-brand-yellow/10 aria-expanded:text-brand-brown dark:aria-expanded:text-brand-yellow aria-pressed:border-brand-yellow/25 aria-pressed:bg-brand-yellow/10 aria-pressed:text-brand-brown dark:aria-pressed:text-brand-yellow disabled:cursor-not-allowed disabled:opacity-40 @min-[785px]:flex-none @min-[785px]:px-1.5';
+export const LABEL = 'hidden @min-[785px]:inline';
 
 /* 軌道 flex + items-center，白球由 flex 垂直置中（不靠 top 手算）；開時右移 = 軌道寬 32 − 左右內距各 2 − 球 14 = 14px（translate-x-3.5） */
 export function SwitchTrack({ on }: { on: boolean }) {
@@ -65,11 +65,12 @@ export function SwitchTrack({ on }: { on: boolean }) {
 }
 const MINI_LOOK =
   'inline-flex items-center justify-center border border-brand-yellow/25 bg-brand-yellow/10 font-bold text-brand-brown transition dark:text-brand-yellow enabled:hover:bg-brand-yellow/20 disabled:cursor-not-allowed disabled:opacity-40';
-const MINI_BTN = `${MINI_LOOK} h-7 rounded-lg px-2.5 text-xs`;
-/* 面板裡的輸入欄與按鈕（選色盤、色碼、存色、存成快捷、取名）同一個高度、圓角、字級 */
-const CTRL = 'h-9 rounded-[10px] text-[13px]';
-const CTRL_BTN = `${MINI_LOOK} ${CTRL} px-3`;
-const FIELD = `${CTRL} border border-zinc-200 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800`;
+const MINI_BTN = `${MINI_LOOK} h-7 rounded-lg px-2.5 text-meta`;
+/* 面板裡的輸入欄與按鈕（選色盤、色碼、存色、存成快捷、取名）同一個高度、圓角。
+   會打字的欄位一律 text-body（16px）：iPhone 點進小於 16px 的輸入框會自動放大頁面 */
+const CTRL = 'h-9 rounded-[10px]';
+const CTRL_BTN = `${MINI_LOOK} ${CTRL} text-meta px-3`;
+const FIELD = `${CTRL} text-body border border-zinc-200 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800`;
 
 // 內部正值＝字幕提早出現。只寫正負號分不出是提早還是晚，滑桿讀數、摘要、讀屏文字都直接寫「提前／延後」
 const describeOffset = (ms: number) => `${ms > 0 ? '提前' : '延後'} ${(Math.abs(ms) / 1000).toFixed(2)} 秒`;
@@ -212,7 +213,7 @@ export default function SubtitleToolbar({
           wide
           onChange={v => onChange({ offset: v })}
         />
-        <p className="m-0 grid gap-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="m-0 grid gap-0.5 text-meta text-zinc-500 dark:text-zinc-400">
           <span>字幕比聲音慢 → 往右拉（提前）</span>
           <span>字幕比聲音快 → 往左拉（延後）</span>
         </p>
@@ -283,7 +284,7 @@ export default function SubtitleToolbar({
             ))}
 
           {children}
-          <span aria-hidden="true" className="mx-1 hidden h-4 w-px shrink-0 bg-zinc-200 @min-[749px]:block dark:bg-zinc-700" />
+          <span aria-hidden="true" className="mx-1 hidden h-4 w-px shrink-0 bg-zinc-200 @min-[785px]:block dark:bg-zinc-700" />
 
             {canFullscreen && (
               <button
@@ -293,7 +294,7 @@ export default function SubtitleToolbar({
                 title={isFullscreen ? '離開全螢幕' : '字幕全螢幕（YouTube 內建全螢幕看不到字幕）'}
                 onClick={toggleFullscreen}
                 /* 手機寬度（工具列窄、觸控）改由旁邊的「橫向放大」取代：兩顆併排會把最右邊擠出工具列。平板與電腦不受影響 */
-                className={`${BAR_BTN} @max-[748px]:pointer-coarse:hidden`}
+                className={`${BAR_BTN} @max-[784px]:pointer-coarse:hidden`}
               >
                 {isFullscreen ? (
                   <Minimize size={16} aria-hidden="true" className="shrink-0" />
@@ -330,7 +331,7 @@ function SwitchRow({ label, Icon, on, onClick }: { label: string; Icon: LucideIc
       role="switch"
       aria-checked={on}
       onClick={onClick}
-      className="flex h-9 min-w-36 flex-1 items-center gap-2 rounded-[10px] px-2 text-[13px] font-bold text-zinc-700 transition hover:bg-brand-yellow/10 dark:text-zinc-200"
+      className="flex h-9 min-w-36 flex-1 items-center gap-2 rounded-[10px] px-2 text-meta font-bold text-zinc-700 transition hover:bg-brand-yellow/10 dark:text-zinc-200"
     >
       <Icon size={16} aria-hidden="true" className="shrink-0" />
       <span className="flex-1 text-left">{label}</span>
@@ -361,9 +362,9 @@ function Slider({
 }) {
   return (
     <label
-      className={`grid items-center gap-2.5 text-[13px] ${wide ? 'grid-cols-[3.4rem_minmax(0,1fr)_4.6rem]' : 'grid-cols-[3.4rem_minmax(0,1fr)_1.8rem]'}`}
+      className={`grid items-center gap-2.5 text-meta ${wide ? 'grid-cols-[3.4rem_minmax(0,1fr)_5.4rem]' : 'grid-cols-[3.4rem_minmax(0,1fr)_2.4rem]'}`}
     >
-      <span className="flex items-center gap-1.5 font-semibold text-zinc-500 dark:text-zinc-400">
+      <span className="flex items-center gap-1.5 font-bold text-zinc-500 dark:text-zinc-400">
         <Icon size={14} strokeWidth={iconStrokeWidth} aria-hidden="true" className="shrink-0" />
         {label}
       </span>
@@ -378,7 +379,7 @@ function Slider({
         onChange={e => onChange(Number(e.target.value))}
         className="h-6 w-full accent-brand-brown dark:accent-brand-tan"
       />
-      <output className="whitespace-nowrap text-right font-semibold tabular-nums">{format(value)}</output>
+      <output className="whitespace-nowrap text-right font-bold tabular-nums">{format(value)}</output>
     </label>
   );
 }
@@ -395,7 +396,7 @@ function ColorPanel({ state: { cur, saved }, onChange }: { state: SubtitleState;
 
   return (
     <div className="grid grid-cols-[3.4rem_minmax(0,1fr)] items-center gap-x-2.5 border-t border-zinc-200 pt-2.5 dark:border-zinc-800">
-      <span className="text-[13px] font-semibold text-zinc-500 dark:text-zinc-400">描邊色</span>
+      <span className="text-meta font-bold text-zinc-500 dark:text-zinc-400">描邊色</span>
       <div className="flex flex-wrap items-center gap-2">
       <div role="group" aria-label="描邊顏色" className="contents">
         {saved.map((c, i) => (
@@ -561,7 +562,7 @@ function SaveSlot({ state: { cur, slots, names, def }, onChange }: { state: Subt
       }}
       className="grid gap-2 border-t border-zinc-200 pt-2.5 dark:border-zinc-800"
     >
-      <label className="text-xs font-semibold text-zinc-500 dark:text-zinc-400" htmlFor="slot-name">
+      <label className="text-meta font-bold text-zinc-500 dark:text-zinc-400" htmlFor="slot-name">
         替這組快捷取個名字
       </label>
       <div className="flex gap-2">
@@ -605,7 +606,7 @@ function SlotsPanel({ state: { cur, slots, names, def }, onChange }: { state: Su
           className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-2 dark:border-zinc-800 dark:bg-zinc-800/50"
         >
           <div className="grid min-w-0 gap-0.5">
-            <b className="flex items-center gap-1.5 text-[13px]">
+            <b className="flex items-center gap-1.5 text-meta">
               {slot && (
                 <i
                   aria-hidden="true"
@@ -626,7 +627,7 @@ function SlotsPanel({ state: { cur, slots, names, def }, onChange }: { state: Su
                     if (e.key === 'Enter') e.currentTarget.blur();
                     else if (e.key === 'Escape') setEditing(null);
                   }}
-                  className="h-[19.5px] w-28 min-w-0 rounded border border-zinc-400 bg-transparent px-1 py-0 text-[13px] font-bold outline-none focus:border-amber-500"
+                  className="h-6 w-28 min-w-0 rounded border border-zinc-400 bg-transparent px-1 py-0 text-body font-bold outline-none focus:border-amber-500"
                 />
               ) : (
                 <button
@@ -640,7 +641,7 @@ function SlotsPanel({ state: { cur, slots, names, def }, onChange }: { state: Su
                 </button>
               )}
             </b>
-            <small className="text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
+            <small className="text-note tabular-nums text-zinc-500 dark:text-zinc-400">
               {def === i && <span className="mr-1.5 font-bold text-brand-brown dark:text-brand-yellow">預設</span>}
               {slot ? `${slot.c.toUpperCase()}・${slot.sf.toFixed(1)}・${slot.sw}・${slot.sb}%` : '空'}
             </small>

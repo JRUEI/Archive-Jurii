@@ -83,9 +83,9 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
     <div className="max-w-4xl mx-auto py-10 lg:pt-(--space-600) px-4">
       {/* Header：標題、資訊行、分頁列靠同一條左緣 */}
       <header className="mb-(--space-200)">
-        <h1 className="text-3xl md:text-4xl font-bold mb-(--space-100) leading-tight">{episode.title}</h1>
+        <h1 className="text-title mb-(--space-100)">{episode.title}</h1>
         {/* 資訊行 */}
-        <div className="flex flex-wrap items-center gap-x-(--space-200) min-h-11 text-sm text-zinc-600 dark:text-zinc-400">
+        <div className="flex flex-wrap items-center gap-x-(--space-200) min-h-11 text-meta text-zinc-600 dark:text-zinc-400">
           {episodeLabel && (
             <span className="font-bold text-brand-ochre dark:text-brand-yellow whitespace-nowrap">{episodeLabel}</span>
           )}
@@ -122,7 +122,7 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
               key={view}
               onClick={() => setViewType(view)}
               aria-pressed={viewType === view}
-              className={`-mb-px min-h-12 border-b-2 text-base whitespace-nowrap transition-colors ${viewType === view ? 'border-brand-yellow font-bold text-foreground' : 'border-transparent font-medium text-zinc-600 dark:text-zinc-400 hover:text-foreground'}`}
+              className={`-mb-px min-h-12 border-b-2 text-body whitespace-nowrap transition-colors ${viewType === view ? 'border-brand-yellow font-bold text-foreground' : 'border-transparent font-medium text-zinc-600 dark:text-zinc-400 hover:text-foreground'}`}
             >
               {label}
             </button>
@@ -137,7 +137,7 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
               key={label}
               onClick={() => setIsCardMode(card)}
               aria-pressed={isCardMode === card}
-              className={`flex min-h-12 min-w-11 sm:min-w-0 items-center justify-center gap-1.5 max-sm:focus-visible:-outline-offset-2 text-sm font-medium transition-colors ${isCardMode === card ? 'text-foreground' : 'text-zinc-500 dark:text-zinc-400 hover:text-foreground'}`}
+              className={`flex min-h-12 min-w-11 sm:min-w-0 items-center justify-center gap-1.5 max-sm:focus-visible:-outline-offset-2 text-meta font-medium transition-colors ${isCardMode === card ? 'text-foreground' : 'text-zinc-500 dark:text-zinc-400 hover:text-foreground'}`}
             >
               <Icon strokeWidth={2.5} className="shrink-0 size-[18px] sm:size-4" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">{label}</span>

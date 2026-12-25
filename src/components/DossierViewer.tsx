@@ -36,7 +36,7 @@ export default function DossierViewer({
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <Link
         href="/articles"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-500 dark:text-zinc-400 hover:text-brand-ochre dark:hover:text-brand-yellow transition-colors mb-5"
+        className="inline-flex items-center gap-1.5 text-meta font-bold text-zinc-500 dark:text-zinc-400 hover:text-brand-ochre dark:hover:text-brand-yellow transition-colors mb-5"
       >
         <ArrowLeft size={15} />
         報導・訪談
@@ -47,23 +47,23 @@ export default function DossierViewer({
         <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-brand-yellow to-brand-brown" />
         <div className="pl-2">
           <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-meta font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink">
               <Layers size={12} />
               跨篇專題總整
             </span>
-            <span className="font-mono text-xs font-bold text-brand-ochre dark:text-brand-yellow">
+            <span className="font-mono text-meta font-bold text-brand-ochre dark:text-brand-yellow">
               {dossier.period}
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-zinc-900 dark:text-zinc-50 leading-snug">
+          <h1 className="text-title text-zinc-900 dark:text-zinc-50">
             {dossier.title}
           </h1>
-          <p className="mt-2 text-sm sm:text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-300 max-w-2xl">
+          <p className="mt-2 text-body leading-reading text-zinc-600 dark:text-zinc-300 max-w-2xl">
             {dossier.subtitle}
           </p>
 
-          <div className="mt-5 flex flex-wrap gap-2.5 text-xs">
+          <div className="mt-5 flex flex-wrap gap-2.5 text-meta">
             <span className="px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300">
               <strong className="font-mono text-zinc-900 dark:text-zinc-50 mr-1">
                 {relatedArticles.length}
@@ -99,7 +99,7 @@ export default function DossierViewer({
         <button
           type="button"
           onClick={() => setActiveTopic('all')}
-          className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer ${
+          className={`px-3.5 py-1.5 rounded-full text-meta font-bold border transition-colors cursor-pointer ${
             activeTopic === 'all'
               ? 'bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink border-transparent'
               : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-brand-yellow/40'
@@ -112,7 +112,7 @@ export default function DossierViewer({
             key={topic.id}
             type="button"
             onClick={() => setActiveTopic(topic.id)}
-            className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-meta font-bold border transition-colors cursor-pointer ${
               activeTopic === topic.id
                 ? 'bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink border-transparent'
                 : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-brand-yellow/40'
@@ -127,8 +127,8 @@ export default function DossierViewer({
       <div className="space-y-8">
         {visibleTopics.map((topic) => (
           <section key={topic.id}>
-            <h2 className="text-lg sm:text-xl font-black text-zinc-900 dark:text-zinc-50 pb-2.5 mb-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-2.5">
-              <span className="w-1 h-5 rounded-full bg-brand-yellow shrink-0" />
+            <h2 className="text-section text-zinc-900 dark:text-zinc-50 pb-2.5 mb-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-2.5">
+              <span className="w-1 h-6 rounded-full bg-brand-yellow shrink-0" />
               {topic.label}
             </h2>
 
@@ -141,10 +141,10 @@ export default function DossierViewer({
                   }`}
                 >
                   <div>
-                    <h3 className="text-base sm:text-[17px] font-extrabold text-zinc-900 dark:text-zinc-100 leading-snug mb-2">
+                    <h3 className="text-item text-zinc-900 dark:text-zinc-100 mb-2">
                       {card.title}
                     </h3>
-                    <p className="text-[15px] leading-[1.8] text-zinc-700 dark:text-zinc-200">
+                    <p className="text-body leading-reading text-zinc-700 dark:text-zinc-200">
                       {card.body}
                     </p>
                   </div>
@@ -157,14 +157,14 @@ export default function DossierViewer({
                         <Link
                           key={srcSlug}
                           href={`/articles/${srcSlug}`}
-                          className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-yellow/12 text-brand-brown dark:text-brand-yellow border border-brand-yellow/30 hover:bg-brand-yellow/25 transition-colors"
+                          className="px-2.5 py-0.5 rounded-full text-meta font-bold bg-brand-yellow/12 text-brand-brown dark:text-brand-yellow border border-brand-yellow/30 hover:bg-brand-yellow/25 transition-colors"
                         >
                           出處：{src.media}
                         </Link>
                       );
                     })}
                     {card.merged && (
-                      <span className="ml-auto text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
+                      <span className="ml-auto text-meta font-medium text-zinc-400 dark:text-zinc-500">
                         {card.merged}
                       </span>
                     )}
@@ -181,11 +181,11 @@ export default function DossierViewer({
         <section className="mt-10 rounded-2xl bg-zinc-50/90 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div>
-              <h2 className="text-lg sm:text-xl font-black text-zinc-900 dark:text-zinc-50">
+              <h2 className="text-section text-zinc-900 dark:text-zinc-50">
                 全團跨篇同題對照
               </h2>
               {activeMatrix.note && (
-                <p className="mt-1 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
+                <p className="mt-1 text-meta text-zinc-500 dark:text-zinc-400">
                   {activeMatrix.note}
                 </p>
               )}
@@ -199,7 +199,7 @@ export default function DossierViewer({
                   role="tab"
                   aria-selected={matrix.id === activeMatrix.id}
                   onClick={() => setActiveMatrixId(matrix.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-full text-meta font-bold border transition-colors cursor-pointer ${
                     matrix.id === activeMatrix.id
                       ? 'bg-brand-yellow/18 text-brand-brown dark:text-brand-yellow border-brand-yellow/40'
                       : 'bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -225,7 +225,7 @@ export default function DossierViewer({
                 >
                   <div className="flex items-center justify-between gap-2 mb-1.5">
                     <span
-                      className={`text-sm font-extrabold ${
+                      className={`text-body font-bold ${
                         isHost
                           ? 'text-brand-brown dark:text-brand-yellow'
                           : 'text-zinc-900 dark:text-zinc-100'
@@ -234,12 +234,12 @@ export default function DossierViewer({
                       {row.name}
                     </span>
                     {row.src && (
-                      <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                      <span className="font-mono text-meta text-zinc-500 dark:text-zinc-400">
                         {row.src}
                       </span>
                     )}
                   </div>
-                  <p className="text-sm leading-[1.75] text-zinc-700 dark:text-zinc-200">
+                  <p className="text-body leading-reading text-zinc-700 dark:text-zinc-200">
                     {row.text}
                   </p>
                 </div>
@@ -252,8 +252,8 @@ export default function DossierViewer({
       {/* 收錄的原始媒體單篇清單 */}
       {relatedArticles.length > 0 && (
         <section className="mt-10">
-          <h2 className="text-lg font-extrabold text-zinc-900 dark:text-zinc-100 mb-4 flex items-center gap-2.5">
-            <span className="w-1 h-5 rounded-full bg-brand-ochre/60 shrink-0" />
+          <h2 className="text-section text-zinc-900 dark:text-zinc-100 mb-4 flex items-center gap-2.5">
+            <span className="w-1 h-6 rounded-full bg-brand-ochre/60 shrink-0" />
             本期收錄媒體（{relatedArticles.length} 篇）
           </h2>
           <div className="grid sm:grid-cols-2 gap-3">
@@ -270,14 +270,14 @@ export default function DossierViewer({
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink">
+                      <span className="px-2 py-0.5 rounded-full text-meta font-bold bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink">
                         {article.media}
                       </span>
-                      <time className="font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
+                      <time className="font-mono text-meta tabular-nums text-zinc-500 dark:text-zinc-400">
                         {formatArticleDate(article.date)}
                       </time>
                     </div>
-                    <h3 className="text-sm font-bold leading-snug text-zinc-900 dark:text-zinc-100">
+                    <h3 className="text-body font-bold text-zinc-900 dark:text-zinc-100">
                       {article.slug ? (
                         <Link
                           href={`/articles/${article.slug}`}
@@ -291,7 +291,7 @@ export default function DossierViewer({
                     </h3>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                  <div className="flex items-center justify-between gap-2 text-meta pt-2 border-t border-zinc-100 dark:border-zinc-800">
                     {article.slug ? (
                       <Link
                         href={`/articles/${article.slug}`}

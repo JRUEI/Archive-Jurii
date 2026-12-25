@@ -32,7 +32,7 @@ export default function OfficialLinks({ links }: { links: OfficialLink[] }) {
             <Icon size={16} />
             {/* 平時只有 icon，滑過才把標題擐開 */}
             <span className="grid grid-cols-[0fr] group-hover:grid-cols-[1fr] group-focus-visible:grid-cols-[1fr] transition-[grid-template-columns] duration-300 ease-out">
-              <span className="overflow-hidden whitespace-nowrap text-sm font-medium tracking-wide">
+              <span className="overflow-hidden whitespace-nowrap text-meta font-medium tracking-wide">
                 <span className="block pl-1.5">{link.label}</span>
               </span>
             </span>
