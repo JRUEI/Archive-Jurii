@@ -16,6 +16,9 @@
 /temp_subs/
 /.playwright-mcp/
 
+# private lyrics & translations (local/private build only, never commit to public repo)
+/content/private-lyrics/*.json
+
 # next.js
 /.next/
 /out/

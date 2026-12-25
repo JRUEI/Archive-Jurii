@@ -1,0 +1,1013 @@
+/* 單曲「MV 同步賞析」面板樣式
+ * 嚴格規則：無 :hover 特效、無漸層、全區字級 >= 14px、品牌色嚴格取自 globals.css token */
+
+.wrap {
+  --sa-surface: #fafaf9;
+  --sa-card: #ffffff;
+  --sa-sunken: #f4f4f5;
+  --sa-rule: #e4e4e7;
+  --sa-rule-strong: #d4d4d8;
+  --sa-prose: #3f3f46;
+  --sa-tint: rgba(169, 124, 43, 0.14);
+  --sa-tag: var(--color-brand-ochre);
+  --sa-tag-on-tint: var(--color-brand-brown);
+  --sa-active-bg: var(--color-brand-brown);
+  --sa-active-fg: #ffffff;
+  --sa-block-base: rgba(169, 124, 43, 0.16);
+  --sa-block-pre: rgba(169, 124, 43, 0.26);
+  --sa-block-chorus: rgba(169, 124, 43, 0.38);
+  --sa-block-bridge: rgba(138, 106, 75, 0.28);
+  --sa-block-active-bg: var(--color-brand-brown);
+  --sa-block-active-fg: #ffffff;
+
+  /* 和弦雷達維持深色高對比面板（亮暗主題皆高對比） */
+  --radar-bg: #141210;
+  --radar-sunken: #211d1a;
+  --radar-now-bg: #2c241b;
+  --radar-line: #3b332b;
+  --radar-ink: #fafafa;
+  --radar-muted: #c2bab2;
+  --radar-accent: #E8C97A;
+  --radar-on-accent: var(--color-brand-ink);
+
+  margin-top: 16px;
+  display: grid;
+  gap: 14px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--foreground);
+}
+
+:global(.dark) .wrap {
+  --sa-surface: #121215;
+  --sa-card: #18181b;
+  --sa-sunken: #232329;
+  --sa-rule: #27272a;
+  --sa-rule-strong: #3f3f46;
+  --sa-prose: #d4d4d8;
+  --sa-tint: rgba(232, 201, 122, 0.16);
+  --sa-tag: var(--color-brand-yellow);
+  --sa-tag-on-tint: var(--color-brand-yellow);
+  --sa-active-bg: var(--color-brand-tan);
+  --sa-active-fg: var(--color-brand-ink);
+  --sa-block-base: rgba(232, 201, 122, 0.16);
+  --sa-block-pre: rgba(232, 201, 122, 0.26);
+  --sa-block-chorus: rgba(232, 201, 122, 0.40);
+  --sa-block-bridge: rgba(210, 180, 140, 0.28);
+  --sa-block-active-bg: var(--color-brand-yellow);
+  --sa-block-active-fg: var(--color-brand-ink);
+}
+
+.mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 精簡來源提示列 */
+.sourceBar {
+  padding: 10px 14px;
+  border: 1px solid var(--sa-rule);
+  border-left: 3px solid var(--color-brand-yellow);
+  border-radius: 6px;
+  background: var(--sa-surface);
+  font-size: 14px;
+  color: var(--sa-prose);
+}
+
+.sourceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.sourceSummaryDesktop { display: inline; }
+.sourceSummaryMobile { display: none; }
+
+.sourceToggle {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--sa-rule-strong);
+  border-radius: 6px;
+  background: var(--sa-card);
+  color: var(--sa-tag);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sourceDetails {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--sa-rule);
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.sourceDetails strong {
+  color: var(--foreground);
+}
+
+.sourceDetails a {
+  color: var(--sa-tag);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 主版面：有私密歌詞時（左：播放器＋曲式＋雷達；右：同步歌詞） */
+.gridWithLyrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr);
+  grid-template-areas:
+    "player lyrics"
+    "structure lyrics"
+    "radar lyrics";
+  gap: 16px;
+  align-items: start;
+}
+
+/* 公開模式（無私密歌詞）：左欄播放器＋曲式、右欄和弦雷達，雙欄平衡 */
+.gridPublic {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-areas:
+    "player radar"
+    "structure structure";
+  gap: 16px;
+  align-items: start;
+}
+
+.gridSingle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "player"
+    "structure"
+    "radar";
+  gap: 16px;
+}
+
+.areaPlayer { grid-area: player; min-width: 0; }
+.areaStructure { grid-area: structure; min-width: 0; }
+.areaRadar { grid-area: radar; min-width: 0; }
+.areaLyrics { grid-area: lyrics; min-width: 0; }
+
+/* 卡片容器 */
+.panel {
+  border: 1px solid var(--sa-rule);
+  border-radius: 10px;
+  background: var(--sa-card);
+  padding: 16px;
+  min-width: 0;
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+
+.panelTitle {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.panelSub {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* 播放器 */
+.playerBox {
+  border: 1px solid var(--sa-rule);
+  border-radius: 10px;
+  background: var(--sa-card);
+  overflow: hidden;
+}
+
+.videoStage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--radar-bg);
+  overflow: hidden;
+}
+
+.videoStage iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.posterImg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thumbFallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 56px 18px 18px;
+  gap: 4px;
+  text-align: center;
+  background: var(--radar-sunken);
+  color: var(--radar-ink);
+}
+
+.thumbFallbackTitle {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--radar-accent);
+}
+
+.thumbFallbackSub {
+  font-size: 14px;
+  color: var(--radar-muted);
+}
+
+.videoTopHud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hudTag {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(16, 13, 10, 0.88);
+  border: 1px solid rgba(232, 201, 122, 0.35);
+  color: #fafafa;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hudTagAccent {
+  color: var(--radar-accent);
+}
+
+.posterOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  background: rgba(12, 10, 8, 0.24);
+  z-index: 3;
+}
+
+.posterBtnPrimary {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: var(--color-brand-tan);
+  color: var(--color-brand-ink);
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.posterBtnSecondary {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: rgba(16, 13, 10, 0.90);
+  border: 1px solid var(--radar-accent);
+  color: #fafafa;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.playerStatusNote {
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--sa-sunken);
+  border-top: 1px solid var(--sa-rule);
+  font-size: 14px;
+  color: var(--foreground);
+}
+
+.playerControls {
+  padding: 12px 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.scrubRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.playBtn {
+  min-width: 84px;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: var(--color-brand-tan);
+  color: var(--color-brand-ink);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.scrubber {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  accent-color: var(--color-brand-yellow);
+  cursor: pointer;
+}
+
+.timeReadout {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.metaCalibRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sa-rule);
+}
+
+.factsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.factsRow b {
+  color: var(--foreground);
+}
+
+.goldLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sa-tag);
+  white-space: nowrap;
+}
+
+.modeCalibGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ctrlBtn {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--sa-rule-strong);
+  border-radius: 6px;
+  background: var(--sa-surface);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--foreground);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ctrlBtn[aria-pressed="true"] {
+  background: var(--sa-active-bg);
+  border-color: var(--sa-active-bg);
+  color: var(--sa-active-fg);
+}
+
+.offsetOut {
+  min-width: 98px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 1px solid var(--sa-rule);
+  border-radius: 6px;
+  background: var(--sa-sunken);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--foreground);
+  text-align: center;
+  cursor: pointer;
+}
+
+/* 曲式段落色塊 */
+.map {
+  position: relative;
+  cursor: pointer;
+  touch-action: manipulation;
+  padding-bottom: 2px;
+}
+
+.blocks {
+  position: relative;
+  height: 44px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  background: var(--sa-sunken);
+}
+
+.block {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-right: 2px solid var(--sa-card);
+  border-radius: 3px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--foreground);
+  white-space: nowrap;
+  container-type: inline-size;
+  background: var(--sa-block-base);
+}
+
+.block[data-kind="pre"] { background: var(--sa-block-pre); }
+.block[data-kind="chorus"] { background: var(--sa-block-chorus); }
+.block[data-kind="bridge"] { background: var(--sa-block-bridge); }
+
+.blockOn {
+  background: var(--sa-block-active-bg) !important;
+  color: var(--sa-block-active-fg);
+}
+
+@container (max-width: 54px) {
+  .block span { display: none; }
+}
+
+.energySvg {
+  display: block;
+  width: 100%;
+  height: 108px;
+  margin-bottom: 4px;
+  background: var(--sa-sunken);
+  border-radius: 4px;
+}
+
+.energyMid {
+  stroke: var(--sa-rule-strong);
+  fill: none;
+}
+
+.energyArea {
+  fill: var(--color-brand-yellow);
+  opacity: 0.18;
+}
+
+.energyLine {
+  fill: none;
+  stroke: var(--color-brand-yellow);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.playhead {
+  position: absolute;
+  top: -2px;
+  bottom: 24px;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--foreground);
+  border: 1px solid var(--sa-card);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ticks {
+  position: relative;
+  height: 22px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.ticks span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.ticks span:first-child { transform: none; }
+.ticks span:last-child { transform: translateX(-100%); }
+
+.sectionButtons {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.secBtn {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--sa-rule-strong);
+  border-radius: 6px;
+  background: var(--sa-surface);
+  font-size: 14px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--foreground);
+}
+
+.secBtn b { font-weight: 700; }
+.secBtnTime { color: var(--muted); }
+
+.secBtnOn {
+  background: var(--sa-active-bg);
+  border-color: var(--sa-active-bg);
+  color: var(--sa-active-fg);
+}
+
+.secBtnOn .secBtnTime { color: inherit; }
+
+.energyOmittedNote {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* 和弦雷達（深色高對比面板） */
+.radar {
+  background: var(--radar-bg);
+  color: var(--radar-ink);
+  border: 1px solid var(--radar-line);
+  border-radius: 10px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.radarHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.radarTitle {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--radar-ink);
+}
+
+.radarWhere {
+  font-size: 14px;
+  color: var(--radar-muted);
+}
+
+.lamps {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lamp {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid var(--radar-line);
+  background: var(--radar-sunken);
+  color: var(--radar-muted);
+  font-size: 14px;
+  font-weight: 700;
+  font-style: normal;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lampOn {
+  background: var(--radar-accent);
+  border-color: var(--radar-accent);
+  color: var(--radar-on-accent);
+}
+
+.trio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.cell {
+  background: var(--radar-sunken);
+  border: 1px solid var(--radar-line);
+  border-radius: 6px;
+  padding: 12px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+
+.cellNow {
+  background: var(--radar-now-bg);
+  border-color: var(--radar-accent);
+}
+
+.cellLab {
+  font-size: 14px;
+  color: var(--radar-muted);
+  font-weight: 600;
+}
+
+.cellChord {
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: var(--radar-ink);
+  overflow-wrap: anywhere;
+}
+
+.cellNow .cellChord {
+  font-size: 30px;
+  color: var(--radar-accent);
+}
+
+.cellDeg {
+  font-size: 14px;
+  color: var(--radar-muted);
+  min-height: 20px;
+}
+
+.cellNow .cellDeg {
+  font-size: 15px;
+  color: var(--radar-ink);
+  font-weight: 700;
+}
+
+.chordNote {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--radar-sunken);
+  border-left: 3px solid var(--radar-accent);
+  font-size: 14px;
+  color: var(--radar-ink);
+}
+
+.ribbonHint {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--radar-muted);
+}
+
+.ribbon {
+  margin-top: 6px;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+  scrollbar-width: thin;
+}
+
+.pill {
+  flex: none;
+  min-width: 68px;
+  min-height: 54px;
+  padding: 6px 10px;
+  border: 1px solid var(--radar-line);
+  border-radius: 6px;
+  background: var(--radar-sunken);
+  color: var(--radar-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+}
+
+.pillBar {
+  font-size: 14px;
+  color: var(--radar-muted);
+  line-height: 1.2;
+}
+
+.pillChord {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.pillOn {
+  background: var(--radar-accent);
+  border-color: var(--radar-accent);
+  color: var(--radar-on-accent);
+}
+
+.pillOn .pillBar {
+  color: var(--radar-on-accent);
+}
+
+/* 同步歌詞面板（僅本機／私人模式顯示） */
+.lyricsPanel {
+  border: 1px solid var(--sa-rule);
+  border-radius: 10px;
+  background: var(--sa-card);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.lyricsTop {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--sa-rule);
+  display: grid;
+  gap: 8px;
+}
+
+.lyricsHeadRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.lyricsControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.segGroup {
+  display: inline-flex;
+  border: 1px solid var(--sa-rule-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--sa-surface);
+}
+
+.segBtn {
+  min-height: 38px;
+  padding: 4px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--foreground);
+  border-right: 1px solid var(--sa-rule-strong);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segBtn:last-child { border-right: 0; }
+
+.segBtn[aria-pressed="true"] {
+  background: var(--sa-active-bg);
+  color: var(--sa-active-fg);
+}
+
+.lyricsScroll {
+  height: 620px;
+  overflow-y: auto;
+  padding: 8px 12px 16px;
+  overscroll-behavior: contain;
+}
+
+.lyricSecDiv {
+  margin: 14px 4px 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--sa-rule);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--sa-tag);
+}
+
+.lyricSecDiv:first-child { margin-top: 4px; }
+
+.lyricLine {
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px 9px 12px;
+  margin-bottom: 4px;
+  border-left: 3px solid transparent;
+  border-radius: 0 6px 6px 0;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 2px 10px;
+  align-items: baseline;
+  cursor: pointer;
+}
+
+.lyricLineActive {
+  background: var(--sa-tint);
+  border-left-color: var(--color-brand-yellow);
+}
+
+.lyricTime {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.lyricLineActive .lyricTime {
+  color: var(--sa-tag-on-tint);
+  font-weight: 700;
+}
+
+.lyricTextCol {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lyricJp {
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.lyricZh {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.lyricLineActive .lyricJp { font-weight: 800; }
+.lyricLineActive .lyricZh { color: var(--foreground); }
+
+.lyricsPanel[data-lang="jp"] .lyricZh { display: none; }
+.lyricsPanel[data-lang="zh"] .lyricJp { display: none; }
+.lyricsPanel[data-lang="zh"] .lyricZh {
+  font-size: 16px;
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.lyricsPanel[data-large="true"] .lyricJp { font-size: 21px; line-height: 1.55; }
+.lyricsPanel[data-large="true"] .lyricZh { font-size: 18px; line-height: 1.55; }
+
+/* 手機版（<= 900px，含 393px iPhone 15 Pro）：
+ * 首屏同時呈現 16:9 影片與歌詞起頭，往下接曲式色塊與和弦雷達 */
+@media (max-width: 900px) {
+  .wrap {
+    margin-top: 8px;
+    gap: 8px;
+  }
+
+  .sourceBar {
+    padding: 6px 10px;
+  }
+
+  .sourceRow {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .sourceSummaryDesktop { display: none; }
+  .sourceSummaryMobile { display: inline; }
+
+  .sourceToggle {
+    min-height: 32px;
+    padding: 2px 8px;
+  }
+
+  .gridWithLyrics {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "player"
+      "lyrics"
+      "structure"
+      "radar";
+    gap: 10px;
+  }
+
+  .gridPublic {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "player"
+      "structure"
+      "radar";
+    gap: 10px;
+  }
+
+  .thumbFallback {
+    padding-top: 44px;
+  }
+
+  .thumbFallbackTitle {
+    font-size: 19px;
+  }
+
+  .posterOverlay {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  .posterBtnPrimary,
+  .posterBtnSecondary {
+    min-height: 40px;
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+
+  .playerControls {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .playBtn {
+    min-width: 72px;
+    min-height: 36px;
+    padding: 0 10px;
+  }
+
+  .metaCalibRow {
+    padding-top: 6px;
+    gap: 6px;
+  }
+
+  .factsRow {
+    gap: 4px 10px;
+  }
+
+  .goldLink {
+    min-height: 28px;
+  }
+
+  .modeCalibGroup {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .ctrlBtn,
+  .offsetOut {
+    min-height: 36px;
+  }
+
+  .offsetOut {
+    flex: 1;
+  }
+
+  .lyricsTop {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .lyricsHeadRow .panelSub {
+    display: none;
+  }
+
+  .lyricsScroll {
+    height: 280px;
+    padding: 4px 10px 12px;
+  }
+
+  .lyricLine {
+    padding: 7px 8px 7px 10px;
+  }
+
+  .cellNow .cellChord { font-size: 24px; }
+  .cellChord { font-size: 17px; }
+}

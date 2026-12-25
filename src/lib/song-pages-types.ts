@@ -1,5 +1,6 @@
 import type { Article } from '@/lib/articles-types';
 import type { Release, Song } from '@/lib/songs-types';
+import type { SongAnalysisData } from '@/lib/song-analysis-types';
 
 /** 歷程頁與單曲頁共用的資料型別。伺服器和瀏覽器都會用到，不要在這裡讀檔 */
 
@@ -105,6 +106,8 @@ export interface SongPageData {
   setlists: SongSetlist[];
   articles: Article[];
   videos: SongVideo[];
+  /** 有賞析資料時才存在；沒有就完全不顯示「MV 同步賞析」分頁 */
+  analysis?: SongAnalysisData;
   newer?: HistorySong;
   older?: HistorySong;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState, type ReactNode } from 'react';
+import { Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, ChevronDown, Play } from 'lucide-react';
 import type { SongPageData, SongSetlist, TimelineEntry } from '@/lib/song-pages-types';
@@ -8,7 +8,8 @@ import { formatDate } from '@/lib/songs-types';
 import { useQuery } from '@/lib/use-query';
 import { ArticleListCard } from './ArticleParts';
 import { QuerySync } from './MediaPage';
-import { BackLink, BrowsePage, CARD, GOLD_LINK, MUTED, PROSE, RULE, SectionHeading, SideHeading, SOLID_BUTTON, TILE } from './PageParts';
+import { BackLink, BrowsePage, CARD, GOLD_LINK, MUTED, PROSE, RULE, SectionHeading, SideHeading, SOLID_BUTTON, TAB_ROW, TILE } from './PageParts';
+import SongAnalysisPanel from './SongAnalysisPanel';
 import SongTalks from './SongTalks';
 import { NeighborTile } from './SongTile';
 import { singers } from './SongCard';
@@ -228,55 +229,144 @@ function SetlistSection({ setlists }: { setlists: SongSetlist[] }) {
 
 /* ---------- 整頁 ---------- */
 
-/** 一首歌的介紹頁。有資料的區塊才出現 */
+/** 雙分頁標籤樣式（嚴格遵守無 hover 變色效果） */
+function songTabClass(on: boolean) {
+  return `relative -mb-px inline-flex min-h-12 cursor-pointer items-center border-b-2 text-body whitespace-nowrap before:absolute before:-inset-x-2 before:inset-y-0 ${
+    on ? 'border-brand-yellow font-bold text-foreground' : 'border-transparent font-medium text-muted'
+  }`;
+}
+
+/** 切到「MV 同步賞析」分頁時的緊湊標題列，避免與下方播放器重複主圖，並讓手機首屏同時看得到影片與歌詞起頭 */
+function CompactSongHeader({ data }: { data: SongPageData }) {
+  const { song, places, released, centerCount } = data;
+  return (
+    <div className={`border-b pb-2 md:pb-3 ${RULE}`}>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h1 className="text-item font-bold text-balance break-keep wrap-anywhere md:text-title">{song.title}</h1>
+        <span className={`font-mono text-note tracking-tight tabular-nums md:text-meta ${MUTED}`}>{released}</span>
+        {song.jurii === 'center' && (
+          <span className="hidden rounded-md bg-brand-tan px-2 py-0.5 text-note font-bold whitespace-nowrap text-brand-ink md:inline-block">
+            {centerCount > 1 ? `珠里依第 ${centerCount} 次當 center` : '珠里依第一次當 center'}
+          </span>
+        )}
+      </div>
+      {places.length > 0 && (
+        <p className={`mt-1 hidden text-note md:block ${MUTED}`}>{places.join('・')}</p>
+      )}
+    </div>
+  );
+}
+
+/** 一首歌的介紹頁。有資料的區塊才出現；有賞析資料時顯示「歌曲介紹｜MV 同步賞析」雙分頁 */
 export default function SongPage({ data }: { data: SongPageData }) {
   const params = useQuery();
-  const { song, timeline, talks, release, setlists, articles, newer, older } = data;
+  const { song, timeline, talks, release, setlists, articles, analysis, newer, older } = data;
+  const hasAnalysis = Boolean(analysis);
+  const [tab, setTab] = useState<'intro' | 'analysis'>('intro');
+
+  useEffect(() => {
+    if (!hasAnalysis) return;
+    const syncFromHash = () => {
+      setTab(window.location.hash === '#analysis' ? 'analysis' : 'intro');
+    };
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, [hasAnalysis]);
+
+  const selectTab = useCallback((next: 'intro' | 'analysis') => {
+    setTab(next);
+    const targetHash = next === 'analysis' ? '#analysis' : '';
+    if (window.location.hash !== targetHash) {
+      const nextUrl = `${window.location.pathname}${window.location.search}${targetHash}`;
+      window.history.pushState({ songTab: next }, '', nextUrl);
+    }
+  }, []);
+
+  const onAnalysis = hasAnalysis && tab === 'analysis';
+
   return (
     <BrowsePage>
       <Suspense>
         <QuerySync />
       </Suspense>
       <BackLink href="/songs">歌曲・影片</BackLink>
-      <Hero data={data} params={params} />
-      <About data={data} />
 
-      {timeline.length > 0 && (
-        <Section title={song.video?.live || !song.video ? '演出與發行' : 'MV 與發行'}>
-          <Timeline entries={timeline} params={params} />
-        </Section>
+      {onAnalysis ? <CompactSongHeader data={data} /> : <Hero data={data} params={params} />}
+
+      {hasAnalysis && (
+        <div role="tablist" aria-label="單曲頁分頁" className={`${onAnalysis ? 'mt-2 md:mt-5' : 'mt-4 md:mt-6'} ${TAB_ROW}`}>
+          <button
+            type="button"
+            role="tab"
+            id="song-tab-intro"
+            aria-controls="song-panel-intro"
+            aria-selected={!onAnalysis}
+            onClick={() => selectTab('intro')}
+            className={songTabClass(!onAnalysis)}
+          >
+            歌曲介紹
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="song-tab-analysis"
+            aria-controls="song-panel-analysis"
+            aria-selected={onAnalysis}
+            onClick={() => selectTab('analysis')}
+            className={songTabClass(onAnalysis)}
+          >
+            MV 同步賞析
+          </button>
+        </div>
       )}
-      {talks.length > 0 && (
-        <Section title="她在直播聊到這首歌" note={`${new Set(talks.map((talk) => talk.episode)).size} 集・${talks.length} 段`}>
-          <SongTalks talks={talks} episodeDates={data.episodeDates} params={params} />
-        </Section>
+
+      {analysis && (
+        <div id="song-panel-analysis" role="tabpanel" aria-labelledby="song-tab-analysis" hidden={!onAnalysis}>
+          <SongAnalysisPanel data={analysis} songTitle={song.title} active={onAnalysis} />
+        </div>
       )}
-      {release && (
-        <Section title="收在哪一張">
-          <div className={`p-4 md:p-6 ${CARD}`}>
-            <p className={`flex flex-wrap items-baseline gap-x-3 text-meta ${MUTED}`}>
-              <span className="font-mono text-body font-bold tracking-tight tabular-nums text-foreground">{formatDate(release.date)}</span>
-              <span>{release.label}</span>
-              <span>第 {song.track} 首</span>
-            </p>
-            <h3 className="text-item">{release.title}</h3>
-            <Editions release={release} />
+
+      <div id="song-panel-intro" role={hasAnalysis ? 'tabpanel' : undefined} aria-labelledby={hasAnalysis ? 'song-tab-intro' : undefined} hidden={onAnalysis}>
+        <About data={data} />
+
+        {timeline.length > 0 && (
+          <Section title={song.video?.live || !song.video ? '演出與發行' : 'MV 與發行'}>
+            <Timeline entries={timeline} params={params} />
+          </Section>
+        )}
+        {talks.length > 0 && (
+          <Section title="她在直播聊到這首歌" note={`${new Set(talks.map((talk) => talk.episode)).size} 集・${talks.length} 段`}>
+            <SongTalks talks={talks} episodeDates={data.episodeDates} params={params} />
+          </Section>
+        )}
+        {release && (
+          <Section title="收在哪一張">
+            <div className={`p-4 md:p-6 ${CARD}`}>
+              <p className={`flex flex-wrap items-baseline gap-x-3 text-meta ${MUTED}`}>
+                <span className="font-mono text-body font-bold tracking-tight tabular-nums text-foreground">{formatDate(release.date)}</span>
+                <span>{release.label}</span>
+                <span>第 {song.track} 首</span>
+              </p>
+              <h3 className="text-item">{release.title}</h3>
+              <Editions release={release} />
+            </div>
+          </Section>
+        )}
+        {setlists.length > 0 && <SetlistSection setlists={setlists} />}
+        {articles.length > 0 && (
+          <Section title="專訪裡提到" note={articles.length > 1 ? `${articles.length} 篇` : undefined}>
+            <ArticleListCard articles={articles} />
+          </Section>
+        )}
+
+        <Section title="前後一首">
+          <div className="grid grid-cols-2 gap-3 md:gap-4">
+            {newer ? <NeighborTile song={newer} label="← 較新" /> : <span />}
+            {older && <NeighborTile song={older} label="較舊 →" />}
           </div>
         </Section>
-      )}
-      {setlists.length > 0 && <SetlistSection setlists={setlists} />}
-      {articles.length > 0 && (
-        <Section title="專訪裡提到" note={articles.length > 1 ? `${articles.length} 篇` : undefined}>
-          <ArticleListCard articles={articles} />
-        </Section>
-      )}
-
-      <Section title="前後一首">
-        <div className="grid grid-cols-2 gap-3 md:gap-4">
-          {newer ? <NeighborTile song={newer} label="← 較新" /> : <span />}
-          {older && <NeighborTile song={older} label="較舊 →" />}
-        </div>
-      </Section>
+      </div>
 
       <VideoPlayer video={data.videos.find((video) => video.id === params.get('v'))} />
     </BrowsePage>

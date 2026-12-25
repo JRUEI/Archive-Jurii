@@ -5,6 +5,7 @@ import path from 'path';
 import { getArticles } from '@/lib/articles';
 import { getAllEpisodeListItems } from '@/lib/markdown';
 import { getMembersData } from '@/lib/members';
+import { getSongAnalysis } from '@/lib/song-analysis';
 import { getSongs } from '@/lib/songs';
 import type { CenterRow, GroupEvent, HistoryItem, HistorySong, SongPageData, SongSetlist, SongTalk, SongVideo, TimelineEntry } from '@/lib/song-pages-types';
 import { formatDate, type Release, type Song } from '@/lib/songs-types';
@@ -240,6 +241,7 @@ export function getSongPage(slug: string): SongPageData | null {
       const video = videos.get(id);
       return { id, title: id === song.video?.id && !song.video.live ? `${song.title} MV` : video?.title ?? song.title, meta: formatDate(video?.date ?? dateOf(song)), portrait: video?.short };
     }),
+    analysis: getSongAnalysis(slug, song, song.video && !song.video.live ? videos.get(song.video.id)?.seconds : undefined),
     newer: index > 0 ? toHistorySong(songs[index - 1], library) : undefined,
     older: index < songs.length - 1 ? toHistorySong(songs[index + 1], library) : undefined,
   };

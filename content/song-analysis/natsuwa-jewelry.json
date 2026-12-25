@@ -1,0 +1,1920 @@
+{
+  "slug": "natsuwa-jewelry",
+  "videoId": "kIm4dcF6XDY",
+  "durationSec": 238,
+  "offsetSec": 0,
+  "analysis": {
+    "coverage": "partial",
+    "energy": null,
+    "energyOmittedBecause": "目前僅有 Apple 官方 30 秒試聽片段，未提供完整音檔，依規則不繪製能量曲線。",
+    "tempo": {
+      "status": "clear",
+      "basis": "measured",
+      "bpm": 176.99,
+      "reason": "兩種算法一致（自相關 176.5、傅立葉 177.0），與 ChordTube 177 BPM 吻合"
+    },
+    "key": {
+      "status": "clear",
+      "basis": "measured",
+      "key": "A major",
+      "reason": "三種音級範本一致（Krumhansl / Temperley / Albrecht）；ChordTube 另標示第 150 小節轉調至 B♭ major"
+    },
+    "source": {
+      "kind": "audio-analysis",
+      "label": "Apple Music 官方 30 秒試聽片段（analyze_audio.py --preview 實測後刪除）",
+      "note": "僅量測速度與調性，試聽檔不繪製能量曲線且已於量測後刪除。"
+    }
+  },
+  "sections": {
+    "basis": "source",
+    "source": {
+      "kind": "ai-analysis",
+      "label": "ChordTube 段落邊界對照官方 MV 字幕起點整理",
+      "url": "https://chordtube.net/videos/kIm4dcF6XDY",
+      "note": "以 ChordTube 拍點邊界並對照官方 MV 字幕時間整理，非官方曲式標記。"
+    },
+    "items": [
+      {
+        "label": "Intro",
+        "name": "前奏",
+        "start": 0.0,
+        "end": 6.75,
+        "kind": "intro"
+      },
+      {
+        "label": "開頭副歌",
+        "name": "開頭副歌（サビ頭）",
+        "start": 6.75,
+        "end": 17.6,
+        "kind": "chorus"
+      },
+      {
+        "label": "前奏 2",
+        "name": "間奏前奏",
+        "start": 17.6,
+        "end": 28.45,
+        "kind": "intro"
+      },
+      {
+        "label": "1A",
+        "name": "第一段主歌",
+        "start": 28.45,
+        "end": 50.14,
+        "kind": "verse"
+      },
+      {
+        "label": "1B",
+        "name": "第一段導歌",
+        "start": 50.14,
+        "end": 74.56,
+        "kind": "pre"
+      },
+      {
+        "label": "1副歌",
+        "name": "第一段副歌",
+        "start": 74.56,
+        "end": 96.24,
+        "kind": "chorus"
+      },
+      {
+        "label": "間奏 1",
+        "name": "第一段間奏",
+        "start": 96.24,
+        "end": 107.09,
+        "kind": "inter"
+      },
+      {
+        "label": "2A",
+        "name": "第二段主歌",
+        "start": 107.09,
+        "end": 117.94,
+        "kind": "verse"
+      },
+      {
+        "label": "2B",
+        "name": "第二段導歌",
+        "start": 117.94,
+        "end": 131.5,
+        "kind": "pre"
+      },
+      {
+        "label": "2副歌",
+        "name": "第二段副歌",
+        "start": 131.5,
+        "end": 153.19,
+        "kind": "chorus"
+      },
+      {
+        "label": "間奏 2",
+        "name": "第二段間奏",
+        "start": 153.19,
+        "end": 164.03,
+        "kind": "inter"
+      },
+      {
+        "label": "Dメロ",
+        "name": "D 段橋段",
+        "start": 164.03,
+        "end": 191.15,
+        "kind": "bridge"
+      },
+      {
+        "label": "最後副歌",
+        "name": "最後副歌（含轉調）",
+        "start": 191.15,
+        "end": 220.99,
+        "kind": "chorus"
+      },
+      {
+        "label": "Outro",
+        "name": "尾奏",
+        "start": 220.99,
+        "end": 238.0,
+        "kind": "outro"
+      }
+    ]
+  },
+  "chords": {
+    "bpm": 177.03,
+    "bpmBasis": "measured",
+    "pickupSec": 0.0,
+    "durationSec": 238,
+    "key": "A major",
+    "keyBasis": "measured",
+    "totalBars": 176,
+    "beatsPerBar": 4,
+    "source": {
+      "kind": "ai-analysis",
+      "label": "ChordTube 的 AI 和弦分析",
+      "url": "https://chordtube.net/videos/kIm4dcF6XDY",
+      "note": "AI 自動分析結果，不是官方樂譜，可能有誤；速度與調性亦經 Apple 官方 30 秒試聽實測交叉核對（177 BPM、A major；第 150 小節轉 B♭ major）。"
+    },
+    "tool": "build_chords.py",
+    "anchorCheck": {
+      "count": 7,
+      "medianDiffSec": -0.005,
+      "maxAbsDiffSec": 0.025,
+      "items": [
+        {
+          "label": "開頭副歌第 1 拍",
+          "bar": 6,
+          "diffSec": -0.025
+        },
+        {
+          "label": "1A 第 1 拍",
+          "bar": 22,
+          "diffSec": -0.025
+        },
+        {
+          "label": "1副歌第 1 拍",
+          "bar": 56,
+          "diffSec": -0.009
+        },
+        {
+          "label": "2副歌第 1 拍",
+          "bar": 98,
+          "diffSec": -0.001
+        },
+        {
+          "label": "Dメロ第 1 拍",
+          "bar": 122,
+          "diffSec": -0.005
+        },
+        {
+          "label": "轉調點（B♭ major）",
+          "bar": 150,
+          "diffSec": 0.004
+        },
+        {
+          "label": "Outro 第 1 拍",
+          "bar": 164,
+          "diffSec": 0.013
+        }
+      ],
+      "bpmFromAnchors": 177.0
+    },
+    "items": [
+      {
+        "start": 0.0,
+        "bar": 1,
+        "beat": 1,
+        "chord": "N.C.",
+        "degree": "",
+        "end": 5.423
+      },
+      {
+        "start": 5.423,
+        "bar": 5,
+        "beat": 1,
+        "chord": "Aadd9/D",
+        "degree": "Iadd9/IV",
+        "end": 6.101
+      },
+      {
+        "start": 6.101,
+        "bar": 5,
+        "beat": 3,
+        "chord": "Aadd9",
+        "degree": "Iadd9",
+        "end": 6.779
+      },
+      {
+        "start": 6.779,
+        "bar": 6,
+        "beat": 1,
+        "chord": "A/C#",
+        "degree": "I/III",
+        "end": 8.134
+      },
+      {
+        "start": 8.134,
+        "bar": 7,
+        "beat": 1,
+        "chord": "D69",
+        "degree": "IV69",
+        "end": 9.49
+      },
+      {
+        "start": 9.49,
+        "bar": 8,
+        "beat": 1,
+        "chord": "Esus4",
+        "degree": "Vsus4",
+        "end": 10.846
+      },
+      {
+        "start": 10.846,
+        "bar": 9,
+        "beat": 1,
+        "chord": "E#dim",
+        "degree": "♯Vdim",
+        "end": 12.201
+      },
+      {
+        "start": 12.201,
+        "bar": 10,
+        "beat": 1,
+        "chord": "D#m7-5",
+        "degree": "♯IVm7-5",
+        "end": 12.879
+      },
+      {
+        "start": 12.879,
+        "bar": 10,
+        "beat": 3,
+        "chord": "DM7",
+        "degree": "IVM7",
+        "end": 13.557
+      },
+      {
+        "start": 13.557,
+        "bar": 11,
+        "beat": 1,
+        "chord": "Aadd9/C#",
+        "degree": "Iadd9/III",
+        "end": 14.235
+      },
+      {
+        "start": 14.235,
+        "bar": 11,
+        "beat": 3,
+        "chord": "Am/C",
+        "degree": "Im/♭III",
+        "end": 14.913
+      },
+      {
+        "start": 14.913,
+        "bar": 12,
+        "beat": 1,
+        "chord": "Bm7",
+        "degree": "IIm7",
+        "end": 16.268
+      },
+      {
+        "start": 16.268,
+        "bar": 13,
+        "beat": 1,
+        "chord": "Bm7/E",
+        "degree": "IIm7/V",
+        "end": 17.624
+      },
+      {
+        "start": 17.624,
+        "bar": 14,
+        "beat": 1,
+        "chord": "D69",
+        "degree": "IV69",
+        "end": 18.827
+      },
+      {
+        "start": 18.827,
+        "bar": 14,
+        "beat": 4.55,
+        "chord": "E7/D",
+        "degree": "V7/IV",
+        "end": 20.336
+      },
+      {
+        "start": 20.336,
+        "bar": 16,
+        "beat": 1,
+        "chord": "E",
+        "degree": "V",
+        "end": 20.824
+      },
+      {
+        "start": 20.824,
+        "bar": 16,
+        "beat": 2.44,
+        "chord": "E#dim",
+        "degree": "♯Vdim",
+        "end": 21.505
+      },
+      {
+        "start": 21.505,
+        "bar": 16,
+        "beat": 4.45,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 22.369
+      },
+      {
+        "start": 22.369,
+        "bar": 17,
+        "beat": 3,
+        "chord": "A/C#",
+        "degree": "I/III",
+        "end": 23.047
+      },
+      {
+        "start": 23.047,
+        "bar": 18,
+        "beat": 1,
+        "chord": "D69",
+        "degree": "IV69",
+        "end": 24.223
+      },
+      {
+        "start": 24.223,
+        "bar": 18,
+        "beat": 4.47,
+        "chord": "C#m7",
+        "degree": "IIIm7",
+        "end": 24.901
+      },
+      {
+        "start": 24.901,
+        "bar": 19,
+        "beat": 2.47,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 25.579
+      },
+      {
+        "start": 25.579,
+        "bar": 19,
+        "beat": 4.47,
+        "chord": "G6",
+        "degree": "♭VII6",
+        "end": 26.945
+      },
+      {
+        "start": 26.945,
+        "bar": 20,
+        "beat": 4.5,
+        "chord": "Esus4",
+        "degree": "Vsus4",
+        "end": 27.626
+      },
+      {
+        "start": 27.626,
+        "bar": 21,
+        "beat": 2.51,
+        "chord": "E",
+        "degree": "V",
+        "end": 28.47
+      },
+      {
+        "start": 28.47,
+        "bar": 22,
+        "beat": 1,
+        "chord": "Aadd9",
+        "degree": "Iadd9",
+        "end": 29.825
+      },
+      {
+        "start": 29.825,
+        "bar": 23,
+        "beat": 1,
+        "chord": "E/G#",
+        "degree": "V/VII",
+        "end": 31.181
+      },
+      {
+        "start": 31.181,
+        "bar": 24,
+        "beat": 1,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 32.537
+      },
+      {
+        "start": 32.537,
+        "bar": 25,
+        "beat": 1,
+        "chord": "E",
+        "degree": "V",
+        "end": 33.893
+      },
+      {
+        "start": 33.893,
+        "bar": 26,
+        "beat": 1,
+        "chord": "D69",
+        "degree": "IV69",
+        "end": 35.248
+      },
+      {
+        "start": 35.248,
+        "bar": 27,
+        "beat": 1,
+        "chord": "A/C#",
+        "degree": "I/III",
+        "end": 36.604
+      },
+      {
+        "start": 36.604,
+        "bar": 28,
+        "beat": 1,
+        "chord": "Am/C",
+        "degree": "Im/♭III",
+        "end": 37.96
+      },
+      {
+        "start": 37.96,
+        "bar": 29,
+        "beat": 1,
+        "chord": "Bm7",
+        "degree": "IIm7",
+        "end": 38.461
+      },
+      {
+        "start": 38.461,
+        "bar": 29,
+        "beat": 2.48,
+        "chord": "C#7/E#",
+        "degree": "III7/♯V",
+        "end": 39.315
+      },
+      {
+        "start": 39.315,
+        "bar": 30,
+        "beat": 1,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 40.671
+      },
+      {
+        "start": 40.671,
+        "bar": 31,
+        "beat": 1,
+        "chord": "E",
+        "degree": "V",
+        "end": 42.027
+      },
+      {
+        "start": 42.027,
+        "bar": 32,
+        "beat": 1,
+        "chord": "D6",
+        "degree": "IV6",
+        "end": 43.382
+      },
+      {
+        "start": 43.382,
+        "bar": 33,
+        "beat": 1,
+        "chord": "C#m7",
+        "degree": "IIIm7",
+        "end": 43.864
+      },
+      {
+        "start": 43.864,
+        "bar": 33,
+        "beat": 2.42,
+        "chord": "F#aug/C",
+        "degree": "VIaug/♭III",
+        "end": 44.738
+      },
+      {
+        "start": 44.738,
+        "bar": 34,
+        "beat": 1,
+        "chord": "Bm7",
+        "degree": "IIm7",
+        "end": 45.904
+      },
+      {
+        "start": 45.904,
+        "bar": 34,
+        "beat": 4.44,
+        "chord": "D/E",
+        "degree": "IV/V",
+        "end": 47.267
+      },
+      {
+        "start": 47.267,
+        "bar": 35,
+        "beat": 4.46,
+        "chord": "Asus4",
+        "degree": "Isus4",
+        "end": 48.622
+      },
+      {
+        "start": 48.622,
+        "bar": 36,
+        "beat": 4.46,
+        "chord": "A",
+        "degree": "I",
+        "end": 50.161
+      },
+      {
+        "start": 50.161,
+        "bar": 38,
+        "beat": 1,
+        "chord": "D69",
+        "degree": "IV69",
+        "end": 51.517
+      },
+      {
+        "start": 51.517,
+        "bar": 39,
+        "beat": 1,
+        "chord": "C#7",
+        "degree": "III7",
+        "end": 52.872
+      },
+      {
+        "start": 52.872,
+        "bar": 40,
+        "beat": 1,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 54.228
+      },
+      {
+        "start": 54.228,
+        "bar": 41,
+        "beat": 1,
+        "chord": "Em7",
+        "degree": "Vm7",
+        "end": 54.906
+      },
+      {
+        "start": 54.906,
+        "bar": 41,
+        "beat": 3,
+        "chord": "Aaug/Eb",
+        "degree": "Iaug/♭V",
+        "end": 55.584
+      },
+      {
+        "start": 55.584,
+        "bar": 42,
+        "beat": 1,
+        "chord": "D69",
+        "degree": "IV69",
+        "end": 56.94
+      },
+      {
+        "start": 56.94,
+        "bar": 43,
+        "beat": 1,
+        "chord": "D/E",
+        "degree": "IV/V",
+        "end": 58.295
+      },
+      {
+        "start": 58.295,
+        "bar": 44,
+        "beat": 1,
+        "chord": "A",
+        "degree": "I",
+        "end": 60.329
+      },
+      {
+        "start": 60.329,
+        "bar": 45,
+        "beat": 3,
+        "chord": "E/G#",
+        "degree": "V/VII",
+        "end": 61.007
+      },
+      {
+        "start": 61.007,
+        "bar": 46,
+        "beat": 1,
+        "chord": "F",
+        "degree": "♭VI",
+        "end": 62.362
+      },
+      {
+        "start": 62.362,
+        "bar": 47,
+        "beat": 1,
+        "chord": "G",
+        "degree": "♭VII",
+        "end": 63.718
+      },
+      {
+        "start": 63.718,
+        "bar": 48,
+        "beat": 1,
+        "chord": "Em7",
+        "degree": "Vm7",
+        "end": 65.074
+      },
+      {
+        "start": 65.074,
+        "bar": 49,
+        "beat": 1,
+        "chord": "Am7",
+        "degree": "Im7",
+        "end": 66.429
+      },
+      {
+        "start": 66.429,
+        "bar": 50,
+        "beat": 1,
+        "chord": "Dm7",
+        "degree": "IVm7",
+        "end": 67.785
+      },
+      {
+        "start": 67.785,
+        "bar": 51,
+        "beat": 1,
+        "chord": "D#dim",
+        "degree": "♯IVdim",
+        "end": 69.141
+      },
+      {
+        "start": 69.141,
+        "bar": 52,
+        "beat": 1,
+        "chord": "Esus4",
+        "degree": "Vsus4",
+        "end": 70.497
+      },
+      {
+        "start": 70.497,
+        "bar": 53,
+        "beat": 1,
+        "chord": "E",
+        "degree": "V",
+        "end": 71.852
+      },
+      {
+        "start": 71.852,
+        "bar": 54,
+        "beat": 1,
+        "chord": "C#sus4",
+        "degree": "IIIsus4",
+        "end": 73.208
+      },
+      {
+        "start": 73.208,
+        "bar": 55,
+        "beat": 1,
+        "chord": "C#",
+        "degree": "III",
+        "end": 74.564
+      },
+      {
+        "start": 74.564,
+        "bar": 56,
+        "beat": 1,
+        "chord": "A/C#",
+        "degree": "I/III",
+        "end": 75.919
+      },
+      {
+        "start": 75.919,
+        "bar": 57,
+        "beat": 1,
+        "chord": "D",
+        "degree": "IV",
+        "end": 77.275
+      },
+      {
+        "start": 77.275,
+        "bar": 58,
+        "beat": 1,
+        "chord": "Esus4",
+        "degree": "Vsus4",
+        "end": 78.631
+      },
+      {
+        "start": 78.631,
+        "bar": 59,
+        "beat": 1,
+        "chord": "E#dim",
+        "degree": "♯Vdim",
+        "end": 79.986
+      },
+      {
+        "start": 79.986,
+        "bar": 60,
+        "beat": 1,
+        "chord": "D",
+        "degree": "IV",
+        "end": 80.664
+      },
+      {
+        "start": 80.664,
+        "bar": 60,
+        "beat": 3,
+        "chord": "E",
+        "degree": "V",
+        "end": 81.342
+      },
+      {
+        "start": 81.342,
+        "bar": 61,
+        "beat": 1,
+        "chord": "C#m7",
+        "degree": "IIIm7",
+        "end": 82.02
+      },
+      {
+        "start": 82.02,
+        "bar": 61,
+        "beat": 3,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 82.698
+      },
+      {
+        "start": 82.698,
+        "bar": 62,
+        "beat": 1,
+        "chord": "Bm7",
+        "degree": "IIm7",
+        "end": 84.054
+      },
+      {
+        "start": 84.054,
+        "bar": 63,
+        "beat": 1,
+        "chord": "Bm7/E",
+        "degree": "IIm7/V",
+        "end": 84.731
+      },
+      {
+        "start": 84.731,
+        "bar": 63,
+        "beat": 3,
+        "chord": "E7(b9)",
+        "degree": "V7",
+        "end": 85.409
+      },
+      {
+        "start": 85.409,
+        "bar": 64,
+        "beat": 1,
+        "chord": "A",
+        "degree": "I",
+        "end": 86.765
+      },
+      {
+        "start": 86.765,
+        "bar": 65,
+        "beat": 1,
+        "chord": "E/G#",
+        "degree": "V/VII",
+        "end": 88.121
+      },
+      {
+        "start": 88.121,
+        "bar": 66,
+        "beat": 1,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 89.476
+      },
+      {
+        "start": 89.476,
+        "bar": 67,
+        "beat": 1,
+        "chord": "Em7",
+        "degree": "Vm7",
+        "end": 90.832
+      },
+      {
+        "start": 90.832,
+        "bar": 68,
+        "beat": 1,
+        "chord": "D#m7-5",
+        "degree": "♯IVm7-5",
+        "end": 91.51
+      },
+      {
+        "start": 91.51,
+        "bar": 68,
+        "beat": 3,
+        "chord": "DM7",
+        "degree": "IVM7",
+        "end": 92.188
+      },
+      {
+        "start": 92.188,
+        "bar": 69,
+        "beat": 1,
+        "chord": "A/C#",
+        "degree": "I/III",
+        "end": 92.866
+      },
+      {
+        "start": 92.866,
+        "bar": 69,
+        "beat": 3,
+        "chord": "Am/C",
+        "degree": "Im/♭III",
+        "end": 93.543
+      },
+      {
+        "start": 93.543,
+        "bar": 70,
+        "beat": 1,
+        "chord": "Bm7",
+        "degree": "IIm7",
+        "end": 94.899
+      },
+      {
+        "start": 94.899,
+        "bar": 71,
+        "beat": 1,
+        "chord": "Bm7/E",
+        "degree": "IIm7/V",
+        "end": 96.255
+      },
+      {
+        "start": 96.255,
+        "bar": 72,
+        "beat": 1,
+        "chord": "D69",
+        "degree": "IV69",
+        "end": 97.451
+      },
+      {
+        "start": 97.451,
+        "bar": 72,
+        "beat": 4.53,
+        "chord": "E7/D",
+        "degree": "V7/IV",
+        "end": 98.966
+      },
+      {
+        "start": 98.966,
+        "bar": 74,
+        "beat": 1,
+        "chord": "E",
+        "degree": "V",
+        "end": 99.451
+      },
+      {
+        "start": 99.451,
+        "bar": 74,
+        "beat": 2.43,
+        "chord": "E#dim",
+        "degree": "♯Vdim",
+        "end": 100.132
+      },
+      {
+        "start": 100.132,
+        "bar": 74,
+        "beat": 4.44,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 100.813
+      },
+      {
+        "start": 100.813,
+        "bar": 75,
+        "beat": 2.45,
+        "chord": "A/C#",
+        "degree": "I/III",
+        "end": 101.678
+      },
+      {
+        "start": 101.678,
+        "bar": 76,
+        "beat": 1,
+        "chord": "D69",
+        "degree": "IV69",
+        "end": 102.854
+      },
+      {
+        "start": 102.854,
+        "bar": 76,
+        "beat": 4.47,
+        "chord": "C#m7",
+        "degree": "IIIm7",
+        "end": 103.532
+      },
+      {
+        "start": 103.532,
+        "bar": 77,
+        "beat": 2.47,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 104.209
+      },
+      {
+        "start": 104.209,
+        "bar": 77,
+        "beat": 4.47,
+        "chord": "G6",
+        "degree": "♭VII6",
+        "end": 105.572
+      },
+      {
+        "start": 105.572,
+        "bar": 78,
+        "beat": 4.49,
+        "chord": "Esus4",
+        "degree": "Vsus4",
+        "end": 106.253
+      },
+      {
+        "start": 106.253,
+        "bar": 79,
+        "beat": 2.5,
+        "chord": "E",
+        "degree": "V",
+        "end": 107.1
+      },
+      {
+        "start": 107.1,
+        "bar": 80,
+        "beat": 1,
+        "chord": "A",
+        "degree": "I",
+        "end": 108.456
+      },
+      {
+        "start": 108.456,
+        "bar": 81,
+        "beat": 1,
+        "chord": "D",
+        "degree": "IV",
+        "end": 109.812
+      },
+      {
+        "start": 109.812,
+        "bar": 82,
+        "beat": 1,
+        "chord": "E",
+        "degree": "V",
+        "end": 111.168
+      },
+      {
+        "start": 111.168,
+        "bar": 83,
+        "beat": 1,
+        "chord": "C#7/E#",
+        "degree": "III7/♯V",
+        "end": 112.523
+      },
+      {
+        "start": 112.523,
+        "bar": 84,
+        "beat": 1,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 113.879
+      },
+      {
+        "start": 113.879,
+        "bar": 85,
+        "beat": 1,
+        "chord": "B",
+        "degree": "II",
+        "end": 115.052
+      },
+      {
+        "start": 115.052,
+        "bar": 85,
+        "beat": 4.46,
+        "chord": "D",
+        "degree": "IV",
+        "end": 115.726
+      },
+      {
+        "start": 115.726,
+        "bar": 86,
+        "beat": 2.45,
+        "chord": "E",
+        "degree": "V",
+        "end": 116.407
+      },
+      {
+        "start": 116.407,
+        "bar": 86,
+        "beat": 4.46,
+        "chord": "A",
+        "degree": "I",
+        "end": 117.089
+      },
+      {
+        "start": 117.089,
+        "bar": 87,
+        "beat": 2.47,
+        "chord": "G6",
+        "degree": "♭VII6",
+        "end": 117.946
+      },
+      {
+        "start": 117.946,
+        "bar": 88,
+        "beat": 1,
+        "chord": "D69",
+        "degree": "IV69",
+        "end": 119.302
+      },
+      {
+        "start": 119.302,
+        "bar": 89,
+        "beat": 1,
+        "chord": "C#7",
+        "degree": "III7",
+        "end": 120.658
+      },
+      {
+        "start": 120.658,
+        "bar": 90,
+        "beat": 1,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 122.013
+      },
+      {
+        "start": 122.013,
+        "bar": 91,
+        "beat": 1,
+        "chord": "Em7",
+        "degree": "Vm7",
+        "end": 122.85
+      },
+      {
+        "start": 122.85,
+        "bar": 91,
+        "beat": 3.47,
+        "chord": "Aaug/Eb",
+        "degree": "Iaug/♭V",
+        "end": 123.369
+      },
+      {
+        "start": 123.369,
+        "bar": 92,
+        "beat": 1,
+        "chord": "D",
+        "degree": "IV",
+        "end": 124.725
+      },
+      {
+        "start": 124.725,
+        "bar": 93,
+        "beat": 1,
+        "chord": "Dm",
+        "degree": "IVm",
+        "end": 126.08
+      },
+      {
+        "start": 126.08,
+        "bar": 94,
+        "beat": 1,
+        "chord": "Esus4",
+        "degree": "Vsus4",
+        "end": 127.436
+      },
+      {
+        "start": 127.436,
+        "bar": 95,
+        "beat": 1,
+        "chord": "E",
+        "degree": "V",
+        "end": 128.792
+      },
+      {
+        "start": 128.792,
+        "bar": 96,
+        "beat": 1,
+        "chord": "C#sus4",
+        "degree": "IIIsus4",
+        "end": 130.147
+      },
+      {
+        "start": 130.147,
+        "bar": 97,
+        "beat": 1,
+        "chord": "C#",
+        "degree": "III",
+        "end": 131.503
+      },
+      {
+        "start": 131.503,
+        "bar": 98,
+        "beat": 1,
+        "chord": "A/C#",
+        "degree": "I/III",
+        "end": 132.859
+      },
+      {
+        "start": 132.859,
+        "bar": 99,
+        "beat": 1,
+        "chord": "D",
+        "degree": "IV",
+        "end": 134.215
+      },
+      {
+        "start": 134.215,
+        "bar": 100,
+        "beat": 1,
+        "chord": "Esus4",
+        "degree": "Vsus4",
+        "end": 135.57
+      },
+      {
+        "start": 135.57,
+        "bar": 101,
+        "beat": 1,
+        "chord": "E#dim",
+        "degree": "♯Vdim",
+        "end": 136.926
+      },
+      {
+        "start": 136.926,
+        "bar": 102,
+        "beat": 1,
+        "chord": "D",
+        "degree": "IV",
+        "end": 137.604
+      },
+      {
+        "start": 137.604,
+        "bar": 102,
+        "beat": 3,
+        "chord": "E",
+        "degree": "V",
+        "end": 138.282
+      },
+      {
+        "start": 138.282,
+        "bar": 103,
+        "beat": 1,
+        "chord": "C#m7",
+        "degree": "IIIm7",
+        "end": 138.959
+      },
+      {
+        "start": 138.959,
+        "bar": 103,
+        "beat": 3,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 139.637
+      },
+      {
+        "start": 139.637,
+        "bar": 104,
+        "beat": 1,
+        "chord": "Bm7",
+        "degree": "IIm7",
+        "end": 140.993
+      },
+      {
+        "start": 140.993,
+        "bar": 105,
+        "beat": 1,
+        "chord": "Bm7/E",
+        "degree": "IIm7/V",
+        "end": 141.671
+      },
+      {
+        "start": 141.671,
+        "bar": 105,
+        "beat": 3,
+        "chord": "E7(b9)",
+        "degree": "V7",
+        "end": 142.349
+      },
+      {
+        "start": 142.349,
+        "bar": 106,
+        "beat": 1,
+        "chord": "A",
+        "degree": "I",
+        "end": 143.704
+      },
+      {
+        "start": 143.704,
+        "bar": 107,
+        "beat": 1,
+        "chord": "E/G#",
+        "degree": "V/VII",
+        "end": 145.06
+      },
+      {
+        "start": 145.06,
+        "bar": 108,
+        "beat": 1,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 146.416
+      },
+      {
+        "start": 146.416,
+        "bar": 109,
+        "beat": 1,
+        "chord": "Em7",
+        "degree": "Vm7",
+        "end": 147.772
+      },
+      {
+        "start": 147.772,
+        "bar": 110,
+        "beat": 1,
+        "chord": "D#m7-5",
+        "degree": "♯IVm7-5",
+        "end": 148.449
+      },
+      {
+        "start": 148.449,
+        "bar": 110,
+        "beat": 3,
+        "chord": "DM7",
+        "degree": "IVM7",
+        "end": 149.127
+      },
+      {
+        "start": 149.127,
+        "bar": 111,
+        "beat": 1,
+        "chord": "A/C#",
+        "degree": "I/III",
+        "end": 149.805
+      },
+      {
+        "start": 149.805,
+        "bar": 111,
+        "beat": 3,
+        "chord": "Am/C",
+        "degree": "Im/♭III",
+        "end": 150.483
+      },
+      {
+        "start": 150.483,
+        "bar": 112,
+        "beat": 1,
+        "chord": "Bm7",
+        "degree": "IIm7",
+        "end": 151.839
+      },
+      {
+        "start": 151.839,
+        "bar": 113,
+        "beat": 1,
+        "chord": "Bm7/E",
+        "degree": "IIm7/V",
+        "end": 153.194
+      },
+      {
+        "start": 153.194,
+        "bar": 114,
+        "beat": 1,
+        "chord": "DM7(9)",
+        "degree": "IVM7",
+        "end": 154.364
+      },
+      {
+        "start": 154.364,
+        "bar": 114,
+        "beat": 4.45,
+        "chord": "E7/D",
+        "degree": "V7/IV",
+        "end": 155.906
+      },
+      {
+        "start": 155.906,
+        "bar": 116,
+        "beat": 1,
+        "chord": "E",
+        "degree": "V",
+        "end": 156.401
+      },
+      {
+        "start": 156.401,
+        "bar": 116,
+        "beat": 2.46,
+        "chord": "E#dim",
+        "degree": "♯Vdim",
+        "end": 157.082
+      },
+      {
+        "start": 157.082,
+        "bar": 116,
+        "beat": 4.47,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 157.76
+      },
+      {
+        "start": 157.76,
+        "bar": 117,
+        "beat": 2.47,
+        "chord": "A/C#",
+        "degree": "I/III",
+        "end": 158.617
+      },
+      {
+        "start": 158.617,
+        "bar": 118,
+        "beat": 1,
+        "chord": "Bm7",
+        "degree": "IIm7",
+        "end": 159.973
+      },
+      {
+        "start": 159.973,
+        "bar": 119,
+        "beat": 1,
+        "chord": "C#m7",
+        "degree": "IIIm7",
+        "end": 161.329
+      },
+      {
+        "start": 161.329,
+        "bar": 120,
+        "beat": 1,
+        "chord": "Dm7",
+        "degree": "IVm7",
+        "end": 162.684
+      },
+      {
+        "start": 162.684,
+        "bar": 121,
+        "beat": 1,
+        "chord": "Bm7/E",
+        "degree": "IIm7/V",
+        "end": 163.362
+      },
+      {
+        "start": 163.362,
+        "bar": 121,
+        "beat": 3,
+        "chord": "E7(b9)",
+        "degree": "V7",
+        "end": 163.884
+      },
+      {
+        "start": 163.884,
+        "bar": 121,
+        "beat": 4.54,
+        "chord": "D69",
+        "degree": "IV69",
+        "end": 165.243
+      },
+      {
+        "start": 165.243,
+        "bar": 122,
+        "beat": 4.55,
+        "chord": "E7/D",
+        "degree": "V7/IV",
+        "end": 166.562
+      },
+      {
+        "start": 166.562,
+        "bar": 123,
+        "beat": 4.44,
+        "chord": "C#m7",
+        "degree": "IIIm7",
+        "end": 167.924
+      },
+      {
+        "start": 167.924,
+        "bar": 124,
+        "beat": 4.46,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 169.283
+      },
+      {
+        "start": 169.283,
+        "bar": 125,
+        "beat": 4.47,
+        "chord": "C#/E#",
+        "degree": "III/♯V",
+        "end": 170.642
+      },
+      {
+        "start": 170.642,
+        "bar": 126,
+        "beat": 4.48,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 172.001
+      },
+      {
+        "start": 172.001,
+        "bar": 127,
+        "beat": 4.49,
+        "chord": "D",
+        "degree": "IV",
+        "end": 172.683
+      },
+      {
+        "start": 172.683,
+        "bar": 128,
+        "beat": 2.5,
+        "chord": "E",
+        "degree": "V",
+        "end": 173.364
+      },
+      {
+        "start": 173.364,
+        "bar": 128,
+        "beat": 4.51,
+        "chord": "A",
+        "degree": "I",
+        "end": 174.723
+      },
+      {
+        "start": 174.723,
+        "bar": 129,
+        "beat": 4.52,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 176.082
+      },
+      {
+        "start": 176.082,
+        "bar": 130,
+        "beat": 4.53,
+        "chord": "A/C#",
+        "degree": "I/III",
+        "end": 177.441
+      },
+      {
+        "start": 177.441,
+        "bar": 131,
+        "beat": 4.54,
+        "chord": "D",
+        "degree": "IV",
+        "end": 178.119
+      },
+      {
+        "start": 178.119,
+        "bar": 132,
+        "beat": 2.54,
+        "chord": "E",
+        "degree": "V",
+        "end": 178.8
+      },
+      {
+        "start": 178.8,
+        "bar": 132,
+        "beat": 4.55,
+        "chord": "A7",
+        "degree": "I7",
+        "end": 180.125
+      },
+      {
+        "start": 180.125,
+        "bar": 133,
+        "beat": 4.46,
+        "chord": "Dm/F",
+        "degree": "IVm/♭VI",
+        "end": 181.484
+      },
+      {
+        "start": 181.484,
+        "bar": 134,
+        "beat": 4.47,
+        "chord": "A/E",
+        "degree": "I/V",
+        "end": 182.162
+      },
+      {
+        "start": 182.162,
+        "bar": 135,
+        "beat": 2.47,
+        "chord": "A",
+        "degree": "I",
+        "end": 183.02
+      },
+      {
+        "start": 183.02,
+        "bar": 136,
+        "beat": 1,
+        "chord": "Bm7",
+        "degree": "IIm7",
+        "end": 184.376
+      },
+      {
+        "start": 184.376,
+        "bar": 137,
+        "beat": 1,
+        "chord": "D",
+        "degree": "IV",
+        "end": 185.731
+      },
+      {
+        "start": 185.731,
+        "bar": 138,
+        "beat": 1,
+        "chord": "D/E",
+        "degree": "IV/V",
+        "end": 188.443
+      },
+      {
+        "start": 188.443,
+        "bar": 140,
+        "beat": 1,
+        "chord": "E7(b9)",
+        "degree": "V7",
+        "end": 191.154
+      },
+      {
+        "start": 191.154,
+        "bar": 142,
+        "beat": 1,
+        "chord": "Aadd9/C#",
+        "degree": "Iadd9/III",
+        "end": 192.51
+      },
+      {
+        "start": 192.51,
+        "bar": 143,
+        "beat": 1,
+        "chord": "D6",
+        "degree": "IV6",
+        "end": 193.865
+      },
+      {
+        "start": 193.865,
+        "bar": 144,
+        "beat": 1,
+        "chord": "Esus4",
+        "degree": "Vsus4",
+        "end": 195.221
+      },
+      {
+        "start": 195.221,
+        "bar": 145,
+        "beat": 1,
+        "chord": "E#dim",
+        "degree": "♯Vdim",
+        "end": 196.577
+      },
+      {
+        "start": 196.577,
+        "bar": 146,
+        "beat": 1,
+        "chord": "D",
+        "degree": "IV",
+        "end": 197.255
+      },
+      {
+        "start": 197.255,
+        "bar": 146,
+        "beat": 3,
+        "chord": "E",
+        "degree": "V",
+        "end": 197.933
+      },
+      {
+        "start": 197.933,
+        "bar": 147,
+        "beat": 1,
+        "chord": "C#m7",
+        "degree": "IIIm7",
+        "end": 198.61
+      },
+      {
+        "start": 198.61,
+        "bar": 147,
+        "beat": 3,
+        "chord": "F#m7",
+        "degree": "VIm7",
+        "end": 199.288
+      },
+      {
+        "start": 199.288,
+        "bar": 148,
+        "beat": 1,
+        "chord": "Bm7",
+        "degree": "IIm7",
+        "end": 200.644
+      },
+      {
+        "start": 200.644,
+        "bar": 149,
+        "beat": 1,
+        "chord": "D/E",
+        "degree": "IV/V",
+        "end": 201.322
+      },
+      {
+        "start": 201.322,
+        "bar": 149,
+        "beat": 3,
+        "chord": "E7(b9)",
+        "degree": "V7",
+        "end": 202.0
+      },
+      {
+        "start": 202.0,
+        "bar": 150,
+        "beat": 1,
+        "chord": "Eb/F",
+        "degree": "IV/V",
+        "note": "此處由 A major 半音上行轉調至 B♭ major（依 ChordTube 標記）。",
+        "end": 202.678
+      },
+      {
+        "start": 202.678,
+        "bar": 150,
+        "beat": 3,
+        "chord": "F7(b9)",
+        "degree": "V7",
+        "end": 203.694
+      },
+      {
+        "start": 203.694,
+        "bar": 151,
+        "beat": 2,
+        "chord": "Bb",
+        "degree": "I",
+        "end": 204.711
+      },
+      {
+        "start": 204.711,
+        "bar": 152,
+        "beat": 1,
+        "chord": "F/A",
+        "degree": "V/VII",
+        "end": 206.067
+      },
+      {
+        "start": 206.067,
+        "bar": 153,
+        "beat": 1,
+        "chord": "Gm7",
+        "degree": "VIm7",
+        "end": 207.422
+      },
+      {
+        "start": 207.422,
+        "bar": 154,
+        "beat": 1,
+        "chord": "Fm7",
+        "degree": "Vm7",
+        "end": 208.1
+      },
+      {
+        "start": 208.1,
+        "bar": 154,
+        "beat": 3,
+        "chord": "Fm7/Bb",
+        "degree": "Vm7/I",
+        "end": 208.778
+      },
+      {
+        "start": 208.778,
+        "bar": 155,
+        "beat": 1,
+        "chord": "Em7-5",
+        "degree": "♯IVm7-5",
+        "end": 209.456
+      },
+      {
+        "start": 209.456,
+        "bar": 155,
+        "beat": 3,
+        "chord": "EbM7",
+        "degree": "IVM7",
+        "end": 210.134
+      },
+      {
+        "start": 210.134,
+        "bar": 156,
+        "beat": 1,
+        "chord": "Bb/D",
+        "degree": "I/III",
+        "end": 210.812
+      },
+      {
+        "start": 210.812,
+        "bar": 156,
+        "beat": 3,
+        "chord": "Db6",
+        "degree": "♭III6",
+        "end": 211.49
+      },
+      {
+        "start": 211.49,
+        "bar": 157,
+        "beat": 1,
+        "chord": "Cm7",
+        "degree": "IIm7",
+        "end": 212.167
+      },
+      {
+        "start": 212.167,
+        "bar": 157,
+        "beat": 3,
+        "chord": "F7",
+        "degree": "V7",
+        "end": 212.845
+      },
+      {
+        "start": 212.845,
+        "bar": 158,
+        "beat": 1,
+        "chord": "Bb",
+        "degree": "I",
+        "end": 213.523
+      },
+      {
+        "start": 213.523,
+        "bar": 158,
+        "beat": 3,
+        "chord": "F/A",
+        "degree": "V/VII",
+        "end": 214.201
+      },
+      {
+        "start": 214.201,
+        "bar": 159,
+        "beat": 1,
+        "chord": "Gm7",
+        "degree": "VIm7",
+        "end": 214.879
+      },
+      {
+        "start": 214.879,
+        "bar": 159,
+        "beat": 3,
+        "chord": "Gbm7-5",
+        "degree": "♭VIm7-5",
+        "end": 215.557
+      },
+      {
+        "start": 215.557,
+        "bar": 160,
+        "beat": 1,
+        "chord": "F7sus4",
+        "degree": "V7sus4",
+        "end": 216.235
+      },
+      {
+        "start": 216.235,
+        "bar": 160,
+        "beat": 3,
+        "chord": "Bbaug/Fb",
+        "degree": "Iaug/♭V",
+        "end": 216.912
+      },
+      {
+        "start": 216.912,
+        "bar": 161,
+        "beat": 1,
+        "chord": "EbM7",
+        "degree": "IVM7",
+        "end": 218.268
+      },
+      {
+        "start": 218.268,
+        "bar": 162,
+        "beat": 1,
+        "chord": "F",
+        "degree": "V",
+        "end": 220.979
+      },
+      {
+        "start": 220.979,
+        "bar": 164,
+        "beat": 1,
+        "chord": "Eb69",
+        "degree": "IV69",
+        "end": 222.152
+      },
+      {
+        "start": 222.152,
+        "bar": 164,
+        "beat": 4.46,
+        "chord": "F7/Eb",
+        "degree": "V7/IV",
+        "end": 223.691
+      },
+      {
+        "start": 223.691,
+        "bar": 166,
+        "beat": 1,
+        "chord": "F",
+        "degree": "V",
+        "end": 224.193
+      },
+      {
+        "start": 224.193,
+        "bar": 166,
+        "beat": 2.48,
+        "chord": "F#dim",
+        "degree": "♯Vdim",
+        "end": 224.874
+      },
+      {
+        "start": 224.874,
+        "bar": 166,
+        "beat": 4.49,
+        "chord": "Gm7",
+        "degree": "VIm7",
+        "end": 225.555
+      },
+      {
+        "start": 225.555,
+        "bar": 167,
+        "beat": 2.5,
+        "chord": "Bb/D",
+        "degree": "I/III",
+        "end": 226.402
+      },
+      {
+        "start": 226.402,
+        "bar": 168,
+        "beat": 1,
+        "chord": "Eb69",
+        "degree": "IV69",
+        "end": 227.585
+      },
+      {
+        "start": 227.585,
+        "bar": 168,
+        "beat": 4.49,
+        "chord": "Dm7",
+        "degree": "IIIm7",
+        "end": 228.233
+      },
+      {
+        "start": 228.233,
+        "bar": 169,
+        "beat": 2.4,
+        "chord": "Gm7",
+        "degree": "VIm7",
+        "end": 228.948
+      },
+      {
+        "start": 228.948,
+        "bar": 169,
+        "beat": 4.51,
+        "chord": "Ab6",
+        "degree": "♭VII6",
+        "end": 230.273
+      },
+      {
+        "start": 230.273,
+        "bar": 170,
+        "beat": 4.42,
+        "chord": "Fsus4",
+        "degree": "Vsus4",
+        "end": 230.991
+      },
+      {
+        "start": 230.991,
+        "bar": 171,
+        "beat": 2.54,
+        "chord": "F",
+        "degree": "V",
+        "end": 231.825
+      },
+      {
+        "start": 231.825,
+        "bar": 172,
+        "beat": 1,
+        "chord": "Eb69",
+        "degree": "IV69",
+        "end": 234.537
+      },
+      {
+        "start": 234.537,
+        "bar": 174,
+        "beat": 1,
+        "chord": "N.C.",
+        "degree": "",
+        "end": 238
+      }
+    ]
+  }
+}

@@ -143,3 +143,30 @@
 ## 團體大事（group-events.json）
 
 歷程長卷上，歌跟歌之間的節點：出道、第一次巡演、第一次站上某個大場地。`label` 是長卷上的短標，`title` 是活動名稱，`url` 一定要是官方來源。一般公演、發售活動不收。
+
+## 單曲 MV 同步賞析與私密歌詞隔離
+
+單曲頁支援可選的第二分頁「MV 同步賞析」（網址 hash `#analysis`）。沒有賞析資料的歌曲完全不顯示第二分頁，維持原介紹頁不變。
+
+### 檔案分層與版權隔離
+
+| 位置 | 內容 | 是否進版控 | 公開站（GitHub Pages） | 本機／私人版（`ENABLE_PRIVATE_LYRICS=1`） |
+|---|---|---|---|---|
+| `content/song-analysis/<slug>.json` | 曲式段落、和弦時間軸、BPM／調性、實測能量曲線與來源 | 進版控 | 載入 | 載入 |
+| `content/private-lyrics/<slug>.json` | 逐句日文歌詞與中文翻譯時間軸 | **`.gitignore` 排除，嚴禁進版控** | **完全不讀取，零外洩** | 載入並顯示同步歌詞欄 |
+
+### 規則與驗證
+
+- **只綁定純 MV**：`videoId` 必須對應 `content/songs.json` 的純 MV，不混用現場版或 Shorts。
+- **不是真的就不放**：能量曲線只能由完整音檔經 `song-analysis` 的 `analyze_audio.py` 實測產出（且須通過 `pointsHash` 雜湊核對）；沒有完整音檔時 `energy` 填 `null` 並在 `energyOmittedBecause` 說明，前端不畫曲線。和弦必須經 `build_chords.py` 換算並附來源與免責註記（如 ChordTube AI 分析非官方樂譜）。
+- **公開檔禁詞檢核**：`npm run validate:content` 會遞迴檢查 `content/song-analysis/*.json`，只要出現任何歌詞或翻譯欄位（`lyrics`、`translation`、`lines`、`ja`、`zh` 等）就會直接報 error 擋下建置。
+
+### 本機與建置指令
+
+- 公開模式預覽／建置（與 GitHub Actions 相同，保證 `out/` 零歌詞）：
+  - `npm run dev`
+  - `npm run build`
+- 本機／私人完整版（載入被 `.gitignore` 忽略的 `content/private-lyrics/<slug>.json`）：
+  - `npm run dev:private`
+  - `npm run build:private`（等同 `ENABLE_PRIVATE_LYRICS=1 npm run build`）
+
