@@ -4,9 +4,12 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import { timeToSeconds } from './format';
-import { pickTopics } from './topics';
+import { breakable, pickHeadline, pickSideTopics, pickTopics, type SideTopic } from './topics';
 
 const episodesDirectory = path.join(process.cwd(), 'content', 'episodes');
+/** 自備的首頁畫面：public/episode-thumbs/<集數編號>.jpg，放進來就會用，見 docs/episode-workflow.md */
+const thumbsDirectory = path.join(process.cwd(), 'public', 'episode-thumbs');
+const THUMB_EXTENSIONS = ['webp', 'avif', 'jpg', 'jpeg', 'png'];
 
 export type EpisodeSummary = string[];
 
@@ -42,6 +45,8 @@ export interface EpisodeData {
   transcript?: TranscriptLine[];
   youtubeUrl?: string;
   guest?: string;
+  /** 首頁標題，集數檔選填；沒寫就自動挑 */
+  headline?: string;
 }
 
 /** 首頁列表用的段落目錄，只留標籤與標題 */
@@ -65,8 +70,18 @@ export interface EpisodeListItem {
   episodeLabel?: string;
   durationMinutes?: number;
   sections: EpisodeSection[];
-  /** 列表上直接看得到的 2～3 個話題，從段落標題挑出來的（規則見 topics.ts） */
-  topics: string[];
+  /** 列表上的標題，切成一個個詞（規則見 topics.ts 的 pickHeadline）。沒有段落就是空的 */
+  headline: string[];
+  /** 標題以外的重點話題，一樣切好詞 */
+  subtitles: string[][];
+  /** 標題左右（手機在下方）列出的其他段落 */
+  sideTopics: SideTopic[];
+  /** 這個月最新的一集，列表上放大 */
+  isLead: boolean;
+  /** 整場幾秒，取逐字稿最後一句 */
+  endSeconds: number;
+  /** 自備畫面的檔名 */
+  thumbFile?: string;
   guest?: string;
   youtubeUrl?: string;
   /** 講話密度：每格逐字稿的字數，換成 0–9 一個字元，沒有逐字稿就沒有 */
@@ -215,7 +230,8 @@ export function getEpisodeData(id: string): EpisodeData | null {
     cards,
     transcript,
     youtubeUrl: matterResult.data.youtube || undefined,
-    guest: matterResult.data.guest || undefined
+    guest: matterResult.data.guest || undefined,
+    headline: typeof matterResult.data.headline === 'string' ? matterResult.data.headline : undefined,
   };
 }
 
@@ -233,8 +249,22 @@ export function getAllEpisodes(): EpisodeData[] {
   });
 }
 
+/** 自備畫面：集數編號 → 檔名。同一集放了兩種格式時，取 THUMB_EXTENSIONS 排前面的 */
+function readThumbFiles() {
+  const files = new Map<string, string>();
+  if (!fs.existsSync(thumbsDirectory)) return files;
+  const names = fs.readdirSync(thumbsDirectory);
+  for (const extension of [...THUMB_EXTENSIONS].reverse()) {
+    for (const name of names) {
+      if (name.endsWith(`.${extension}`)) files.set(name.slice(0, -extension.length - 1), name);
+    }
+  }
+  return files;
+}
+
 export function getAllEpisodeListItems(): EpisodeListItem[] {
-  return getAllEpisodes().map((episode) => {
+  const thumbs = readThumbFiles();
+  return getAllEpisodes().map((episode, position, all) => {
     const transcript = episode.transcript ?? [];
     // 每句記在它開口的那一格；整場長度取最後一句的時間碼，跟 durationMinutes 同一個來源
     const span = (transcript.at(-1)?.seconds ?? 0) / WAVE_BARS;
@@ -246,6 +276,13 @@ export function getAllEpisodeListItems(): EpisodeListItem[] {
       const max = Math.max(...sums, 1);
       wave = sums.map((sum) => Math.round((sum / max) * 9)).join('');
     }
+
+    const endSeconds = Math.floor(transcript.at(-1)?.seconds ?? 0);
+    const timed = episode.cards.map(({ tag, title, time }) => ({ tag, title, time, start: timeToSeconds(time ?? '') }));
+    const topics = pickTopics(episode.cards);
+    const headline = pickHeadline(timed, topics, endSeconds, episode.headline);
+    // 已依日期新到舊排好，跟前一筆不同月就是這個月最新的
+    const isLead = all[position - 1]?.date.slice(0, 7) !== episode.date.slice(0, 7);
 
     return {
       id: episode.id,
@@ -261,7 +298,12 @@ export function getAllEpisodeListItems(): EpisodeListItem[] {
         time,
         bar: wave && time ? barOf(timeToSeconds(time)) : undefined,
       })),
-      topics: pickTopics(episode.cards),
+      headline: breakable(headline),
+      subtitles: topics.filter((title) => title !== headline).map(breakable),
+      sideTopics: pickSideTopics(timed, { topics, headline, end: endSeconds, lead: isLead }),
+      isLead,
+      endSeconds,
+      thumbFile: thumbs.get(episode.id),
       guest: episode.guest,
       youtubeUrl: episode.youtubeUrl,
       wave,

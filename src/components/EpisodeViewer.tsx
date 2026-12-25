@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { EpisodeData } from '@/lib/markdown';
 import { formatDuration } from '@/lib/format';
-import { readStoredBoolean, useHydrated, writeStoredBoolean } from '@/lib/client-state';
+import { LAST_OPENED_KEY, readStoredBoolean, useHydrated, writeStoredBoolean, writeStoredString } from '@/lib/client-state';
 import { scrollBehavior } from '@/lib/motion';
 import dynamic from 'next/dynamic';
 import TextMode from './TextMode';
@@ -109,6 +109,9 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
     // 直接落點，不用滑的：從首頁點進來本來就等同開新頁，捲個五千像素只是拖時間
     document.getElementById(`section-${anchoredSection}`)?.scrollIntoView({ block: 'start' });
   }, [anchoredSection]);
+
+  // 首頁列表的「上次看的」
+  useEffect(() => writeStoredString(LAST_OPENED_KEY, episode.id), [episode.id]);
 
   const episodeLabel = episode.episodeLabel || (episode.episodeNumber ? `第 ${episode.episodeNumber} 回` : '');
 

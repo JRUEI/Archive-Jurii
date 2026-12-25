@@ -7,7 +7,7 @@ import { formatDuration, parseDate, WEEKDAYS, weekdayOf } from '@/lib/format';
 import type { EpisodeListItem, EpisodeSection } from '@/lib/markdown';
 import EpisodeArchive, { type MonthGroup } from './EpisodeArchive';
 import { useHomeLayout } from './HomeLayoutProvider';
-import { readStoredBoolean, readStoredString, useHydrated, writeStoredBoolean, writeStoredString } from '@/lib/client-state';
+import { LAST_OPENED_KEY, readStoredBoolean, readStoredString, useHydrated, writeStoredBoolean, writeStoredString } from '@/lib/client-state';
 
 const NO_SUMMARY = '尚未整理摘要';
 
@@ -714,6 +714,7 @@ export default function HomeEpisodeList({ episodes }: { episodes: EpisodeListIte
   // 不然 hydration 對不起來。集數被刪掉時 find 找不到，自動退回最新一集。
   const mounted = useHydrated();
   const [storedId] = useState(() => readStoredString(SELECTED_STORAGE_KEY));
+  const [openedId] = useState(() => readStoredString(LAST_OPENED_KEY));
   const [pickedId, setPickedId] = useState<string | null>(null);
   // 箭頭翻月只改月曆顯示的月份，不動選取；選新的一集就把它清掉
   const [steppedMonth, setSteppedMonth] = useState<number | null>(null);
@@ -722,6 +723,9 @@ export default function HomeEpisodeList({ episodes }: { episodes: EpisodeListIte
 
   const selected =
     episodes.find((episode) => episode.id === (pickedId ?? (mounted ? storedId : null))) ?? latest;
+
+  // 列表上標「上次看的」：剛在月曆點的 → 最後打開的 → 上回在月曆點的。都沒有（第一次來）就不標
+  const lastViewedId = pickedId ?? (mounted ? (openedId ?? storedId) : null);
 
   const handleSelect = (id: string) => {
     setPickedId(id);
@@ -758,7 +762,7 @@ export default function HomeEpisodeList({ episodes }: { episodes: EpisodeListIte
         </section>
       )}
 
-      <EpisodeArchive groups={groups} total={episodes.length} selectedId={showCalendar ? selected.id : undefined} />
+      <EpisodeArchive groups={groups} total={episodes.length} lastViewedId={lastViewedId} />
     </div>
   );
 }

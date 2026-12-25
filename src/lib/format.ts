@@ -31,3 +31,12 @@ export function weekdayOf(date: string) {
   const { year, month, day } = parseDate(date);
   return WEEKDAYS[new Date(year, month - 1, day).getDay()];
 }
+
+/** 從 YouTube 網址取出影片編號 */
+export function extractYouTubeId(url?: string): string | null {
+  if (!url) return null;
+  const match = url.match(
+    /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|(?:embed|v)\/))([a-zA-Z0-9_-]{11})/,
+  );
+  return match ? match[1] : null;
+}

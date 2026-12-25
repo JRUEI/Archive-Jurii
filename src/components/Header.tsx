@@ -175,7 +175,7 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
 
   return (
     <>
-      <header className="w-full h-(--header-h) border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl sticky top-0 z-[var(--z-sticky)]">
+      <header className="w-full h-(--header-h) border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl sticky top-0 z-[var(--z-sticky)] has-[button[aria-expanded=true]]:z-[calc(var(--z-sticky)+2)]">
         <div className={`max-w-6xl h-full mx-auto ${gutterClass}`}>
           <div className="relative max-w-4xl lg:max-w-none h-full mx-auto flex items-center">
             <Link href="/" className="shrink-0 h-11 inline-flex items-center text-hero-brand font-black tracking-tight whitespace-nowrap">
