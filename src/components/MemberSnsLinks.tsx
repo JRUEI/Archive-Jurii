@@ -1,48 +1,41 @@
 import { Radio } from 'lucide-react';
 import type { MemberSns } from '@/lib/members';
 import { InstagramIcon, TikTokIcon, XIcon } from '@/components/BrandIcons';
+import { MUTED, TEXT_BUTTON } from './PageParts';
 
-const LINK_CLASS =
-  'inline-flex items-center justify-center w-7 h-7 rounded-full border border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:text-brand-cream hover:bg-brand-brown hover:border-brand-brown dark:hover:text-brand-ink dark:hover:bg-brand-tan dark:hover:border-brand-tan transition-colors';
+const SERVICES = [
+  { key: 'x', label: 'X', Icon: XIcon },
+  { key: 'instagram', label: 'Instagram', Icon: InstagramIcon },
+  { key: 'tiktok', label: 'TikTok', Icon: TikTokIcon },
+  { key: 'showroom', label: 'SHOWROOM', Icon: Radio },
+] as const;
 
-export default function MemberSnsLinks({ sns, name }: { sns: MemberSns; name: string }) {
+/** 成員的官方帳號。labelled 給主角那張大卡，圖示旁邊寫出名稱；其他人只放圖示，點擊範圍 44 */
+export default function MemberSnsLinks({ sns, name, labelled = false }: { sns: MemberSns; name: string; labelled?: boolean }) {
   return (
-    <div className="flex items-center gap-1.5">
-      <a href={sns.x} target="_blank" rel="noopener noreferrer" title={`${name} X`} aria-label={`${name} X`} className={LINK_CLASS}>
-        <XIcon />
-      </a>
-      <a
-        href={sns.instagram}
-        target="_blank"
-        rel="noopener noreferrer"
-        title={`${name} Instagram`}
-        aria-label={`${name} Instagram`}
-        className={LINK_CLASS}
-      >
-        <InstagramIcon />
-      </a>
-      {sns.tiktok && (
-        <a
-          href={sns.tiktok}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={`${name} TikTok`}
-          aria-label={`${name} TikTok`}
-          className={LINK_CLASS}
-        >
-          <TikTokIcon />
-        </a>
-      )}
-      <a
-        href={sns.showroom}
-        target="_blank"
-        rel="noopener noreferrer"
-        title={`${name} SHOWROOM`}
-        aria-label={`${name} SHOWROOM`}
-        className={LINK_CLASS}
-      >
-        <Radio size={14} />
-      </a>
+    <div className={labelled ? '-ml-3 flex flex-wrap' : '-ml-3.5 flex'}>
+      {SERVICES.map(({ key, label, Icon }) => {
+        const url = sns[key];
+        if (!url) return null;
+        return (
+          <a
+            key={key}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`${name} ${label}`}
+            aria-label={`${name} ${label}`}
+            className={
+              labelled
+                ? TEXT_BUTTON
+                : `inline-flex size-11 items-center justify-center rounded-[10px] transition-colors hover:bg-brand-yellow/14 hover:text-foreground ${MUTED}`
+            }
+          >
+            <Icon size={16} />
+            {labelled && label}
+          </a>
+        );
+      })}
     </div>
   );
 }
