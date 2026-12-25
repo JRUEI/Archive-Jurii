@@ -1,10 +1,11 @@
 'use client';
 
-import { Fragment, memo, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { Fragment, memo, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import { clock, formatDuration, halfRange, parseDate, splitHalves, weekdayOf } from '@/lib/format';
 import type { EpisodeListItem, EpisodeSection } from '@/lib/markdown';
+import { jumpTo } from '@/lib/jump';
 import { useCurrentSection } from '@/lib/use-current-section';
 import EpisodeThumb from './EpisodeThumb';
 import { chipClass, MUTED, RULE, SideHeading, TAG, Words } from './PageParts';
@@ -185,21 +186,6 @@ const EpisodeRow = memo(function EpisodeRow({ episode, isLastViewed }: { episode
   );
 });
 
-/**
- * 跳到某個月。不讓瀏覽器自己處理 #：那筆歷史紀錄 Next 不認得，之後打開一集再按上一頁，
- * 網址會回首頁、畫面卻停在那一集。改用 replaceState，網址一樣複製得出去
- */
-function jumpToMonth(event: MouseEvent<HTMLAnchorElement>, id: string) {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const target = document.getElementById(id);
-  if (!target) return;
-  event.preventDefault();
-  window.history.replaceState(null, '', `#${id}`);
-  target.scrollIntoView({ block: 'start' });
-  // 鍵盤操作時，下一次 Tab 要從這個月開始
-  target.focus({ preventScroll: true });
-}
-
 /** 跳到月份：捲動時固定在上緣，標出目前看到哪個月。手機蓋過站頂那一列，不多佔一截高度 */
 function MonthNav({ groups }: { groups: MonthGroup[] }) {
   const navRef = useRef<HTMLElement>(null);
@@ -222,7 +208,7 @@ function MonthNav({ groups }: { groups: MonthGroup[] }) {
         <a
           key={group.key}
           href={`#month-${group.key}`}
-          onClick={(event) => jumpToMonth(event, `month-${group.key}`)}
+          onClick={(event) => jumpTo(event, `month-${group.key}`)}
           aria-current={index === current ? 'true' : undefined}
           className={chipClass(index === current)}
         >
