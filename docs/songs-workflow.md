@@ -8,9 +8,32 @@
 | 一張單曲、專輯、演唱會 DVD／BD | `content/releases.json` | 歌曲 |
 | 一支影片或 Shorts | `content/videos.json` | 影片、Shorts |
 | 一種新的影片分類 | `content/songs-videos-categories.json` | 篩選鈕 |
-| 一首歌的介紹、她在直播聊到這首歌 | `content/song-intros.json` | 歌曲介紹頁、歷程（頁面還沒做） |
-| 演唱會光碟的歌單 | `content/setlists.json` | 同上 |
-| 團體大事（出道、巡演、大場地） | `content/group-events.json` | 同上 |
+| 一首歌的介紹、她在直播聊到這首歌 | `content/song-intros.json` | 單曲頁 |
+| 演唱會光碟的歌單 | `content/setlists.json` | 單曲頁 |
+| 團體大事（出道、巡演、大場地） | `content/group-events.json` | 歷程 |
+
+## 新增一首歌要補哪些檔
+
+單曲頁（`/songs/<slug>`）和「歷程」（`/songs/history`）都是從資料自動長出來的，不用加頁面。照這個順序補：
+
+1. `releases.json`：收在新的單曲或專輯裡才要，先加這一張。配信單曲跳過。
+2. `songs.json`：一筆，必要。center 統計、長卷上的位置、前後一首都看它。
+3. `videos.json`：MV 一筆，必要（沒有 MV 就放現場版）。大圖、縮圖、「MV 公開」的日期都看它。
+4. `song-intros.json`：一筆，必要；查不到的欄位留空。先行配信、首次演出查到再補。
+5. `articles.json`：有專訪聊到這首歌，把專訪的 `slug` 加進第 4 步的 `articles`。
+6. `setlists.json`：之後出了演唱會光碟再補。
+
+單曲頁哪一塊看哪個檔（沒資料的整塊不出現）：
+
+| 單曲頁上的區塊 | 資料 |
+|---|---|
+| 大圖、標題、詞曲 | `songs.json` |
+| 介紹與出處 | `song-intros.json` 的 `intro`、`introSources` |
+| MV 與發行 | `videos.json` 的 MV 日期、`song-intros.json` 的 `events`、`songs.json` 的 `firstRelease`、`releases.json` |
+| 她在直播聊到這首歌 | `song-intros.json` 的 `talks`。5 段以內一段一張卡，6 段起改用時間軸 |
+| 收在哪一張 | `releases.json` |
+| 演唱會光碟裡的位置 | `setlists.json` |
+| 專訪裡提到 | `song-intros.json` 的 `articles` |
 
 最省事的做法是複製同類的上一筆來改。改完跑 `npm run validate:content`：重複、對不到的歌曲、沒看過的分類、缺來源都會報 error，error 會擋部署。
 
@@ -22,10 +45,10 @@
 
 ## 一首歌（songs.json）
 
-- `slug`：英數小寫加連字號，不能重複。影片用它對應歌曲。
+- `slug`：英數小寫加連字號，不能重複。影片用它對應歌曲，也是單曲頁的網址，上線後不要改。`videos`、`shorts`、`history` 是別的頁面，不能用。
 - `role`：`title` 表題曲、`lead` 專輯主打、`cw`、`album` 專輯收錄曲、`digital` 配信單曲。
 - 收在單曲或專輯裡：填 `release`（發行的 slug）和 `track`。配信單曲兩個都不寫，它自己就是一次發行，不用再加到 `releases.json`。
-- `date` 是第一次發行的日子，查不到寫 `null`；`year` 一定要填。
+- `date` 是第一次發行的日子，查不到寫 `null`（長卷和單曲頁會改用 MV 公開的月份）；`year` 一定要填。
 - `lineup`：`all`、`unit`、`solo`、`joint`（三團合同）。小隊和個人曲要列 `members`。
 - `centers`：官方沒寫就 `[]` 加 `"centerStatus": "unverified"`，畫面會標「待查」。
 - `jurii`：`center`、`member`、`none`。
@@ -57,10 +80,10 @@
 
 每首歌剛好一筆，順序照 `songs.json`。少一首、多一首都會報 error。查不到的欄位留空（`null` 或 `[]`），畫面上那一塊就不出現。
 
-- `line`：一句話，放在歷程長卷。官方沒說這首歌在唱什麼就寫 `null`。
+- `line`：一句話，用在單曲頁的網頁描述（分享連結時看到的那句）。官方沒說這首歌在唱什麼就寫 `null`。
 - `intro`：一到兩段介紹。先講歌，再講 MV。用自己的話寫，不放歌詞，也不翻譯歌詞。
 - `introSources`：介紹的出處。優先用 Sony Music Labels 在 PR TIMES 的新聞稿，沒有才用 MV 的 YouTube 說明欄。粉絲站和維基百科不算。
-- `events`：`date`、`kind`、`text`、`url`。`kind` 有 `stage`（首次演出）、`tv`（電視）、`digital`（先行配信）。MV 公開、發行、收進專輯、光碟歌單**不要寫**，其他檔已經有了。
+- `events`：`date`、`kind`、`text`、`url`；官方頻道有那一場的影片，再加 `video`（`videos.json` 裡的 `id`），沒有就不寫，畫面會改放文字底圖。`kind` 有 `stage`（首次演出）、`tv`（電視）、`digital`（先行配信）。MV 公開、發行、收進專輯、光碟歌單**不要寫**，其他檔已經有了。
 - `articles`：有聊到這首歌的專訪，填 `articles.json` 的 `slug`。
 - `talks`：她在直播聊到這首歌的段落，格式見下。
 

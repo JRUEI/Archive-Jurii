@@ -1,0 +1,308 @@
+'use client';
+
+import { Suspense, useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { ArrowLeft, ArrowUpRight, ChevronDown, Play } from 'lucide-react';
+import { formatArticleDate } from '@/lib/articles-types';
+import type { SongPageData, SongSetlist, TimelineEntry } from '@/lib/song-pages-types';
+import { useQuery } from '@/lib/use-query';
+import { QuerySync } from './MediaPage';
+import { BrowsePage, MUTED, PROSE, RULE, SectionHeading, SOLID_BUTTON, TAG, TAG_ON_TINT, TEXT_BUTTON } from './PageParts';
+import SongPicture from './SongPicture';
+import SongTalks from './SongTalks';
+import { NeighborTile } from './SongTile';
+import { singers } from './SongCard';
+import { Editions } from './SongsIndex';
+import VideoPlayer, { PlayLink } from './VideoPlayer';
+
+const CARD = `rounded-2xl border bg-white dark:bg-zinc-900 ${RULE}`;
+const SOURCE_LINK = `inline-flex min-h-11 items-center gap-1 text-meta font-bold ${TAG_ON_TINT}`;
+
+function Section({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="mt-(--space-600) md:mt-(--space-800)">
+      <SectionHeading note={note} className="mb-4 md:mb-5">
+        {title}
+      </SectionHeading>
+      {children}
+    </section>
+  );
+}
+
+/* ---------- 開頭 ---------- */
+
+/** MV 大圖。桌機字壓在圖上，手機圖在上、字在下 */
+function Hero({ data, params }: { data: SongPageData; params: URLSearchParams }) {
+  const { song, places, released, centerCount } = data;
+  return (
+    <div className="relative">
+      <div className="relative aspect-video overflow-hidden bg-zinc-200 max-md:-mx-4 max-md:sm:-mx-6 md:aspect-2/1 md:rounded-2xl md:after:absolute md:after:inset-0 md:after:bg-linear-to-t md:after:from-black/90 md:after:via-black/35 md:after:via-45% md:after:to-transparent md:after:to-75% dark:bg-zinc-800">
+        {song.video && <SongPicture id={song.video.id} size="big" eager />}
+      </div>
+      <div className="max-md:pt-4 md:absolute md:inset-x-0 md:bottom-0 md:z-10 md:p-8 md:text-white">
+        {song.jurii === 'center' && (
+          <p className="mb-2 inline-block rounded-full bg-brand-brown px-3 py-0.5 text-meta font-bold text-brand-cream dark:bg-brand-tan dark:text-brand-ink">
+            {centerCount > 1 ? `珠里依第 ${centerCount} 次當 center` : '珠里依第一次當 center'}
+          </p>
+        )}
+        <h1 className="text-title text-balance break-keep wrap-anywhere">{song.title}</h1>
+        <div className="mt-2 text-body max-md:text-zinc-700 max-md:dark:text-zinc-300">
+          <p className="font-mono text-item tracking-tight tabular-nums">{released}</p>
+          {places.map((place) => (
+            <p key={place}>{place}</p>
+          ))}
+        </div>
+        {song.video && (
+          <PlayLink id={song.video.id} params={params} className={`${SOLID_BUTTON} mt-4 md:bg-white! md:text-brand-ink! md:hover:bg-brand-cream!`}>
+            <Play size={16} fill="currentColor" aria-hidden="true" />
+            {song.video.live ? '看現場版' : '看 MV'}
+          </PlayLink>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const sourceName = (url: string) => (url.includes('prtimes.jp') ? '官方新聞稿' : url.includes('youtube.com') ? 'MV 說明欄' : '官方網站');
+
+/** 介紹在左、詞曲在右。官方沒有介紹的歌只剩詞曲，改成橫著排 */
+function About({ data }: { data: SongPageData }) {
+  const { song, intro, introSources } = data;
+  const facts = [
+    ['演唱', singers(song)],
+    // 個人曲的 center 就是演唱的人
+    ['center', song.lineup === 'solo' ? undefined : song.centers.join('、') || '官方沒寫'],
+    ['珠里依', song.jurii === 'none' ? '沒有參加' : undefined],
+    ['作詞', song.credits.lyricist],
+    ['作曲', song.credits.composer],
+    ['編曲', song.credits.arranger],
+    ['編舞', data.choreographer],
+    ['MV 導演', data.mvDirector],
+    ['缺席', data.absence],
+  ].filter((fact): fact is [string, string] => Boolean(fact[1]));
+  const linkClass = `${TEXT_BUTTON} ${TAG_ON_TINT}`;
+  const hasIntro = intro.length > 0;
+  return (
+    <div className={`mt-6 grid gap-6 md:mt-8 ${hasIntro ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-(--space-600)' : ''}`}>
+      {hasIntro && (
+        <div>
+          {intro.map((paragraph) => (
+            <p key={paragraph} className={`max-w-[36em] not-first:mt-3 ${PROSE}`}>
+              {paragraph}
+            </p>
+          ))}
+          <p className="mt-1 flex flex-wrap items-center gap-x-4">
+            <span className={`text-meta ${MUTED}`}>出處</span>
+            {introSources.map((url) => (
+              <a key={url} href={url} target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>
+                {sourceName(url)}
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            ))}
+          </p>
+        </div>
+      )}
+      <div className={`px-5 py-4 ${CARD}`}>
+        <dl className={`text-meta leading-reading ${hasIntro ? 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-4' : 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 md:grid-cols-[repeat(3,auto_minmax(0,1fr))]'}`}>
+          {facts.map(([name, value]) => (
+            <div key={name} className="contents">
+              <dt className={MUTED}>{name}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {song.note && <p className={`mt-1 text-meta leading-reading ${MUTED}`}>{song.note}</p>}
+        {(song.longCount > 0 || song.shortCount > 0) && (
+          <div className="mt-1 -mb-2 -ml-3 flex flex-wrap">
+            {song.longCount > 0 && (
+              <Link href={`/songs/videos?song=${song.slug}`} prefetch={false} className={linkClass}>影片 {song.longCount} 支</Link>
+            )}
+            {song.shortCount > 0 && (
+              <Link href={`/songs/shorts?who=all&song=${song.slug}`} prefetch={false} className={linkClass}>Shorts {song.shortCount} 支</Link>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- MV 與發行 ---------- */
+
+/** 沒有畫面的事件用跟首頁一樣的底圖，寫上是什麼事 */
+function TimelinePicture({ entry }: { entry: TimelineEntry }) {
+  if (!entry.image) {
+    return (
+      <span className="flex aspect-video items-center justify-center rounded-[10px] bg-brand-tan/30 dark:bg-brand-brown/20">
+        <b className="text-item md:text-figure">{entry.label}</b>
+      </span>
+    );
+  }
+  const { id, frame, portrait } = entry.image;
+  return (
+    <span className="relative flex aspect-video justify-center overflow-hidden rounded-[10px] bg-brand-tan/30 dark:bg-brand-brown/20">
+      <span className={`relative block h-full overflow-hidden ${portrait ? 'aspect-9/16' : 'w-full'}`}>
+        <SongPicture id={id} frame={frame} size="card" />
+      </span>
+      {entry.play && (
+        <span aria-hidden="true" className="absolute right-2 bottom-2 inline-flex size-9 items-center justify-center rounded-full bg-black/80 text-white">
+          <Play size={16} fill="currentColor" />
+        </span>
+      )}
+    </span>
+  );
+}
+
+const TIMELINE_COLUMNS: Record<number, string> = { 1: 'md:grid-cols-2', 2: 'md:grid-cols-2', 3: 'md:grid-cols-3', 4: 'md:grid-cols-4', 5: 'md:grid-cols-3 lg:grid-cols-5' };
+
+function Timeline({ entries, params }: { entries: TimelineEntry[]; params: URLSearchParams }) {
+  return (
+    <ol className={`grid md:gap-x-4 md:gap-y-6 ${TIMELINE_COLUMNS[Math.min(entries.length, 5)]}`}>
+      {entries.map((entry) => (
+        <li key={`${entry.date} ${entry.text}`} className={`grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-x-3 max-md:border-b max-md:py-3 max-md:first:pt-0 max-md:last:border-b-0 md:block ${RULE}`}>
+          {entry.play ? (
+            <PlayLink id={entry.play} params={params} label={`播放：${entry.text}`} className="block rounded-[10px]">
+              <TimelinePicture entry={entry} />
+            </PlayLink>
+          ) : (
+            <TimelinePicture entry={entry} />
+          )}
+          <div className="min-w-0 md:mt-2.5">
+            <p className="font-mono text-body font-bold tracking-tight tabular-nums md:text-item">{entry.date}</p>
+            <p className="text-body">{entry.text}</p>
+            {entry.url && (
+              <a href={entry.url} target="_blank" rel="noopener noreferrer" aria-label={`${entry.text}（出處）`} className={`${SOURCE_LINK} max-md:-mb-2.5`}>
+                出處
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/* ---------- 演唱會光碟裡的位置 ---------- */
+
+/** 每一格是一首歌，亮的那格是這首的位置 */
+function Setlists({ setlists }: { setlists: SongSetlist[] }) {
+  return (
+    <ol className={`px-4 md:px-6 ${CARD}`}>
+      {setlists.map(({ date, title, total, orders }) => (
+        <li key={title} className={`grid items-center gap-x-6 gap-y-1.5 py-4 not-first:border-t md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)_11.5rem] ${RULE}`}>
+          <div>
+            <p className="text-body font-bold">{title}</p>
+            {date && <p className={`font-mono text-meta tracking-tight tabular-nums ${MUTED}`}>{date}</p>}
+          </div>
+          <div aria-hidden="true" className="flex h-9 items-end gap-[3px]">
+            {Array.from({ length: total }, (_, index) => (
+              <i key={index} className={`rounded-[2px] ${orders.includes(index + 1) ? 'h-9 flex-[1.8] bg-brand-yellow' : 'h-3 flex-1 bg-zinc-300 dark:bg-zinc-700'}`} />
+            ))}
+          </div>
+          <p className="text-meta tabular-nums md:text-right">
+            <b>第 {orders.join('、')} 首</b>
+            <span className={MUTED}>／共 {total} 首</span>
+          </p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** 先列幾場，其餘收起來 */
+const SETLISTS_SHOWN = 4;
+
+function SetlistSection({ setlists }: { setlists: SongSetlist[] }) {
+  const [all, setAll] = useState(false);
+  const more = setlists.length > SETLISTS_SHOWN + 1 && !all;
+  return (
+    <Section title="演唱會光碟裡的位置" note={`${setlists.length} 場`}>
+      <Setlists setlists={more ? setlists.slice(0, SETLISTS_SHOWN) : setlists} />
+      {more && (
+        <button type="button" onClick={() => setAll(true)} className={`${TEXT_BUTTON} mt-2 -ml-3`}>
+          列出全部 {setlists.length} 場
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
+      )}
+    </Section>
+  );
+}
+
+/* ---------- 專訪 ---------- */
+
+function Articles({ articles }: { articles: SongPageData['articles'] }) {
+  return (
+    <ul className="grid gap-4 md:grid-cols-2">
+      {articles.map((article) => (
+        <li key={article.slug} className={`relative p-5 md:last:odd:col-span-2 transition-colors hover:border-brand-yellow/55 dark:hover:border-brand-yellow/55 md:p-6 ${CARD}`}>
+          <p className="flex flex-wrap items-baseline gap-x-3 text-meta">
+            <b className={TAG}>{article.media}</b>
+            <span className={`font-mono tracking-tight tabular-nums ${MUTED}`}>{formatArticleDate(article.date)}</span>
+          </p>
+          <h3 className="mt-1 text-item">
+            <Link href={`/articles/${article.slug}`} prefetch={false} className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-brand-ochre">
+              {article.title}
+            </Link>
+          </h3>
+          <p className={`mt-1 max-w-[40em] ${PROSE}`}>{article.text}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ---------- 整頁 ---------- */
+
+/** 一首歌的介紹頁。有資料的區塊才出現 */
+export default function SongPage({ data }: { data: SongPageData }) {
+  const params = useQuery();
+  const { song, timeline, talks, release, setlists, articles, newer, older } = data;
+  return (
+    <BrowsePage>
+      <Suspense>
+        <QuerySync />
+      </Suspense>
+      <Link href="/songs/history" className={`${TEXT_BUTTON} -mt-3 -ml-3 mb-1`}>
+        <ArrowLeft size={16} aria-hidden="true" className="shrink-0" />
+        歷程
+      </Link>
+      <Hero data={data} params={params} />
+      <About data={data} />
+
+      {timeline.length > 0 && (
+        <Section title={song.video?.live || !song.video ? '演出與發行' : 'MV 與發行'}>
+          <Timeline entries={timeline} params={params} />
+        </Section>
+      )}
+      {talks.length > 0 && (
+        <Section title="她在直播聊到這首歌" note={`${new Set(talks.map((talk) => talk.episode)).size} 集・${talks.length} 段`}>
+          <SongTalks talks={talks} episodeDates={data.episodeDates} params={params} />
+        </Section>
+      )}
+      {release && (
+        <Section title="收在哪一張" note={`第 ${song.track} 首`}>
+          <h3 className="mb-3 text-item">
+            {release.label}《{release.title}》
+          </h3>
+          <Editions release={release} />
+        </Section>
+      )}
+      {setlists.length > 0 && <SetlistSection setlists={setlists} />}
+      {articles.length > 0 && (
+        <Section title="專訪裡提到" note={articles.length > 1 ? `${articles.length} 篇` : undefined}>
+          <Articles articles={articles} />
+        </Section>
+      )}
+
+      <Section title="前後一首">
+        <div className="grid grid-cols-2 gap-3 md:gap-4">
+          {newer ? <NeighborTile song={newer} label="← 較新" /> : <span />}
+          {older && <NeighborTile song={older} label="較舊 →" />}
+        </div>
+      </Section>
+
+      <VideoPlayer video={data.videos.find((video) => video.id === params.get('v'))} />
+    </BrowsePage>
+  );
+}

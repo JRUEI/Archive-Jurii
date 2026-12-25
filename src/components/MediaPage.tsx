@@ -7,14 +7,14 @@ import MediaTabs from './MediaTabs';
 import { BrowsePage, chipClass, MUTED } from './PageParts';
 
 /** 站內連結只換 ? 後面時不會重新掛載頁面，靠這裡通知 */
-function QuerySync() {
+export function QuerySync() {
   const params = useSearchParams();
   useEffect(restoreStashedQuery, []);
   useEffect(notifyQueryChange, [params]);
   return null;
 }
 
-/** 歌曲、影片、Shorts 三頁共用的外框：頁標題＋分頁列 */
+/** 歌曲、影片、Shorts、歷程四頁共用的外框：頁標題＋分頁列 */
 export default function MediaPage({ children }: { children: ReactNode }) {
   return (
     <BrowsePage>
