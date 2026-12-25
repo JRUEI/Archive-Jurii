@@ -9,7 +9,8 @@ import {
   writeStoredNumber,
   writeStoredString,
 } from '@/lib/client-state';
-import { extractYouTubeId, timeToSeconds } from '@/lib/format';
+import { clock, extractYouTubeId, timeToSeconds } from '@/lib/format';
+import { formatSeconds } from '@/lib/songs-types';
 import { scrollBehavior } from '@/lib/motion';
 import {
   buildSubtitleRows,
@@ -24,12 +25,14 @@ import SubtitleOverlay from './SubtitleOverlay';
 import SubtitleToolbar, { BAR_BTN, LABEL } from './SubtitleToolbar';
 import TranscriptList, { highlightText, sectionOfLines, type NumberedLine } from './TranscriptList';
 import { MUTED, TEXT_BUTTON } from './PageParts';
+import { SideToc } from './SectionToc';
+import TranscriptText from './TranscriptText';
 
 const GROUP_SIZE_STORAGE_KEY = 'jurii-transcript-group-size';
 const DEFAULT_GROUP_SIZE = 4;
 const GROUP_TIME_STORAGE_KEY = 'jurii-transcript-group-time';
 
-/** 站上的實心強調色，跟月曆翻頁鈕同一套 */
+/** 抽屜的釘選鈕與「回逐字稿」 */
 const SOLID_ACCENT =
   'bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink';
 /** 實心強調按鈕的 hover：只換底色，不放大。亮色主題變深、深色主題變亮，字的對比都夠 */
@@ -54,6 +57,7 @@ interface YouTubePlayerOptions {
   playerVars: Record<string, number>;
   events: {
     onReady: () => void;
+    onError: (event: { data: number }) => void;
     onStateChange: (event: { data: number }) => void;
   };
 }
@@ -68,8 +72,17 @@ declare global {
   }
 }
 
+/** 影片能不能在站內播：hidden＝沒有公開，blocked＝公開了但不准在別的網站播 */
+export type VideoState = 'ok' | 'hidden' | 'blocked';
+
+/** 播放器回報「找不到影片」「不准嵌入」的代碼 */
+const UNAVAILABLE_ERRORS = [100, 101, 150];
+
 export default function TranscriptMode({
   episode,
+  endSeconds,
+  videoState,
+  onVideoBlocked,
   active = true,
   onReturn,
   seekRequest,
@@ -77,16 +90,20 @@ export default function TranscriptMode({
   onShowListChange,
 }: {
   episode: EpisodeData;
+  endSeconds: number;
+  /** 不是 ok 就不載入播放器，逐字稿攤在頁面上 */
+  videoState: VideoState;
+  onVideoBlocked: () => void;
   /** 不在逐字稿分頁時為 false：整塊藏起來但不卸載（卸載會銷毀播放器、聲音就斷了），並在角落浮出「回逐字稿」鈕 */
   active?: boolean;
   onReturn?: () => void;
   /** 段落紀錄點時間碼丟過來的跳轉要求；n 每次遞增，同一秒連點也會再觸發 */
-  seekRequest?: { sec: number; n: number } | null;
+  seekRequest?: { sec: number; section: number; n: number } | null;
   /** 影片下方的完整逐字稿要不要顯示；狀態在上層，分頁列那顆「N 句」按鈕也會用到 */
   showList: boolean;
   onShowListChange: (on: boolean) => void;
 }) {
-  const videoId = extractYouTubeId(episode.youtubeUrl);
+  const videoId = videoState !== 'ok' ? null : extractYouTubeId(episode.youtubeUrl);
 
   const [activeIndex, setActiveIndex] = useState<number>(-1);
   // 跟不跟著播放走：頁面上的逐字稿與抽屜各記各的，使用者自己捲過就變 false
@@ -201,9 +218,9 @@ export default function TranscriptMode({
   // 從別的分頁切回來（頂端分頁鈕或角落的「回逐字稿」鈕）時，落在播放器與逐字稿：別的分頁捲得很深，回來頁面變短，視窗不一定剛好對到播放器
   const wasActive = useRef(active);
   useEffect(() => {
-    if (active && !wasActive.current) scrollToTheaterView();
+    if (active && !wasActive.current && videoId) scrollToTheaterView();
     wasActive.current = active;
-  }, [active, scrollToTheaterView]);
+  }, [active, videoId, scrollToTheaterView]);
 
   // 加上列序號。seconds 在 markdown.ts 就解析好了（含 0.1 秒小數），這裡不能拿 time 重算：time 是整秒，會把小數洗掉
   const parsedLines = useMemo(() => {
@@ -240,6 +257,11 @@ export default function TranscriptMode({
     [parsedLines],
   );
 
+  const onVideoBlockedRef = useRef(onVideoBlocked);
+  useEffect(() => {
+    onVideoBlockedRef.current = onVideoBlocked;
+  }, [onVideoBlocked]);
+
   const findActiveIndexRef = useRef(findActiveIndex);
   useEffect(() => {
     findActiveIndexRef.current = findActiveIndex;
@@ -266,14 +288,14 @@ export default function TranscriptMode({
 
   // 段落紀錄點時間碼：定位到播放器，已經在跑就直接跳＋播，還沒 ready 就等 onReady
   useEffect(() => {
-    if (!seekRequest) return;
+    if (!seekRequest || !videoId) return;
     scrollToTheaterView();
     if (playerReadyRef.current) {
       seekTo(seekRequest.sec, findActiveIndex(seekRequest.sec));
     } else {
       pendingSeekRef.current = seekRequest.sec;
     }
-  }, [seekRequest, seekTo, findActiveIndex, scrollToTheaterView]);
+  }, [seekRequest, videoId, seekTo, findActiveIndex, scrollToTheaterView]);
 
   // 相對目前進度前後跳（不改播放／暫停狀態）
   const skipBy = useCallback((delta: number) => {
@@ -420,6 +442,9 @@ export default function TranscriptMode({
                 if (idx !== -1) setActiveIndex(idx);
               }
             },
+            onError: event => {
+              if (isMounted && UNAVAILABLE_ERRORS.includes(event.data)) onVideoBlockedRef.current();
+            },
             onStateChange: event => {
               if (!isMounted) return;
               if (event.data === window.YT?.PlayerState.PLAYING) {
@@ -489,26 +514,44 @@ export default function TranscriptMode({
         .includes(kw);
     });
 
+  if (!videoId) {
+    return (
+      <div className={active ? '' : 'hidden'}>
+        <TranscriptText
+          lines={filteredLines}
+          sectionOf={sectionOf}
+          cards={cards}
+          endSeconds={endSeconds}
+          keyword={searchKeyword.trim()}
+          search={<SearchField value={searchKeyword} onChange={setSearchKeyword} placeholder="搜尋，例如：生誕祭" count={`${filteredLines.length} 句`} />}
+          video={videoState === 'ok' ? 'none' : videoState}
+          active={active}
+          jump={seekRequest}
+        />
+      </div>
+    );
+  }
+
+  const currentLine = parsedLines[activeIndex];
   const isSectionTab = drawerTab === 'sections';
   const pinned = pinnedCard !== null ? cards[pinnedCard] : undefined;
 
   return (
     <>
-    <div className={active ? 'w-full' : 'hidden'}>
-      {/* 劇院居中主容器 */}
+    <div className={active ? 'grid grid-cols-1 items-start gap-x-7 min-[68.75rem]:grid-cols-[minmax(0,864px)_minmax(0,1fr)]' : 'hidden'}>
+      {/* 左邊影片與逐字稿，右邊段落 */}
       {/* 有影片時整塊（播放器起算）至少撐到視窗高：捲到最底時影片剛好能貼在固定列正下方。
-          扣掉的是固定列（--header-h）＋7px 空隙＋EpisodeViewer 的 py-10 底距 40px；lvh 取最大視窗高，行動版網址列收起時也不會差一截 */}
-      <div className={`max-w-4xl mx-auto flex flex-col gap-(--space-150) ${videoId ? 'min-h-[calc(100lvh-var(--header-h)-47px)]' : ''}`}>
+          扣掉的是固定列（--header-h）＋7px 空隙＋頁面底距最少 64px；lvh 取最大視窗高，行動版網址列收起時也不會差一截 */}
+      <div className="flex min-h-[calc(100lvh-var(--header-h)-71px)] min-w-0 flex-col gap-(--space-150)">
 
         {/* 1. 居中 YouTube 播放器 (16:9)，底下接字幕設定列。
             字幕疊層預設關閉；開了也是 pointer-events-none，影片上的操作與時間軸都不受影響。
             疊層放在 YouTube 取代掉的那個 div 後面，React 往它前面插節點會找不到參照 */}
-        {videoId && (
           <div className="flex flex-col gap-(--space-150)">
             <div
               id="transcript-player-stage"
               ref={theaterRef}
-              className={`@container scroll-mt-[calc(var(--header-h)+15px)] relative w-full aspect-video bg-black rounded-2xl md:rounded-[20px] overflow-hidden [&:fullscreen]:rounded-none [&:fullscreen]:border-0 ${landscape ? 'stage-landscape' : ''}`}
+              className={`@container scroll-mt-[calc(var(--header-h)+15px)] relative aspect-video bg-black max-md:-mx-4 max-md:sm:-mx-6 md:rounded-2xl overflow-hidden [&:fullscreen]:rounded-none [&:fullscreen]:border-0 ${landscape ? 'stage-landscape' : ''}`}
             >
               <div id="transcript-yt-player" className="w-full h-full"></div>
               {subtitle.on && (
@@ -631,7 +674,6 @@ export default function TranscriptMode({
               </button>
             </SubtitleToolbar>
           </div>
-        )}
 
         {/* 2. 完整逐字稿：搜尋列＋有自己捲軸的清單，播放時跟著走 */}
         <div id="transcript-lines" className={`flex flex-col gap-1 scroll-mt-[calc(var(--header-h)+var(--space-150))] ${showList ? '' : 'hidden'}`}>
@@ -666,6 +708,21 @@ export default function TranscriptMode({
           </div>
         </div>
       </div>
+
+      {/* 點段落就從那裡開始播，影片播到哪一段就標哪一段 */}
+      <SideToc
+        className="max-[68.75rem]:hidden"
+        sections={cards}
+        endSeconds={endSeconds}
+        current={activeIndex >= 0 ? sectionOf[activeIndex] : undefined}
+        anchor="lines"
+        onOpen={(section) => {
+          const line = parsedLines[sectionOf.indexOf(section - 1)];
+          if (!line) return;
+          if (playerReadyRef.current) seekLine(line);
+          else pendingSeekRef.current = line.seconds;
+        }}
+      />
 
       {/* 5. 側邊抽屜 Backdrop 遮罩 */}
       {isDrawerOpen && (
@@ -736,12 +793,12 @@ export default function TranscriptMode({
           <div className="flex items-center gap-2.5 sm:gap-3">
             {/* 跟隨播放開關 */}
             {!isSectionTab && (
-              <label className="flex items-center gap-1.5 text-meta font-medium text-zinc-600 dark:text-zinc-300 cursor-pointer select-none">
+              <label className="flex min-h-11 items-center gap-1.5 text-meta font-medium text-zinc-600 dark:text-zinc-300 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={autoScroll}
                   onChange={e => setAutoScroll(e.target.checked)}
-                  className="w-3.5 h-3.5 rounded accent-brand-brown dark:accent-brand-tan bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700"
+                  className="size-4 rounded accent-brand-brown dark:accent-brand-tan bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700"
                 />
                 <span>跟隨播放</span>
               </label>
@@ -751,7 +808,8 @@ export default function TranscriptMode({
             <button
               type="button"
               onClick={() => setIsDrawerOpen(false)}
-              className="p-1.5 rounded-xl text-muted hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+              aria-label="關閉"
+              className="-mr-2 inline-flex size-11 items-center justify-center rounded-xl text-muted hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
               title="關閉抽屜 (Esc)"
             >
               <X size={18} />
@@ -883,9 +941,7 @@ export default function TranscriptMode({
         title="回到逐字稿與播放器"
       >
         <FileText size={14} className="shrink-0" />
-        {activeIndex >= 0 && (
-          <span className="font-mono tabular-nums">{parsedLines[activeIndex]?.time}</span>
-        )}
+        {currentLine && <span className="font-mono tabular-nums">{formatSeconds(Math.floor(currentLine.seconds))}</span>}
         <span>回逐字稿</span>
       </button>
     )}
@@ -971,7 +1027,7 @@ function DrawerSectionCard({
             title="影片跳到這一段開始的地方"
           >
             <Play size={10} className="fill-current" />
-            <span>{card.time}</span>
+            <span>{clock(card.time)}</span>
           </button>
         )}
         <button

@@ -1,9 +1,8 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
-/* 各頁共用的版面零件。頁寬只有兩種：
-   瀏覽頁（首頁、報導列表、跨篇總整、成員）內容寬 1104；閱讀頁（單集、專訪內頁）內容寬 864 */
+/* 各頁共用的版面零件，跟首頁同一套外觀。內容寬一律 1104 */
 
-/** 瀏覽頁外框。lg 以下內容最寬 896，跟站頂那一列同寬，左緣才會對齊 */
+/** 每一頁的外框。lg 以下內容最寬 896，跟站頂那一列同寬，左緣才會對齊 */
 export function BrowsePage({ children }: { children: ReactNode }) {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-16 md:pt-(--space-500) md:pb-20">
@@ -25,6 +24,15 @@ export const TAG = 'text-brand-ochre dark:text-brand-yellow';
 export const TAG_ON_TINT = 'text-brand-brown dark:text-brand-yellow';
 /** 唯一的底色塊，一頁最多用在一兩個重點上 */
 export const TINT = 'rounded-2xl bg-brand-yellow/8';
+/** 卡片：一集、一段、一篇、一張發行都用這個外框 */
+export const CARD = 'rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900';
+/** 整張可以點的卡片，滑過只換框線 */
+export const CARD_LINK = `relative transition-colors hover:border-brand-yellow/55 dark:hover:border-brand-yellow/55 ${CARD}`;
+/** 沒有畫面時墊在圖片位置的底色 */
+export const TILE = 'bg-brand-tan/30 dark:bg-brand-brown/20';
+/** 清單裡一列「時間 標題」這種小連結 */
+export const ROW_LINK =
+  'flex w-full cursor-pointer items-baseline gap-x-2.5 rounded-md px-1.5 py-1 text-left text-meta text-zinc-700 transition-colors hover:bg-brand-yellow/12 hover:text-foreground focus-visible:-outline-offset-2 aria-[current]:bg-brand-yellow/14 aria-[current]:font-bold aria-[current]:text-foreground dark:text-zinc-300 dark:hover:text-foreground dark:aria-[current]:text-foreground max-md:py-1.5';
 /** 內文裡的細分隔線 */
 export const RULE = 'border-zinc-200 dark:border-zinc-800';
 
@@ -33,7 +41,19 @@ export const TEXT_BUTTON =
   'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] px-3 text-meta font-bold whitespace-nowrap text-foreground cursor-pointer transition-colors hover:bg-brand-yellow/14';
 /** 實心按鈕，一個區塊最多一顆 */
 export const SOLID_BUTTON =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-meta font-bold whitespace-nowrap cursor-pointer transition-colors bg-brand-brown text-brand-cream hover:bg-brand-ink dark:bg-brand-tan dark:text-brand-ink dark:hover:bg-brand-cream disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-meta font-bold whitespace-nowrap cursor-pointer transition-colors bg-brand-tan text-brand-ink hover:bg-brand-cream disabled:cursor-not-allowed disabled:opacity-50';
+/** 外框按鈕，放在實心按鈕旁邊或自己一排 */
+export const OUTLINE_BUTTON =
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-zinc-200 px-5 text-meta font-bold whitespace-nowrap cursor-pointer transition-colors hover:border-brand-yellow dark:border-zinc-800 dark:hover:border-brand-yellow disabled:cursor-not-allowed disabled:opacity-50';
+
+/** 分頁列：細線貫穿內容寬度，選中的那顆用 -mb-px 讓金色底線壓在細線上 */
+export const TAB_ROW = 'flex gap-5 border-b border-zinc-200 md:gap-6 dark:border-zinc-800';
+/** 底線跟文字同寬；點擊範圍由 before 往左右各多 8px */
+export function tabClass(on: boolean) {
+  return `relative -mb-px inline-flex min-h-12 cursor-pointer items-center border-b-2 text-body whitespace-nowrap transition-colors before:absolute before:-inset-x-2 before:inset-y-0 ${
+    on ? 'border-brand-yellow font-bold text-foreground' : 'border-transparent font-medium text-muted hover:text-foreground'
+  }`;
+}
 
 /** 切換用的膠囊鈕：點擊範圍 44，看得見的底色由 before 畫，上下各縮 4px */
 export function chipClass(on: boolean) {
@@ -42,14 +62,42 @@ export function chipClass(on: boolean) {
   }`;
 }
 
-/** 區塊標題：金色直條＋標題＋灰色旁註 */
+/** 區塊標題＋灰色旁註 */
 export function SectionHeading({ children, note, className = '' }: { children: ReactNode; note?: ReactNode; className?: string }) {
   return (
-    // 標題跟旁註字級不同，文字走 baseline，色條另外置中
-    <h2 className={`text-section flex items-baseline gap-2.5 ${className}`}>
-      <span aria-hidden="true" className="h-6 w-1 shrink-0 self-center rounded-full bg-brand-yellow" />
+    <h2 className={`flex flex-wrap items-baseline gap-x-2.5 text-section ${className}`}>
       <span className="min-w-0">{children}</span>
       {note && <span className={`shrink-0 whitespace-nowrap text-meta font-normal ${MUTED}`}>{note}</span>}
     </h2>
+  );
+}
+
+/** 卡片左右兩欄、目錄上方的小標：粗體名稱＋灰色說明，底下一條細線 */
+export function SideHeading({ children, note, className = '' }: { children: ReactNode; note?: ReactNode; className?: string }) {
+  return (
+    <p className={`mb-2 border-b pb-2.5 text-meta tabular-nums ${RULE} ${MUTED} ${className}`}>
+      <b className="mr-2 text-foreground">{children}</b>
+      {note}
+    </p>
+  );
+}
+
+/** 切好詞的標題（lib/topics.ts 的 breakable）：只在詞與詞之間換行 */
+export function Words({ parts }: { parts: string[] }) {
+  return parts.map((part, index) => (
+    <Fragment key={index}>
+      {index > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ));
+}
+
+/** 內頁的頁首：左邊畫面，右邊日期、標題、按鈕。手機的畫面滿版放在最上面 */
+export function PageTop({ image, imageClass = '', children }: { image: ReactNode; imageClass?: string; children: ReactNode }) {
+  return (
+    <header className="md:grid md:grid-cols-[260px_minmax(0,1fr)] md:items-center md:gap-x-8 min-[68.75rem]:grid-cols-[320px_minmax(0,1fr)]">
+      <div className={`relative overflow-hidden max-md:-mx-4 max-md:mb-3.5 max-md:aspect-2/1 max-md:sm:-mx-6 md:aspect-video md:rounded-[10px] ${imageClass}`}>{image}</div>
+      <div className="min-w-0">{children}</div>
+    </header>
   );
 }

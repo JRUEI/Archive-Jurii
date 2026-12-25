@@ -1,3 +1,5 @@
+import { formatSeconds } from './songs-types';
+
 /** 時間碼（MM:SS 或 HH:MM:SS）轉秒數；空字串或格式不對回傳 0 */
 export function timeToSeconds(timeStr: string): number {
   if (!timeStr) return 0;
@@ -39,4 +41,23 @@ export function extractYouTubeId(url?: string): string | null {
     /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|(?:embed|v)\/))([a-zA-Z0-9_-]{11})/,
   );
   return match ? match[1] : null;
+}
+
+/** 段落時間碼照畫面上的寫法：00:29 → 0:29、76:11 → 1:16:11 */
+export function clock(time?: string) {
+  return formatSeconds(timeToSeconds(time ?? ''));
+}
+
+/** 段落照播出時間分成前半、後半，各自記著原本是第幾段（從 0 起算）。時間碼缺漏分不出來就對半切 */
+export function splitHalves<T extends { time?: string }>(sections: T[], endSeconds: number) {
+  const rows = sections.map((section, index) => ({ section, index }));
+  const late = rows.findIndex(({ section }) => timeToSeconds(section.time ?? '') >= endSeconds / 2);
+  const split = late > 0 ? late : Math.ceil(rows.length / 2);
+  return { first: rows.slice(0, split), second: rows.slice(split) };
+}
+
+/** 前半、後半各是幾點到幾點 */
+export function halfRange(half: 'first' | 'second', endSeconds: number) {
+  const middle = Math.floor(endSeconds / 2);
+  return half === 'first' ? `0:00–${formatSeconds(middle)}` : `${formatSeconds(middle)}–${formatSeconds(endSeconds)}`;
 }

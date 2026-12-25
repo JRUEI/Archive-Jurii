@@ -1,114 +1,45 @@
 'use client';
 
-import { EpisodeData, EpisodeCard } from '@/lib/markdown';
+import type { EpisodeCard, EpisodeData, EpisodeHead } from '@/lib/markdown';
 import { motion, useScroll } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFocusMode } from './FocusModeProvider';
 import { scrollBehavior } from '@/lib/motion';
-import { timeToSeconds } from '@/lib/format';
+import { clock, timeToSeconds } from '@/lib/format';
 import { useCurrentSection } from '@/lib/use-current-section';
-import { ChevronDown, List, Play } from 'lucide-react';
-import { MUTED, PROSE, RULE, TAG, TAG_ON_TINT } from './PageParts';
+import { Play } from 'lucide-react';
+import { CARD, MUTED, PROSE, RULE, TAG } from './PageParts';
+import SectionToc, { MobileToc, SectionHalf } from './SectionToc';
 
-type OpenSection = (section: number) => void;
-
-/** 段落目錄：時間＋標題。current 是目前讀到的那一段，沒傳就不標 */
-function SectionToc({ cards, current, onOpen, label, className }: { cards: EpisodeCard[]; current?: number; onOpen: OpenSection; label: string; className: string }) {
-  const boxRef = useRef<HTMLElement>(null);
-
-  // 目錄比視窗高時，把目前那一段捲到中間。只動目錄自己的捲軸，不用 scrollIntoView（會連整頁一起捲）
-  useEffect(() => {
-    const box = boxRef.current;
-    if (current === undefined || !box || box.scrollHeight <= box.clientHeight) return;
-    const row = box.querySelector<HTMLElement>('[aria-current]');
-    if (row) box.scrollTop = row.offsetTop - box.clientHeight / 2;
-  }, [current]);
-
-  const open = (event: MouseEvent, section: number) => {
-    // 要另開分頁的點法照瀏覽器原本的來
-    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-    event.preventDefault();
-    onOpen(section);
-  };
-
-  return (
-    <nav ref={boxRef} aria-label={label} className={className}>
-      {cards.map((card, index) => (
-        <a
-          key={index}
-          href={`#section-${index + 1}`}
-          onClick={(event) => open(event, index + 1)}
-          aria-current={index === current ? 'true' : undefined}
-          className="grid grid-cols-[auto_minmax(0,1fr)] gap-2 rounded-lg px-2 py-1.5 text-meta text-zinc-700 transition-colors hover:bg-brand-yellow/14 hover:text-foreground focus-visible:-outline-offset-2 aria-[current]:bg-brand-yellow/14 aria-[current]:text-foreground dark:text-zinc-300 dark:hover:text-foreground dark:aria-[current]:text-foreground"
-        >
-          <span className={`min-w-[5ch] font-mono tabular-nums ${MUTED}`}>{card.time}</span>
-          <span>{card.title}</span>
-        </a>
-      ))}
-    </nav>
-  );
+interface TextModeProps {
+  episode: EpisodeData;
+  head: EpisodeHead;
+  /** 影片看得到：時間碼是「從這裡開始播」；看不到就只是跳到那一段的逐字稿 */
+  canPlay: boolean;
+  onSeekSection?: (seconds: number) => void;
+  onOpenSection: (section: number) => void;
 }
 
-/** 手機的目錄：貼在站頂底下的一條，寫目前讀到哪一段，點開就是整份目錄 */
-function MobileToc({ cards, current, onOpen }: { cards: EpisodeCard[]; current: number; onOpen: OpenSection }) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const card = cards[current];
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setOpen(false);
-      buttonRef.current?.focus({ preventScroll: true });
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open]);
-
-  return (
-    // -mt 抵掉分頁列的下邊距，這一條才會貼著分頁列
-    <div ref={rootRef} className={`md:hidden sticky top-(--header-h) z-20 -mx-4 -mt-(--space-300) mb-(--space-400) border-b bg-background ${RULE}`}>
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        aria-label={`段落目錄，目前第 ${current + 1} 段：${card.title}`}
-        className="flex min-h-13 w-full items-center gap-2.5 px-4 text-left text-body font-bold focus-visible:-outline-offset-2"
-      >
-        <List size={16} aria-hidden="true" className="shrink-0" />
-        {card.time && <span className={`font-mono tabular-nums ${TAG}`}>{card.time}</span>}
-        <span className="min-w-0 flex-1 truncate">{card.title}</span>
-        <span className={`shrink-0 text-meta font-normal tabular-nums ${MUTED}`}>{current + 1} / {cards.length}</span>
-        <ChevronDown size={16} aria-hidden="true" className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
-      </button>
-      {open && (
-        <SectionToc
-          cards={cards}
-          current={current}
-          label="段落目錄"
-          onOpen={(section) => {
-            setOpen(false);
-            onOpen(section);
-          }}
-          className={`absolute inset-x-4 top-full mt-2 max-h-[60svh] overflow-y-auto overscroll-contain rounded-2xl border bg-white p-2 shadow-xl dark:bg-zinc-900 [&>a]:py-2.5 ${RULE}`}
-        />
-      )}
-    </div>
-  );
+/** 一段裡的一條：小標＋內文、一句原話，或只有內文。wide 是整列都給它 */
+function Line({ line, wide }: { line: string; wide: boolean }) {
+  const span = wide ? 'min-[68.75rem]:col-span-2' : '';
+  if (line.startsWith('QUOTE:')) {
+    return <blockquote className={`border-l-[3px] border-brand-yellow pl-3 min-[68.75rem]:col-span-2 ${PROSE}`}>{line.replace('QUOTE:', '')}</blockquote>;
+  }
+  const labelled = line.match(/^\*\s*\*\*(.*?)\*\*[：:]?\s*(.*)$/);
+  if (labelled) {
+    return (
+      <div className={span}>
+        <h4 className="text-body font-bold">{labelled[1]}</h4>
+        <p className={PROSE}>{labelled[2]}</p>
+      </div>
+    );
+  }
+  return <p className={`min-[68.75rem]:col-span-2 ${PROSE}`}>{line.replace(/^\*\s*/, '')}</p>;
 }
 
-function SectionBlock({ card, index, isFocusMode, onSeek }: { card: EpisodeCard, index: number, isFocusMode: boolean, onSeek?: (sec: number) => void }) {
+function SectionBlock({ card, index, isMain, isFocusMode, canPlay, onSeek }: { card: EpisodeCard; index: number; isMain: boolean; isFocusMode: boolean; canPlay: boolean; onSeek?: (seconds: number) => void }) {
   const ref = useRef<HTMLElement>(null);
   const [isActive, setIsActive] = useState(false);
 
@@ -124,21 +55,21 @@ function SectionBlock({ card, index, isFocusMode, onSeek }: { card: EpisodeCard,
   }, [isFocusMode]);
 
   // 發光特效：畫面中間那一段亮起來，其他變淡
-  const focusClass = !isFocusMode
-    ? ''
-    : isActive
-      ? '-mx-4 rounded-2xl bg-brand-yellow/8 px-4 pt-4 cursor-pointer md:-mx-5 md:px-5 shadow-[0_0_24px_rgba(201,162,39,0.18)]'
-      : 'opacity-40 cursor-pointer';
+  const focusClass = !isFocusMode ? '' : isActive ? 'cursor-pointer !border-brand-yellow/60 shadow-[0_0_24px_rgba(201,162,39,0.18)]' : 'opacity-40 cursor-pointer';
+  const time = clock(card.time);
+  // 單數條時，最後一條不要只佔半邊
+  const labels = card.content.filter((line) => /^\*\s*\*\*/.test(line));
+  const loner = labels.length % 2 ? labels.at(-1) : undefined;
 
   return (
     <section
       ref={ref}
       id={`section-${index + 1}`}
       // 手機頂端多一條目錄（52px），落點要再往下讓
-      className={`scroll-mt-[calc(var(--header-h)+68px)] md:scroll-mt-[calc(var(--header-h)+var(--space-300))] mb-8 border-b pb-8 last:mb-0 last:border-b-0 last:pb-0 md:mb-(--space-500) md:pb-(--space-500) transition-[opacity,background-color] duration-500 ease-out ${RULE} ${focusClass}`}
+      className={`scroll-mt-[calc(var(--header-h)+62px)] px-4 pt-3.5 pb-4.5 transition-[opacity,border-color] duration-500 ease-out md:scroll-mt-[calc(var(--header-h)+var(--space-200))] md:px-7 md:pt-5 md:pb-6 ${CARD} ${focusClass}`}
       onClick={() => isFocusMode && ref.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })}
     >
-      <div className={`flex min-h-8 items-center gap-3 text-meta ${TAG}`}>
+      <div className={`flex min-h-6 items-center gap-3 text-meta ${TAG}`}>
         {card.time && (onSeek ? (
           <button
             type="button"
@@ -146,77 +77,54 @@ function SectionBlock({ card, index, isFocusMode, onSeek }: { card: EpisodeCard,
               e.stopPropagation();
               onSeek(timeToSeconds(card.time ?? ''));
             }}
-            title="跳到逐字稿這一段，從這裡開始播"
-            aria-label={`${card.time}，跳到逐字稿這一段開始播`}
-            className={`-my-1.5 inline-flex min-h-11 items-center gap-1.5 font-mono tabular-nums cursor-pointer transition-colors hover:text-foreground ${MUTED}`}
+            title={canPlay ? '跳到逐字稿這一段，從這裡開始播' : '跳到逐字稿這一段'}
+            aria-label={canPlay ? `${time}，跳到逐字稿這一段開始播` : `${time}，看這一段的逐字稿`}
+            className={`-my-2.5 -ml-1 inline-flex min-h-11 items-center gap-1.5 px-1 font-mono tracking-tight tabular-nums cursor-pointer transition-colors hover:text-foreground ${MUTED}`}
           >
-            <Play size={12} fill="currentColor" aria-hidden="true" className="shrink-0" />
-            {card.time}
+            {canPlay && <Play size={12} fill="currentColor" aria-hidden="true" className="shrink-0" />}
+            {time}
           </button>
         ) : (
-          <span className={`font-mono tabular-nums ${MUTED}`}>{card.time}</span>
+          <span className={`font-mono tracking-tight tabular-nums ${MUTED}`}>{time}</span>
         ))}
         {card.tag && <span>{card.tag}</span>}
       </div>
-      <h3 className="text-item">{card.title}</h3>
+      <h3 className={`mt-1 ${isMain ? 'text-section' : 'text-item'}`}>{card.title}</h3>
+      {card.brief && <p className="mt-1.5 text-body leading-reading">{card.brief}</p>}
 
-      <div className="mt-(--space-200) grid grid-cols-1 gap-(--space-200)">
-        {card.content.map((line, lineIdx) => {
-          if (line.startsWith('QUOTE:')) {
-            return (
-              <blockquote key={lineIdx} className={`rounded-xl bg-brand-yellow/8 px-4 py-3 ${PROSE}`}>
-                {line.replace('QUOTE:', '')}
-              </blockquote>
-            );
-          }
-
-          const labelled = line.match(/^\*\s*\*\*(.*?)\*\*[：:]?\s*(.*)$/);
-          if (labelled) {
-            return (
-              // 左右兩欄行高不同，用 baseline 讓小標跟內文第一行對齊
-              <div key={lineIdx} className="grid gap-1 lg:grid-cols-[8rem_minmax(0,1fr)] lg:items-baseline lg:gap-(--space-300)">
-                <div className="text-body font-bold">{labelled[1]}</div>
-                <div className={PROSE}>{labelled[2]}</div>
-              </div>
-            );
-          }
-
-          return (
-            <p key={lineIdx} className={PROSE}>
-              {line.replace(/^\*\s*/, '')}
-            </p>
-          );
-        })}
-      </div>
+      {card.content.length > 0 && (
+        <div className={`mt-(--space-200) grid grid-cols-1 gap-x-8 gap-y-4 border-t pt-(--space-200) min-[68.75rem]:grid-cols-2 ${RULE}`}>
+          {card.content.map((line, lineIdx) => (
+            <Line key={lineIdx} line={line} wide={line === loner} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
 
-function LosslessText({ cards, onSeekSection, onOpenSection }: { cards: EpisodeCard[]; onSeekSection?: (sec: number) => void; onOpenSection: OpenSection }) {
+function LosslessText({ episode, head, canPlay, onSeekSection, onOpenSection }: TextModeProps) {
+  const { cards } = episode;
   const { scrollYProgress } = useScroll();
   const { isFocusMode } = useFocusMode();
   const current = Math.min(useCurrentSection(cards.map((_, index) => `section-${index + 1}`)), Math.max(0, cards.length - 1));
 
   if (cards.length === 0) return <p className={PROSE}>這一集還沒有段落紀錄。</p>;
 
+  const toc = { sections: cards, endSeconds: head.endSeconds, main: head.mainSections, current, onOpen: onOpenSection };
   return (
     <>
       <motion.div
         className="fixed top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-brand-yellow to-brand-brown origin-left z-[var(--z-toast)]"
         style={{ scaleX: scrollYProgress }}
       />
-      <div className="w-full md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:gap-(--space-500)">
-        <SectionToc
-          cards={cards}
-          current={current}
-          onOpen={onOpenSection}
-          label="段落目錄"
-          className="max-md:hidden sticky top-[calc(var(--header-h)+var(--space-300))] max-h-[calc(100svh-var(--header-h)-var(--space-600))] self-start overflow-y-auto [scrollbar-width:thin]"
-        />
-        <MobileToc cards={cards} current={current} onOpen={onOpenSection} />
-        <div className="min-w-0">
+      <div className="md:grid md:grid-cols-[220px_minmax(0,1fr)] md:gap-x-6 min-[68.75rem]:grid-cols-[272px_minmax(0,1fr)] min-[68.75rem]:gap-x-8">
+        <SectionToc className="max-md:hidden md:-ml-1.5" {...toc} />
+        {/* -mt 抵掉分頁列的下邊距，這一條才會貼著分頁列 */}
+        <MobileToc className="-mt-(--space-300) mb-3 md:hidden" {...toc} />
+        <div className="grid min-w-0 grid-cols-1 gap-2.5 md:gap-3">
           {cards.map((card, idx) => (
-            <SectionBlock key={idx} card={card} index={idx} isFocusMode={isFocusMode} onSeek={onSeekSection} />
+            <SectionBlock key={idx} card={card} index={idx} isMain={head.mainSections.includes(idx)} isFocusMode={isFocusMode} canPlay={canPlay} onSeek={onSeekSection} />
           ))}
         </div>
       </div>
@@ -224,29 +132,24 @@ function LosslessText({ cards, onSeekSection, onOpenSection }: { cards: EpisodeC
   );
 }
 
-export default function TextMode({ episode, isLossless, onSeekSection, onOpenSection }: { episode: EpisodeData, isLossless: boolean, onSeekSection?: (sec: number) => void, onOpenSection: OpenSection }) {
-  if (isLossless) return <LosslessText cards={episode.cards} onSeekSection={onSeekSection} onOpenSection={onOpenSection} />;
-
+/** 精簡總結：中間總結，左右是前半、後半的段落。窄一點時段落移到下面，還是左右兩欄 */
+function SummaryText({ episode, head, onOpenSection }: TextModeProps) {
+  const toc = { sections: episode.cards, endSeconds: head.endSeconds, main: head.mainSections, onOpen: onOpenSection };
   return (
-    <div className="w-full grid gap-10 md:grid-cols-[minmax(0,1fr)_15rem] md:gap-(--space-600)">
-      <div className="grid grid-cols-1 content-start gap-(--space-300)">
+    <div className="grid grid-cols-1 items-start gap-7 md:grid-cols-2 md:gap-x-9 min-[68.75rem]:grid-cols-[minmax(0,1fr)_500px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 md:col-span-2 md:mx-auto md:max-w-[640px] min-[68.75rem]:col-span-1 min-[68.75rem]:col-start-2 min-[68.75rem]:row-start-1">
         {episode.summary.map((item, idx) => (
-          <div key={idx} className={PROSE}>
+          <div key={idx} className={`${PROSE} first:text-foreground dark:first:text-foreground`}>
             <ReactMarkdown>{item}</ReactMarkdown>
           </div>
         ))}
       </div>
-      {episode.cards.length > 0 && (
-        <aside className="md:sticky md:top-[calc(var(--header-h)+var(--space-300))] md:self-start">
-          <h2 className={`mb-2 text-meta font-bold ${TAG_ON_TINT}`}>這一集的 {episode.cards.length} 段</h2>
-          <SectionToc
-            cards={episode.cards}
-            onOpen={onOpenSection}
-            label="段落目錄"
-            className="-mx-2 max-md:[&>a]:py-2.5 md:max-h-[calc(100svh-var(--header-h)-5rem)] md:overflow-y-auto [scrollbar-width:thin]"
-          />
-        </aside>
-      )}
+      <SectionHalf half="first" className="min-[68.75rem]:col-start-1 min-[68.75rem]:row-start-1" {...toc} />
+      <SectionHalf half="second" className="min-[68.75rem]:col-start-3 min-[68.75rem]:row-start-1" {...toc} />
     </div>
   );
+}
+
+export default function TextMode({ isLossless, ...props }: TextModeProps & { isLossless: boolean }) {
+  return isLossless ? <LosslessText {...props} /> : <SummaryText {...props} />;
 }

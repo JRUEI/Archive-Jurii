@@ -190,7 +190,8 @@ export function breakable(text: string): string[] {
     const last = parts.at(-1);
     const glued =
       last !== undefined &&
-      (/^[的了是著過與和，、。；：！？）」》〉…～ー・／\s]/.test(segment) ||
+      ((/珠里$/.test(last) && segment === '依') ||
+        /^[的了是著過與和，、。；：！？）」》〉…～ー・／\s]/.test(segment) ||
         /[「《〈（]$/.test(last) ||
         (/[ァ-ヶー]$/.test(last) && /^[ァ-ヶー様]/.test(segment)) ||
         (/[0-9A-Za-z]$/.test(last) && /^[0-9A-Za-z.'-]/.test(segment)));
