@@ -67,7 +67,6 @@ export interface EpisodeListItem {
   sections: EpisodeSection[];
   /** 列表上直接看得到的 2～3 個話題，從段落標題挑出來的（規則見 topics.ts） */
   topics: string[];
-  lineCount: number;
   guest?: string;
   youtubeUrl?: string;
   /** 講話密度：每格逐字稿的字數，換成 0–9 一個字元，沒有逐字稿就沒有 */
@@ -263,7 +262,6 @@ export function getAllEpisodeListItems(): EpisodeListItem[] {
         bar: wave && time ? barOf(timeToSeconds(time)) : undefined,
       })),
       topics: pickTopics(episode.cards),
-      lineCount: transcript.length,
       guest: episode.guest,
       youtubeUrl: episode.youtubeUrl,
       wave,
