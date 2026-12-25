@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getArticleGroups } from '@/lib/articles';
-import ArticlesIndexClient from '@/components/ArticlesIndexClient';
+import ArticlesIndex from '@/components/ArticlesIndex';
 
 export const metadata: Metadata = {
   title: '報導・訪談 — 逢田珠里依｜SHOWROOM',
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 
 export default function ArticlesPage() {
   const groups = getArticleGroups();
-  return <ArticlesIndexClient groups={groups} />;
+  return <ArticlesIndex groups={groups} />;
 }
