@@ -1,14 +1,13 @@
 'use client';
 
-import { Fragment, memo, useEffect, useRef, useState } from 'react';
+import { Fragment, memo, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import { clock, formatDuration, halfRange, parseDate, splitHalves, weekdayOf } from '@/lib/format';
 import type { EpisodeListItem, EpisodeSection } from '@/lib/markdown';
-import { jumpTo } from '@/lib/jump';
-import { useCurrentSection } from '@/lib/use-current-section';
 import EpisodeThumb from './EpisodeThumb';
-import { chipClass, MUTED, RULE, SideHeading, TAG, Words } from './PageParts';
+import JumpNav from './JumpNav';
+import { MUTED, RULE, SideHeading, TAG, Words } from './PageParts';
 
 export type MonthGroup = {
   key: string;
@@ -186,40 +185,6 @@ const EpisodeRow = memo(function EpisodeRow({ episode, isLastViewed }: { episode
   );
 });
 
-/** 跳到月份：捲動時固定在上緣，標出目前看到哪個月。手機蓋過站頂那一列，不多佔一截高度 */
-function MonthNav({ groups }: { groups: MonthGroup[] }) {
-  const navRef = useRef<HTMLElement>(null);
-  const current = useCurrentSection(groups.map((group) => `month-${group.key}`), 240);
-
-  // 月份多到要橫向滑時，把目前的月份帶到中間
-  useEffect(() => {
-    const nav = navRef.current;
-    const chip = nav?.children[current] as HTMLElement | undefined;
-    if (nav && chip) nav.scrollLeft = chip.offsetLeft - (nav.clientWidth - chip.clientWidth) / 2;
-  }, [current]);
-
-  return (
-    <nav
-      ref={navRef}
-      aria-label="跳到月份"
-      className="sticky top-0 z-[calc(var(--z-sticky)+1)] flex gap-1 overflow-x-auto bg-background py-1 [scrollbar-width:none] max-md:-mx-6 max-md:px-3 md:top-(--header-h) md:z-10 md:-ml-3.5 md:py-2"
-    >
-      {groups.map((group, index) => (
-        <a
-          key={group.key}
-          href={`#month-${group.key}`}
-          onClick={(event) => jumpTo(event, `month-${group.key}`)}
-          aria-current={index === current ? 'true' : undefined}
-          className={chipClass(index === current)}
-        >
-          {group.year === groups[0].year ? '' : `${group.year} 年 `}
-          {group.month} 月
-        </a>
-      ))}
-    </nav>
-  );
-}
-
 /** 全部紀錄：依月份分組，每月最新一集放大，其他一集一列 */
 export default function EpisodeArchive({ groups, total, lastViewedId }: { groups: MonthGroup[]; total: number; lastViewedId: string | null }) {
   return (
@@ -229,7 +194,11 @@ export default function EpisodeArchive({ groups, total, lastViewedId }: { groups
         全部紀錄
         <span className={`text-body font-normal ${MUTED}`}>共 {total} 回</span>
       </h2>
-      <MonthNav groups={groups} />
+      <JumpNav
+        label="跳到月份"
+        className="max-md:-mx-6 max-md:px-3"
+        items={groups.map(({ key, year, month }) => ({ id: `month-${key}`, label: `${year === groups[0].year ? '' : `${year} 年 `}${month} 月` }))}
+      />
 
       {groups.map((group) => (
         <section key={group.key} id={`month-${group.key}`} tabIndex={-1} className="scroll-mt-16 outline-none pt-2.5 not-first-of-type:mt-7 md:scroll-mt-[calc(var(--header-h)+60px)] md:pt-4 md:not-first-of-type:mt-9">
