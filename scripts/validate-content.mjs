@@ -12,6 +12,7 @@ const dossiersDirectory = path.join(projectRoot, "content", "dossiers");
 const membersPath = path.join(projectRoot, "content", "members.json");
 const thumbsDirectory = path.join(projectRoot, "public", "episode-thumbs");
 const contentDirectory = path.join(projectRoot, "content");
+const songAnalysisDirectory = path.join(projectRoot, "content", "song-analysis");
 const strict = process.argv.includes("--strict");
 const EPISODE_ID_RE = /^\d{6}(?:-[2-9]\d*)?$/;
 // 逐字稿單列口語字數上限（不含 [音效] 標記），斷句規則見 docs/episode-workflow.md
@@ -953,6 +954,207 @@ function validateSongIntros() {
   return { intros: seenIntros.size, events, talks };
 }
 
+/** 公開單曲賞析檔（content/song-analysis/*.json）：禁止任何歌詞或翻譯欄位，並驗證時間軸、來源與能量雜湊 */
+const FORBIDDEN_LYRIC_KEYS = new Set([
+  "lyrics",
+  "lyric",
+  "privateLyrics",
+  "translation",
+  "translations",
+  "subtitles",
+  "lines",
+  "ja",
+  "jp",
+  "zh",
+  "zhHant",
+  "jaSource",
+  "zhSource",
+]);
+const ANALYSIS_BASIS = new Set(["measured", "source", "estimated"]);
+const ANALYSIS_SOURCE_KINDS = new Set(["official", "chart", "ai-analysis", "audio-analysis", "user"]);
+
+function computeEnergyPointsHash(points) {
+  const text = points.map((p) => `${Math.floor(p[0] * 100 + 0.5)},${Math.floor(p[1] * 10 + 0.5)}`).join(";");
+  let x = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) {
+    x = Math.imul(x ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  }
+  return x.toString(16).padStart(8, "0");
+}
+
+function findForbiddenKeys(value, prefix = "", hits = []) {
+  if (!value || typeof value !== "object") return hits;
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => findForbiddenKeys(item, `${prefix}[${index}]`, hits));
+    return hits;
+  }
+  for (const [key, nested] of Object.entries(value)) {
+    const at = prefix ? `${prefix}.${key}` : key;
+    if (FORBIDDEN_LYRIC_KEYS.has(key)) hits.push(at);
+    findForbiddenKeys(nested, at, hits);
+  }
+  return hits;
+}
+
+function checkAnalysisSource(label, src) {
+  if (!src || typeof src !== "object" || Array.isArray(src)) {
+    report(errors, label, "缺少 source 來源物件");
+    return;
+  }
+  if (!ANALYSIS_SOURCE_KINDS.has(src.kind)) {
+    report(errors, label, `source.kind 不合法：${src.kind}`);
+  }
+  if (!isText(src.label)) {
+    report(errors, label, "source.label 不能是空的");
+  }
+  if (["official", "chart", "ai-analysis"].includes(src.kind) && !isWebUrl(src.url)) {
+    report(errors, label, `source.kind 為 ${src.kind} 時必須附 https 網址（source.url）`);
+  }
+}
+
+function validateSongAnalysis() {
+  if (!fs.existsSync(songAnalysisDirectory)) return 0;
+  const files = fs.readdirSync(songAnalysisDirectory).filter((f) => f.endsWith(".json")).sort();
+  if (!files.length) return 0;
+
+  const songsList = Array.isArray(readJson("songs")) ? readJson("songs") : [];
+  const songBySlug = new Map(songsList.map((s) => [s?.slug, s]));
+  const videosList = Array.isArray(readJson("videos")) ? readJson("videos") : [];
+  const videoById = new Map(videosList.map((v) => [v?.id, v]));
+
+  for (const file of files) {
+    const relativePath = `content/song-analysis/${file}`;
+    const expectedSlug = file.replace(/\.json$/, "");
+    let doc;
+    try {
+      doc = JSON.parse(fs.readFileSync(path.join(songAnalysisDirectory, file), "utf8"));
+    } catch (error) {
+      report(errors, relativePath, `JSON 無法解析：${error.message}`);
+      continue;
+    }
+    if (!doc || typeof doc !== "object" || Array.isArray(doc)) {
+      report(errors, relativePath, "根層必須是物件");
+      continue;
+    }
+
+    // 1. 嚴格禁止任何歌詞／翻譯欄位出現在公開賞析檔
+    const forbidden = findForbiddenKeys(doc);
+    if (forbidden.length) {
+      report(errors, relativePath, `公開賞析檔禁止包含歌詞或翻譯欄位：${forbidden.join("、")}`);
+    }
+
+    checkFields(relativePath, doc, ["slug", "videoId", "durationSec", "offsetSec", "analysis", "sections", "chords"]);
+    if (doc.slug !== expectedSlug) {
+      report(errors, relativePath, `slug（${doc.slug}）與檔名（${expectedSlug}）不符`);
+    }
+    const song = songBySlug.get(doc.slug);
+    if (!song) {
+      report(errors, relativePath, `slug「${doc.slug}」不在 content/songs.json`);
+    } else {
+      const mvId = typeof song.mv === "string" ? song.mv.match(/^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/)?.[1] : undefined;
+      if (!mvId) {
+        report(errors, relativePath, `歌曲「${doc.slug}」沒有純 MV，不可綁定賞析資料`);
+      } else if (doc.videoId !== mvId) {
+        report(errors, relativePath, `videoId（${doc.videoId}）與歌曲純 MV（${mvId}）不符`);
+      }
+      const video = videoById.get(doc.videoId);
+      if (video && (video.short || video.type === "live")) {
+        report(errors, relativePath, `videoId（${doc.videoId}）不是純 MV，不可混用 live 或 Shorts`);
+      }
+    }
+
+    if (typeof doc.durationSec !== "number" || !Number.isFinite(doc.durationSec) || doc.durationSec <= 0) {
+      report(errors, relativePath, "durationSec 必須是正數");
+    }
+    if (typeof doc.offsetSec !== "number" || !Number.isFinite(doc.offsetSec)) {
+      report(errors, relativePath, "offsetSec 必須是數字");
+    }
+
+    // 2. 段落驗證
+    if (doc.sections !== undefined) {
+      const sLabel = `${relativePath}.sections`;
+      if (!doc.sections || typeof doc.sections !== "object") {
+        report(errors, sLabel, "sections 必須是物件");
+      } else {
+        if (!ANALYSIS_BASIS.has(doc.sections.basis)) {
+          report(errors, sLabel, `basis 必須是 measured、source 或 estimated：${doc.sections.basis}`);
+        }
+        checkAnalysisSource(sLabel, doc.sections.source);
+        if (!Array.isArray(doc.sections.items) || !doc.sections.items.length) {
+          report(errors, sLabel, "sections.items 不可為空");
+        } else {
+          doc.sections.items.forEach((sec, idx) => {
+            const at = `${sLabel}.items[${idx}]`;
+            if (!isText(sec?.label)) report(errors, at, "缺少 label");
+            if (typeof sec?.start !== "number" || typeof sec?.end !== "number" || !Number.isFinite(sec.start) || !Number.isFinite(sec.end)) {
+              report(errors, at, "start 與 end 必須是數字");
+            } else {
+              if (sec.start < 0 || sec.end <= sec.start) report(errors, at, `時間範圍無效：${sec.start}–${sec.end}`);
+              if (typeof doc.durationSec === "number" && sec.end > doc.durationSec + 1) {
+                report(errors, at, `end（${sec.end}）超出 durationSec（${doc.durationSec}）`);
+              }
+              if (idx > 0 && sec.start < doc.sections.items[idx - 1].end - 0.02) {
+                report(errors, at, `與前一段重疊（${sec.start} < ${doc.sections.items[idx - 1].end}）`);
+              }
+            }
+          });
+        }
+      }
+    }
+
+    // 3. 和弦驗證
+    if (doc.chords !== undefined && doc.chords !== null) {
+      const cLabel = `${relativePath}.chords`;
+      const c = doc.chords;
+      if (typeof c !== "object" || Array.isArray(c)) {
+        report(errors, cLabel, "chords 必須是物件");
+      } else {
+        if (c.tool !== "build_chords.py") report(errors, cLabel, "和弦資料必須由 build_chords.py 產出（tool: \"build_chords.py\"）");
+        if (typeof c.bpm !== "number" || c.bpm < 30 || c.bpm > 300) report(errors, cLabel, `bpm 不合理：${c.bpm}`);
+        if (!ANALYSIS_BASIS.has(c.bpmBasis)) report(errors, cLabel, `bpmBasis 不合法：${c.bpmBasis}`);
+        if (!Number.isInteger(c.beatsPerBar) || c.beatsPerBar < 1 || c.beatsPerBar > 12) report(errors, cLabel, `beatsPerBar 不合法：${c.beatsPerBar}`);
+        if (typeof c.pickupSec !== "number" || !Number.isFinite(c.pickupSec)) report(errors, cLabel, "pickupSec 必須是數字");
+        checkAnalysisSource(cLabel, c.source);
+        if (!Array.isArray(c.items) || !c.items.length) {
+          report(errors, cLabel, "chords.items 不可為空");
+        } else {
+          let prevStart = -1;
+          c.items.forEach((item, idx) => {
+            const at = `${cLabel}.items[${idx}]`;
+            if (!isText(item?.chord) || typeof item.start !== "number" || typeof item.end !== "number") {
+              report(errors, at, "缺少 chord、start 或 end");
+              return;
+            }
+            if (item.start < 0 || item.end <= item.start || item.start <= prevStart) {
+              report(errors, at, `和弦時間順序或範圍無效：${item.start}–${item.end}`);
+            }
+            if (typeof doc.durationSec === "number" && item.start > doc.durationSec) {
+              report(errors, at, `start（${item.start}）超出 durationSec（${doc.durationSec}）`);
+            }
+            prevStart = item.start;
+          });
+        }
+      }
+    }
+
+    // 4. 能量曲線驗證（有能量曲線時必須通過 analyze_audio.py 來源與 pointsHash 檢核）
+    if (doc.analysis?.energy) {
+      const eLabel = `${relativePath}.analysis.energy`;
+      const e = doc.analysis.energy;
+      const s = e?.source;
+      if (!s || s.tool !== "analyze_audio.py" || s.coverage !== "full" || !isText(s.file) || !(s.durationSec > 0) || !isText(s.method) || !isText(s.normalization)) {
+        report(errors, eLabel, "能量曲線缺少完整的 analyze_audio.py 實測來源（必須為完整音檔 coverage: \"full\"）");
+      } else if (!Array.isArray(e.points) || e.points.length < 2 || !e.points.every((p) => Array.isArray(p) && typeof p[0] === "number" && typeof p[1] === "number")) {
+        report(errors, eLabel, "energy.points 格式不完整");
+      } else if (computeEnergyPointsHash(e.points) !== s.pointsHash) {
+        report(errors, eLabel, "energy.points 與 source.pointsHash 不符，請重新以 analyze_audio.py 量測");
+      }
+    }
+  }
+
+  return files.length;
+}
+
 let episodeFiles = [];
 if (!fs.existsSync(episodesDirectory)) {
   report(errors, "content/episodes", "資料夾不存在");
@@ -998,6 +1200,7 @@ const articleCount = validateArticles();
 const memberCount = validateMembers();
 const media = validateSongsAndVideos();
 const intros = validateSongIntros();
+const analysisCount = validateSongAnalysis();
 
 for (const warning of warnings) console.warn(`WARN  ${warning}`);
 for (const error of errors) console.error(`ERROR ${error}`);
@@ -1005,7 +1208,7 @@ for (const error of errors) console.error(`ERROR ${error}`);
 const failed = errors.length > 0 || (strict && warnings.length > 0);
 const result = failed ? "failed" : "passed";
 console.log(
-  `Content validation ${result}: ${episodeFiles.length} episodes, ${transcriptLines} transcript lines, ${articleCount} articles, ${memberCount} members, ${media.songs} songs, ${media.releases} releases, ${media.videos} videos, ${intros.intros} song intros (${intros.events} events, ${intros.talks} talks), ${errors.length} errors, ${warnings.length} warnings.`,
+  `Content validation ${result}: ${episodeFiles.length} episodes, ${transcriptLines} transcript lines, ${articleCount} articles, ${memberCount} members, ${media.songs} songs, ${media.releases} releases, ${media.videos} videos, ${intros.intros} song intros (${intros.events} events, ${intros.talks} talks), ${analysisCount} song analysis, ${errors.length} errors, ${warnings.length} warnings.`,
 );
 if (strict && warnings.length) {
   console.error("Strict mode treats warnings as errors.");
