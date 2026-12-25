@@ -2,12 +2,12 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { EpisodeData, EpisodeCard } from '@/lib/markdown';
-import { ChevronLeft, ChevronRight, Download, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, LoaderCircle, Maximize, Play } from 'lucide-react';
 import { timeToSeconds } from '@/lib/format';
 import ReactMarkdown from 'react-markdown';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTheme } from 'next-themes';
-
+import { MUTED, SOLID_BUTTON, TAG, TEXT_BUTTON } from './PageParts';
 
 interface PaginatedCard {
   tag: string;
@@ -577,7 +577,20 @@ export default function CardMode({ episode, isLossless, onSeekSection }: { episo
   const currentCard = cardsToRender[currentIndex] || cardsToRender[0];
   const isDark = theme === 'dark';
 
-  const [isDownloadOpen, setIsDownloadOpen] = useState(false);
+  const total = cardsToRender.length;
+  const position = Math.min(currentIndex + 1, total);
+
+  // 換卡時清單跟著捲到那一列。只動清單自己的捲軸，不碰整頁
+  const listRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>('[aria-current]');
+    if (!list || !row) return;
+    const above = row.offsetTop - list.scrollTop;
+    if (above < 0 || above + row.offsetHeight > list.clientHeight) {
+      list.scrollTop = row.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
+    }
+  }, [currentIndex]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -645,6 +658,13 @@ export default function CardMode({ episode, isLossless, onSeekSection }: { episo
     return () => previous?.focus?.();
   }, [isFullscreen]);
 
+
+  const enlargeButton = (
+    <button type="button" onClick={() => setIsFullscreen(true)} className={TEXT_BUTTON} aria-label="放大全螢幕" title="放大全螢幕檢視">
+      <Maximize size={16} aria-hidden="true" className="shrink-0" />
+      放大
+    </button>
+  );
 
   return (
     <>
@@ -739,45 +759,13 @@ export default function CardMode({ episode, isLossless, onSeekSection }: { episo
         )}
       </AnimatePresence>
 
-      <div className="flex flex-col items-center w-full max-w-lg">
-
-        {/* Controls */}
-        <div className="w-full flex items-center mb-4 px-2">
-          {/* 左右兩格 flex-1 等寬，中間的張數徽章才會真的置中；左格放「跳到逐字稿這一段」 */}
-          <div className="flex-1 flex justify-start">
-            {onSeekSection && currentCard?.time && (
-              <button
-                type="button"
-                onClick={() => onSeekSection(timeToSeconds(currentCard.time ?? ''))}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full font-bold font-mono tabular-nums text-meta transition-all shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 hover:border-zinc-400 dark:hover:border-zinc-500 active:scale-95"
-                aria-label={`跳到逐字稿 ${currentCard.time}，從這一段開始播`}
-                title="跳到逐字稿這一段，從這裡開始播"
-              >
-                <Play size={12} fill="currentColor" className="shrink-0" />
-                <span>{currentCard.time}</span>
-              </button>
-            )}
-          </div>
-          <div className="shrink-0 text-zinc-500 dark:text-zinc-400 font-bold bg-zinc-100 dark:bg-zinc-900 px-4 py-1.5 rounded-full text-meta border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm tracking-wider">
-            {Math.min(currentIndex + 1, cardsToRender.length)} / {cardsToRender.length}
-          </div>
-          <div className="flex-1 flex justify-end">
-            <button
-              onClick={() => setIsFullscreen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full font-bold text-meta transition-all shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 hover:border-zinc-400 dark:hover:border-zinc-500 active:scale-95"
-              aria-label="放大全螢幕"
-              title="放大全螢幕檢視"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
-              <span>放大</span>
-            </button>
-          </div>
-        </div>
+      {/* 左邊固定大小的圖卡，右邊換卡、清單與下載；手機由上往下排 */}
+      <div className="grid w-full grid-cols-1 gap-(--space-200) md:grid-cols-[315px_minmax(0,1fr)] md:gap-10">
 
         {/* The viewport container that scales down the 1080x1920 card */}
         <div
           ref={containerRef}
-          className="relative isolate w-full aspect-[9/16] box-content bg-zinc-950 dark:bg-zinc-950 rounded-xl sm:rounded-3xl shadow-2xl border-4 border-zinc-800 dark:border-zinc-800 overflow-hidden flex items-center justify-center select-none group"
+          className="group relative isolate mx-auto w-full max-w-[326px] self-start aspect-[9/16] overflow-hidden rounded-[20px] bg-zinc-950 ring-1 ring-zinc-200 dark:ring-zinc-800 select-none"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEndAction}
@@ -819,6 +807,94 @@ export default function CardMode({ episode, isLossless, onSeekSection }: { episo
           </div>
         </div>
 
+        <div className="min-w-0">
+          {total > 1 && (
+            <>
+              <div className="flex items-center gap-1">
+                <div className="-ml-3 flex items-center">
+                  <button
+                    type="button"
+                    onClick={handlePrev}
+                    disabled={currentIndex === 0}
+                    aria-label="上一張"
+                    title="上一張（←）"
+                    className={`${TEXT_BUTTON} w-11 px-0 disabled:opacity-40`}
+                  >
+                    <ChevronLeft size={18} aria-hidden="true" />
+                  </button>
+                  <span className="min-w-16 text-center font-mono text-body tabular-nums" aria-live="polite">
+                    {position} / {total}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    disabled={currentIndex >= total - 1}
+                    aria-label="下一張"
+                    title="下一張（→）"
+                    className={`${TEXT_BUTTON} w-11 px-0 disabled:opacity-40`}
+                  >
+                    <ChevronRight size={18} aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="ml-auto flex items-center">
+                  {onSeekSection && currentCard?.time && (
+                    <button
+                      type="button"
+                      onClick={() => onSeekSection(timeToSeconds(currentCard.time ?? ''))}
+                      className={TEXT_BUTTON}
+                      aria-label={`跳到逐字稿 ${currentCard.time}，從這一段開始播`}
+                      title="跳到逐字稿這一段，從這裡開始播"
+                    >
+                      <Play size={12} fill="currentColor" aria-hidden="true" className="shrink-0" />
+                      <span className="font-mono font-normal tabular-nums">{currentCard.time}</span>
+                    </button>
+                  )}
+                  {enlargeButton}
+                </div>
+              </div>
+              <nav
+                ref={listRef}
+                aria-label="跳到某一張圖卡"
+                // 桌機：56 的換卡列與 44 的下載鈕之外，剩下的高度都給清單，跟左邊的圖卡等高
+                className="relative my-(--space-100) h-[300px] overflow-y-auto border-y border-zinc-200 py-2 [scrollbar-width:thin] dark:border-zinc-800 md:mb-(--space-200) md:h-[432px]"
+              >
+                {cardsToRender.map((card, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setCurrentIndex(i)}
+                    aria-current={i === currentIndex ? 'true' : undefined}
+                    className="grid w-full grid-cols-[2rem_3.25rem_minmax(0,1fr)] items-baseline gap-2 rounded-lg p-2 text-left text-body hover:bg-brand-yellow/14 focus-visible:-outline-offset-2 aria-[current]:bg-brand-yellow/14"
+                  >
+                    <span className={`font-mono text-meta tabular-nums ${MUTED}`}>{i + 1}</span>
+                    <span className={`truncate text-meta ${TAG}`}>{card.tag}</span>
+                    <span className="truncate">{card.type === 'cover' ? '封面' : card.type === 'ending' ? '結尾' : card.displayTitle}</span>
+                  </button>
+                ))}
+              </nav>
+            </>
+          )}
+
+          <div className="flex items-center gap-2">
+          <button type="button" onClick={downloadAllCards} disabled={isDownloading} className={`${SOLID_BUTTON} flex-1`}>
+            {isDownloading ? (
+              <>
+                <LoaderCircle size={16} aria-hidden="true" className="shrink-0 animate-spin" />
+                {downloadProgress.total > 0 ? `轉換中 ${downloadProgress.current} / ${downloadProgress.total}` : '準備中'}
+              </>
+            ) : (
+              <>
+                <Download size={16} aria-hidden="true" className="shrink-0" />
+                {total === 1 ? '下載這張圖卡（PNG）' : `下載全部 ${total} 張（ZIP）`}
+              </>
+            )}
+          </button>
+            {total === 1 && enlargeButton}
+          </div>
+          <p className={`mt-(--space-100) text-center text-note md:hidden ${MUTED}`}>瀏覽器跳出下載提示時，請按允許。</p>
+        </div>
+      </div>
+
       {/* --- Hidden Container for Exporting All Cards --- */}
       <div
         ref={hiddenContainerRef}
@@ -830,57 +906,6 @@ export default function CardMode({ episode, isLossless, onSeekSection }: { episo
         ))}
       </div>
 
-      {/* Download Section (Collapsible) */}
-      <div className="w-full mt-8 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden bg-white dark:bg-zinc-900 shadow-sm">
-        <button
-          onClick={() => setIsDownloadOpen(!isDownloadOpen)}
-          className="w-full flex justify-between items-center p-4 bg-zinc-50 dark:bg-zinc-900/50 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-        >
-          <div className="flex items-center gap-3">
-            <div className="bg-brand-brown/20 text-brand-brown p-2 rounded-lg">
-              <Download size={20} />
-            </div>
-            <span className="font-bold text-zinc-900 dark:text-zinc-100">圖卡下載區</span>
-          </div>
-          <div className={`transform transition-transform ${isDownloadOpen ? 'rotate-180' : ''}`}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-5 h-5 text-zinc-500">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
-          </div>
-        </button>
-
-        {isDownloadOpen && (
-          <div className="p-6 border-t border-zinc-200 dark:border-zinc-800">
-            <p className="text-zinc-600 dark:text-zinc-400 text-meta leading-reading mb-4">
-              {cardsToRender.length === 1
-                ? '將目前預覽的圖卡存成 PNG 圖片。手機版若跳出提示請允許下載。'
-                : `將會把目前預覽的所有圖卡（共 ${cardsToRender.length} 張）打包成單一 ZIP 壓縮檔下載。手機版若跳出提示請允許下載。`}
-            </p>
-            <button
-              onClick={downloadAllCards}
-              disabled={isDownloading}
-              className="w-full flex justify-center items-center gap-2 bg-brand-brown hover:bg-brand-ochre text-brand-cream dark:bg-brand-tan dark:hover:bg-brand-ochre dark:text-brand-ink px-6 py-3.5 rounded-xl font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg hover:-translate-y-0.5"
-            >
-              {isDownloading ? (
-                <>
-                  <svg className="animate-spin -ml-1 mr-2 h-5 w-5 text-zinc-950" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  {downloadProgress.total > 0 ? `轉換中 ${downloadProgress.current}/${downloadProgress.total}` : '準備中...'}
-                </>
-              ) : (
-                <>
-                  <Download size={20} />
-                  {cardsToRender.length === 1 ? '確認下載圖卡 (PNG)' : `確認下載 ${cardsToRender.length} 張圖卡 (ZIP)`}
-                </>
-              )}
-            </button>
-          </div>
-        )}
-      </div>
-
-    </div>
     </>
   );
 }
