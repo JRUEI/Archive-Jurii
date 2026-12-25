@@ -1,162 +1,50 @@
 'use client';
 
-import { useRef, useState, type CSSProperties } from 'react';
-import Link from 'next/link';
+import { useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, X } from 'lucide-react';
-import { coverSong, formatDate, ROLE_LABEL, type Issue, type Release, type Song, type SongFacet } from '@/lib/songs-types';
+import { coverSong, formatDate, ROLE_LABEL, type Edition, type Issue, type Release, type Song, type SongFacet } from '@/lib/songs-types';
 import { scrollBehavior } from '@/lib/motion';
 import { setQuery, useQuery, type QueryChanges } from '@/lib/use-query';
 import { Chip, ChipRow } from './MediaPage';
 import Modal from './Modal';
-import { chipClass, MUTED, RULE, SectionHeading, TAG, TAG_ON_TINT, TEXT_BUTTON, TINT } from './PageParts';
-import ReleaseJump from './ReleaseJump';
-import VideoPlayer, { PlayLink } from './VideoPlayer';
+import { CARD, chipClass, GOLD_LINK, MUTED, OUTLINE_BUTTON, RULE, SectionHeading, TAG_ON_TINT, TEXT_BUTTON } from './PageParts';
+import ReleaseJump, { DiscTitle } from './ReleaseJump';
+import SongCard, { centerText, NoVideo } from './SongCard';
+import SongFilter, { facetOptions, matches } from './SongFilter';
+import VideoPlayer from './VideoPlayer';
 import VideoThumb from './VideoThumb';
 
-const UNVERIFIED = '待查';
-const BUTTON = `${TEXT_BUTTON} bg-zinc-100 dark:bg-zinc-800`;
 // 捲到定位時要讓開站頂和篩選列
 const ANCHOR = 'scroll-mt-[calc(var(--header-h)+4.5rem)]';
-
-/* ---------- 篩選 ---------- */
-
-/** 一首歌在某個分類項目底下算哪幾類。有的歌同時算兩類（雙 center、擔任 center 也算有參加） */
-function facetValues(facet: SongFacet, song: Song): string[] {
-  if (facet.field === 'centers') return song.centers.length ? song.centers : [UNVERIFIED];
-  const value = String(song[facet.field]);
-  if (!Array.isArray(facet.options)) return [value];
-  return facet.options.filter((option) => (option.match ?? [option.id]).includes(value)).map((option) => option.id);
-}
-
-function matches(song: Song, facets: SongFacet[], params: URLSearchParams, except?: SongFacet) {
-  return facets.every((facet) => {
-    const picked = params.get(facet.field);
-    return facet === except || !picked || facetValues(facet, song).includes(picked);
-  });
-}
-
-/** 選項與筆數。筆數照其他已選的條件算，0 筆的不列（已選中的除外，才取消得掉） */
-function facetOptions(facet: SongFacet, songs: Song[], facets: SongFacet[], params: URLSearchParams) {
-  const counts = new Map<string, number>();
-  for (const song of songs) {
-    if (!matches(song, facets, params, facet)) continue;
-    for (const value of facetValues(facet, song)) counts.set(value, (counts.get(value) ?? 0) + 1);
-  }
-  const picked = params.get(facet.field);
-  if (picked && !counts.has(picked)) counts.set(picked, 0);
-
-  const known = Array.isArray(facet.options) ? facet.options : undefined;
-  const ids = known
-    ? known.map((option) => option.id).filter((id) => counts.has(id))
-    : [...counts.keys()].sort((a, b) => {
-        if (a === UNVERIFIED || b === UNVERIFIED) return a === UNVERIFIED ? 1 : -1;
-        return facet.options === 'values-desc' ? b.localeCompare(a) : counts.get(b)! - counts.get(a)!;
-      });
-  return ids.map((id) => ({ id, label: known?.find((option) => option.id === id)?.label ?? id, count: counts.get(id)! }));
-}
-
-/* ---------- 一首歌 ---------- */
-
-function centerText(song: Song) {
-  if (song.lineup === 'solo') return `${song.members?.[0]} 個人曲`;
-  const prefix = song.lineup === 'unit' ? `${song.members?.length} 人小隊・` : song.lineup === 'joint' ? '三團合同・' : '';
-  return `${prefix}center ${song.centers.join('、') || UNVERIFIED}`;
-}
-
-function singers(song: Song) {
-  if (song.members) return song.members.join('、');
-  return song.lineup === 'joint' ? '=LOVE、≠ME、≒JOY 三團' : '全員';
-}
-
-function SongDetails({ song, id }: { song: Song; id: string }) {
-  const facts = [
-    ['演唱', singers(song)],
-    ['作詞', song.credits.lyricist],
-    ['作曲', song.credits.composer],
-    ['編曲', song.credits.arranger],
-    ['首次收錄', song.firstRelease],
-  ].filter((fact): fact is [string, string] => Boolean(fact[1]));
-  const linkClass = `${TEXT_BUTTON} -ml-3 mr-3 ${TAG_ON_TINT}`;
-  return (
-    <div id={id} className="text-meta leading-reading max-md:col-span-2">
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
-        {facts.map(([name, value]) => (
-          <div key={name} className="contents">
-            <dt className={MUTED}>{name}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-      {song.note && <p className={`mt-1 ${MUTED}`}>{song.note}</p>}
-      <div className="flex flex-wrap">
-        {song.longCount > 0 && (
-          <Link href={`/songs/videos?song=${song.slug}`} className={linkClass}>影片 {song.longCount} 支</Link>
-        )}
-        {song.shortCount > 0 && (
-          <Link href={`/songs/shorts?who=all&song=${song.slug}`} className={linkClass}>Shorts {song.shortCount} 支</Link>
-        )}
-        <a href={song.source} target="_blank" rel="noopener noreferrer" className={linkClass}>
-          資料來源
-          <ArrowUpRight size={14} aria-hidden="true" />
-        </a>
-      </div>
-    </div>
-  );
-}
-
-function SongCard({ song, params, tag, shape = 'row', eager, hideTitle }: { song: Song; params: URLSearchParams; tag?: string; shape?: 'lead' | 'wide' | 'row'; eager?: boolean; hideTitle?: boolean }) {
-  const open = params.get('open') === song.slug;
-  const detailId = `song-${song.slug}`;
-  const videoText = song.video?.live ? '現場版' : 'MV';
-  return (
-    // row：手機左圖右文，桌機上圖下文。lead 與 wide 在手機也是大圖
-    <article className={shape === 'row' ? 'max-md:grid max-md:grid-cols-[9.5rem_minmax(0,1fr)] max-md:items-start max-md:gap-x-3' : ''}>
-      {song.video ? (
-        <PlayLink id={song.video.id} params={params} label={`播放《${song.title}》${videoText}`} className="block rounded-xl">
-          <VideoThumb id={song.video.id} shape={shape === 'row' ? 'card' : 'lead'} eager={eager} />
-        </PlayLink>
-      ) : (
-        <div className={`flex aspect-video items-center justify-center text-meta ${TINT} ${MUTED}`}>沒有影片</div>
-      )}
-      <div className={shape === 'row' ? 'min-w-0 md:pt-2' : 'pt-2'}>
-        {!hideTitle && <h4 className={shape === 'row' ? 'text-body font-bold' : 'text-item'}>{song.title}</h4>}
-        <p className={`flex flex-wrap gap-x-3 gap-y-0.5 text-meta ${MUTED}`}>
-          <span className={`font-bold ${TAG}`}>{tag ?? ROLE_LABEL[song.role]}</span>
-          <span>{centerText(song)}</span>
-          {song.jurii === 'none' && <span>珠里依沒參加</span>}
-          {song.video?.live && <span>沒有 MV，放現場版</span>}
-        </p>
-        {song.jurii === 'center' && (
-          <p className="mt-1 inline-block rounded-full bg-brand-brown px-2.5 py-0.5 text-note font-bold text-brand-cream dark:bg-brand-tan dark:text-brand-ink">珠里依 center</p>
-        )}
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={open ? detailId : undefined}
-          aria-label={`《${song.title}》的詞曲與相關影片`}
-          onClick={() => setQuery({ open: open ? undefined : song.slug }, 'replace')}
-          className={`${TEXT_BUTTON} -ml-3 flex! w-fit ${TAG_ON_TINT}`}
-        >
-          詞曲・相關影片
-          <ChevronDown size={16} aria-hidden="true" className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
-        </button>
-      </div>
-      {open && <SongDetails song={song} id={detailId} />}
-    </article>
-  );
-}
+/** 三首一列的歌曲格 */
+const SONG_GRID = 'grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6';
 
 /* ---------- 一次發行 ---------- */
 
-function EditionPanel({ release }: { release: Release }) {
+/** 品番、價格、官網 */
+function EditionSpecs({ edition }: { edition: Edition }) {
+  return (
+    <span className={`flex flex-wrap items-center gap-x-4.5 ${MUTED}`}>
+      <span className="font-mono tracking-tight tabular-nums">{edition.catalogNo}</span>
+      <span className="font-mono tracking-tight tabular-nums">¥{edition.priceTaxIn.toLocaleString('en-US')}</span>
+      <a href={edition.url} target="_blank" rel="noopener noreferrer" aria-label={`${edition.label} ${edition.type ?? edition.format} 官網`} className={GOLD_LINK}>
+        官網
+        <ArrowUpRight size={14} aria-hidden="true" />
+      </a>
+    </span>
+  );
+}
+
+/** 單曲、專輯的各版本，一次看一版 */
+function Editions({ release }: { release: Release }) {
   const [index, setIndex] = useState(0);
   const edition = release.editions[index];
   if (!edition) return null;
   return (
-    <div className={`rounded-2xl border bg-white px-4 py-3 dark:bg-zinc-900 ${RULE}`}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span aria-hidden="true" className="text-meta font-bold">{release.kind === 'video' ? '版本' : 'Type'}</span>
-        <div role="group" aria-label={`《${release.title}》的版本`} className="flex flex-wrap gap-1">
+    <div className={`mt-2 border-t pt-2 text-meta ${RULE}`}>
+      <div className="flex flex-wrap items-center gap-x-2">
+        <b aria-hidden="true">版本</b>
+        <div role="group" aria-label={`《${release.title}》的版本`} className="flex flex-wrap gap-0.5">
           {release.editions.map((item, n) => (
             <button key={item.catalogNo} type="button" aria-pressed={n === index} aria-label={item.type} onClick={() => setIndex(n)} className={`${chipClass(n === index)} min-w-11 justify-center`}>
               {item.type?.replace('Type ', '') ?? item.format.replace('枚組', ' 枚組')}
@@ -164,45 +52,43 @@ function EditionPanel({ release }: { release: Release }) {
           ))}
         </div>
       </div>
-      <div aria-live="polite" className="mt-1 text-meta leading-reading">
-        <p className="font-bold">{edition.label}・{edition.format}</p>
-        <p className={MUTED}>{edition.bonus?.length ? `特典影像：${edition.bonus.join('、')}` : '沒有特典影像'}</p>
-        <p className="flex flex-wrap items-center gap-x-4">
-          <span className="tabular-nums">{edition.catalogNo}</span>
-          <span className="tabular-nums">¥{edition.priceTaxIn.toLocaleString('en-US')}</span>
-          <a href={edition.url} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 min-w-11 items-center gap-1 font-bold ${TAG_ON_TINT}`}>
-            官網
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
+      <div aria-live="polite">
+        <p className="font-bold">
+          {edition.label}・{edition.format}
         </p>
+        <p className={MUTED}>{edition.bonus?.length ? `特典影像：${edition.bonus.join('、')}` : '沒有特典影像'}</p>
+        <EditionSpecs edition={edition} />
       </div>
     </div>
   );
 }
 
-/** 實體發行：主打大圖，桌機 c/w 放右邊；手機往下排 */
+/** 實體發行：主打大圖和版本在左，c/w 在右；手機往下排 */
 function ReleaseSection({ release, songs, params, eager }: { release: Release; songs: Song[]; params: URLSearchParams; eager: boolean }) {
   const lead = songs.find((song) => song.role === 'title' || song.role === 'lead') ?? songs[0];
   const others = songs.filter((song) => song !== lead);
   return (
-    <section id={`r-${release.slug}`} className={`mt-8 ${ANCHOR}`}>
-      <p className={`text-meta ${MUTED}`}>
-        {release.label}・<span className="tabular-nums">{formatDate(release.date)}</span>
+    <section id={`r-${release.slug}`} className={`mt-3 p-4 md:p-6 ${CARD} ${ANCHOR}`}>
+      <p className={`flex flex-wrap items-baseline gap-x-3 text-meta ${MUTED}`}>
+        <span className="font-mono text-body font-bold tracking-tight tabular-nums text-foreground">{formatDate(release.date)}</span>
+        <span>{release.label}</span>
       </p>
-      <h3 tabIndex={-1} className="mb-3 text-section outline-none">{release.title}</h3>
-      <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:gap-6">
-        <SongCard song={lead} params={params} shape="lead" eager={eager} hideTitle={lead.title === release.title} />
-        <div className="grid content-start gap-4 md:row-span-2 md:gap-6">
+      <h3 tabIndex={-1} className="mb-3 text-section outline-none">
+        {release.title}
+      </h3>
+      <div className="grid grid-cols-1 items-start gap-x-6 gap-y-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="min-w-0">
+          <SongCard song={lead} params={params} shape="lead" eager={eager} hideTitle={lead.title === release.title} />
+          <Editions release={release} />
+        </div>
+        <div className="grid grid-cols-1 gap-4">
           {others.slice(0, 2).map((song) => (
             <SongCard key={song.slug} song={song} params={params} />
           ))}
         </div>
-        <div className="md:col-start-1">
-          <EditionPanel release={release} />
-        </div>
       </div>
       {others.length > 2 && (
-        <div className="mt-4 grid gap-4 md:mt-6 md:grid-cols-3 md:gap-6">
+        <div className={`mt-4 md:mt-5 ${SONG_GRID}`}>
           {others.slice(2).map((song) => (
             <SongCard key={song.slug} song={song} params={params} />
           ))}
@@ -212,15 +98,15 @@ function ReleaseSection({ release, songs, params, eager }: { release: Release; s
   );
 }
 
-/** 一段時間內連著發的配信單曲併成一組，桌機並排 */
+/** 一段時間內連著發的配信單曲併成一張卡片 */
 function DigitalSection({ songs, params }: { songs: Song[]; params: URLSearchParams }) {
   return (
-    <section className="mt-8">
+    <section className={`mt-3 p-4 md:p-6 ${CARD}`}>
       <h3 className="mb-3 text-section">配信單曲</h3>
-      <div className={`grid gap-6 ${songs.length > 2 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+      <div className={SONG_GRID}>
         {songs.map((song) => (
           <div key={song.slug} id={`r-${song.slug}`} tabIndex={-1} className={`outline-none ${ANCHOR}`}>
-            <SongCard song={song} params={params} tag={`配信 ${formatDate(song.date)}`} shape="wide" />
+            <SongCard song={song} params={params} shape="wide" showDate />
           </div>
         ))}
       </div>
@@ -269,10 +155,10 @@ function YearBody({ issues, params, first }: { issues: Issue[]; params: URLSearc
 function YearSection({ year, issues, open, params, first, onToggle, onPick }: { year: string; issues: Issue[]; open: boolean; params: URLSearchParams; first: boolean; onToggle: () => void; onPick: (slug: string) => void }) {
   const songCount = issues.reduce((sum, issue) => sum + issue.songs.length, 0);
   return (
-    <section className="mb-10 md:mb-(--space-600)">
-      <h2 className={`border-b ${RULE}`}>
+    <section className="mt-5 md:mt-7">
+      <h2>
         <button type="button" onClick={onToggle} aria-expanded={open} className="flex min-h-12 w-full cursor-pointer items-center gap-3 text-left text-section">
-          <span className="tabular-nums">{year}</span>
+          <span className="font-mono tracking-tight tabular-nums">{year}</span>
           <span className={`text-meta font-normal ${MUTED}`}>{issues.length} 次發行・{songCount} 首</span>
           <ChevronDown size={20} aria-hidden="true" className={`ml-auto shrink-0 transition-transform ${MUTED} ${open ? 'rotate-180' : ''}`} />
         </button>
@@ -281,15 +167,15 @@ function YearSection({ year, issues, open, params, first, onToggle, onPick }: { 
         <YearBody issues={issues} params={params} first={first} />
       ) : (
         // 收起來的年份仍看得到發了什麼：手機橫向滑，桌機一列五張
-        <ul className="mt-3 grid auto-cols-[9.25rem] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] max-md:-mx-4 max-md:px-4 max-md:sm:-mx-6 max-md:sm:px-6 md:mt-4 md:grid-flow-row md:grid-cols-5 md:gap-4">
+        <ul className="mt-1 grid auto-cols-[9.25rem] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] max-md:-mx-4 max-md:scroll-px-4 max-md:px-4 max-md:sm:-mx-6 max-md:sm:px-6 md:grid-flow-row md:grid-cols-5 md:gap-4">
           {issues.map((issue) => {
             const cover = coverSong(issue);
             return (
               <li key={issue.slug}>
-                <button type="button" onClick={() => onPick(issue.slug)} className="block w-full cursor-pointer rounded-xl text-left focus-visible:-outline-offset-2">
-                  {cover.video && <VideoThumb id={cover.video.id} />}
-                  <span className="mt-1.5 block text-meta font-bold">{issue.title}</span>
-                  <span className={`block text-note ${MUTED}`}>{issue.label}・<span className="tabular-nums">{formatDate(issue.date).slice(5)}</span></span>
+                <button type="button" onClick={() => onPick(issue.slug)} className="group block w-full cursor-pointer rounded-[10px] text-left focus-visible:-outline-offset-2">
+                  {cover.video ? <VideoThumb id={cover.video.id} /> : <NoVideo />}
+                  <span className="mt-1.5 block text-meta font-bold transition-colors group-hover:text-brand-ochre dark:group-hover:text-brand-yellow">{issue.title}</span>
+                  <span className={`block text-meta ${MUTED}`}>{issue.label}</span>
                 </button>
               </li>
             );
@@ -301,21 +187,35 @@ function YearSection({ year, issues, open, params, first, onToggle, onPick }: { 
 }
 
 function DiscRow({ release, open, onToggle }: { release: Release; open: boolean; onToggle: () => void }) {
-  const formats = ['Blu-ray', 'DVD'].filter((format) => release.editions.some((edition) => edition.format.includes(format)));
   return (
-    <div id={`r-${release.slug}`} className={`border-b ${RULE} ${ANCHOR}`}>
-      <h3 className="text-body">
-        <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-16 w-full cursor-pointer items-center gap-3 py-2 text-left">
-          <span className="min-w-0 flex-1">
-            <span className="block font-bold break-normal">{release.title}</span>
-            <span className={`block text-meta ${MUTED}`}>
-              <span className="tabular-nums">{formatDate(release.date)}</span>・{formats.join('、')}・{release.editions.length} 種版本
-            </span>
-          </span>
-          <ChevronDown size={16} aria-hidden="true" className={`shrink-0 transition-transform ${MUTED} ${open ? 'rotate-180' : ''}`} />
+    <div id={`r-${release.slug}`} className={`border-b last:border-b-0 ${RULE} ${ANCHOR}`}>
+      <h3>
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={onToggle}
+          className="grid min-h-14 w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-2.5 text-left transition-colors hover:text-brand-ochre focus-visible:-outline-offset-2 dark:hover:text-brand-yellow md:grid-cols-[7rem_minmax(0,1fr)_auto]"
+        >
+          <span className={`font-mono text-meta tracking-tight tabular-nums ${MUTED}`}>{formatDate(release.date)}</span>
+          <b className="text-body break-normal max-md:col-start-1"><DiscTitle title={release.title} /></b>
+          <ChevronDown size={20} aria-hidden="true" className={`shrink-0 transition-transform max-md:col-start-2 max-md:row-span-2 max-md:row-start-1 ${MUTED} ${open ? 'rotate-180' : ''}`} />
         </button>
       </h3>
-      {open && <div className="pb-4"><EditionPanel release={release} /></div>}
+      {open && (
+        <ul className="pb-3 text-meta md:pl-32">
+          {release.editions.map((edition) => (
+            <li key={edition.catalogNo} className="flex flex-wrap items-center justify-between gap-x-5 max-md:py-1.5">
+              <span>
+                <b>
+                  {edition.label}・{edition.format.replace('枚組', ' 枚組')}
+                </b>
+                {!!edition.bonus?.length && <span className={`block ${MUTED}`}>特典影像：{edition.bonus.join('、')}</span>}
+              </span>
+              <EditionSpecs edition={edition} />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -324,11 +224,11 @@ function DiscRow({ release, open, onToggle }: { release: Release; open: boolean;
 
 type SheetName = 'jump' | 'filter';
 
-const SHEET = 'mt-auto mb-0 w-full max-w-none overflow-y-auto rounded-t-2xl bg-white px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] dark:bg-zinc-900 md:rounded-2xl md:border md:border-zinc-200 md:px-6 md:backdrop:bg-black/30 dark:md:border-zinc-800';
-// 手機都從底下升起。桌機：篩選貼在工具列右下；跳到發行東西多，放畫面中間才排得下
-const SHEET_PLACE: Record<SheetName, string> = {
-  jump: 'max-h-[85dvh] md:m-auto md:max-h-[calc(100dvh-2rem)] md:w-[calc(100vw-3rem)] md:max-w-5xl md:pb-3',
-  filter: 'max-h-[78dvh] md:mt-(--sheet-top) md:mr-(--sheet-right) md:mb-auto md:ml-auto md:max-h-[calc(100dvh-var(--sheet-top)-1rem)] md:w-[42rem]',
+// 手機都從底下升起，桌機放畫面中間
+const SHEET = 'mt-auto mb-0 w-full max-w-none rounded-t-2xl bg-white dark:bg-zinc-900 md:m-auto md:rounded-2xl md:border md:border-zinc-200 dark:md:border-zinc-800';
+const SHEET_SIZE: Record<SheetName, string> = {
+  jump: 'max-h-[85dvh] overflow-y-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:max-h-[calc(100dvh-2rem)] md:w-[calc(100vw-3rem)] md:max-w-5xl md:px-6 md:pb-3 md:backdrop:bg-black/30',
+  filter: 'flex max-h-[88dvh] flex-col overflow-hidden md:max-h-[calc(100dvh-3rem)] md:w-[760px]',
 };
 
 /** 正在看的是哪一張：壓在「跳過去會停的那條線」上的；線剛好落在空隙時，取畫面上緊接著的下一張 */
@@ -349,10 +249,9 @@ function findCurrent(slugs: string[], jumped?: string) {
   return (near.find((item) => item.slug === jumped) ?? near.sort((a, b) => a.top - b.top)[0])?.slug;
 }
 
-export default function SongsIndex({ songs, releases, facets }: { songs: Song[]; releases: Release[]; facets: SongFacet[] }) {
+export default function SongsIndex({ songs, releases, facets, portraits }: { songs: Song[]; releases: Release[]; facets: SongFacet[]; portraits: Record<string, string> }) {
   const params = useQuery();
-  const toolbarRef = useRef<HTMLDivElement>(null);
-  const [sheet, setSheet] = useState<{ name: SheetName; style: CSSProperties; current?: string } | null>(null);
+  const [sheet, setSheet] = useState<{ name: SheetName; current?: string } | null>(null);
   const jumpedRef = useRef<string>(undefined);
 
   const [roleFacet, ...otherFacets] = facets;
@@ -370,9 +269,8 @@ export default function SongsIndex({ songs, releases, facets }: { songs: Song[];
   const showSheet = (name: SheetName, trigger: HTMLElement) => {
     // Safari 點按鈕不會給焦點，先給它，對話框關掉時才回得來
     trigger.focus({ preventScroll: true });
-    const bar = toolbarRef.current!.getBoundingClientRect();
     const current = name === 'jump' ? findCurrent([...issues, ...discs].map((item) => item.slug), jumpedRef.current) : undefined;
-    setSheet({ name, current, style: { '--sheet-top': `${bar.bottom + 8}px`, '--sheet-right': `${document.documentElement.clientWidth - bar.right}px` } as CSSProperties });
+    setSheet({ name, current });
   };
 
   const setFilter = (changes: QueryChanges) => {
@@ -402,10 +300,6 @@ export default function SongsIndex({ songs, releases, facets }: { songs: Song[];
     }, 0);
   };
 
-  const facetChips = (facet: SongFacet) =>
-    facetOptions(facet, songs, facets, params).map(({ id, label, count }) => (
-      <Chip key={id} on={params.get(facet.field) === id} count={count} onClick={() => toggleFacet(facet.field, id)}>{label}</Chip>
-    ));
   const pickedLabel = (facet: SongFacet) => {
     const id = params.get(facet.field)!;
     return (Array.isArray(facet.options) && facet.options.find((option) => option.id === id)?.label) || id;
@@ -416,18 +310,22 @@ export default function SongsIndex({ songs, releases, facets }: { songs: Song[];
   return (
     <>
       {/* 手機：分類隨頁面捲走，只留「跳到／篩選」黏在站頂。桌機併成一列一起黏 */}
-      <div ref={toolbarRef} className="contents md:sticky md:top-(--header-h) md:z-10 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-x-4 md:bg-background md:py-3">
+      <div className="contents md:sticky md:top-(--header-h) md:z-10 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-x-4 md:bg-background md:py-2.5">
         <div className="pt-3 md:pt-0">
           <ChipRow label={roleFacet.label}>
             <Chip on={!params.get(roleFacet.field)} count={songs.filter((song) => matches(song, facets, params, roleFacet)).length} onClick={() => setFilter({ [roleFacet.field]: undefined })}>
               全部
             </Chip>
-            {facetChips(roleFacet)}
+            {facetOptions(roleFacet, songs, facets, params)
+              .filter(({ id, count }) => count > 0 || params.get(roleFacet.field) === id)
+              .map(({ id, label, count }) => (
+                <Chip key={id} on={params.get(roleFacet.field) === id} count={count} onClick={() => toggleFacet(roleFacet.field, id)}>{label}</Chip>
+              ))}
           </ChipRow>
         </div>
         <div className="flex items-center gap-2 bg-background py-1.5 max-md:sticky max-md:top-(--header-h) max-md:z-10 md:py-0">
           {(['jump', 'filter'] as const).map((name) => (
-            <button key={name} type="button" aria-haspopup="dialog" aria-expanded={sheet?.name === name} onClick={(event) => showSheet(name, event.currentTarget)} className={BUTTON}>
+            <button key={name} type="button" aria-haspopup="dialog" aria-expanded={sheet?.name === name} onClick={(event) => showSheet(name, event.currentTarget)} className={OUTLINE_BUTTON}>
               {name === 'jump' ? '跳到發行' : '篩選'}
               {name === 'filter' && activeOthers.length > 0 && <span className={`tabular-nums ${TAG_ON_TINT}`}>{activeOthers.length}</span>}
               <ChevronDown size={16} aria-hidden="true" className="shrink-0" />
@@ -450,11 +348,11 @@ export default function SongsIndex({ songs, releases, facets }: { songs: Song[];
 
       <div id="song-results" className={`pt-2 ${ANCHOR}`}>
         {activeFacets.length > 0 ? (
-          <div className="mt-2 grid gap-4 md:grid-cols-3 md:gap-x-6 md:gap-y-8">
+          <div className={`mt-2 ${SONG_GRID}`}>
             {shown.map((song) => {
               const release = releases.find((item) => item.slug === song.release);
               const from = release ? `${release.label.replace(' 單曲', '')} ${ROLE_LABEL[song.role]}` : ROLE_LABEL[song.role];
-              return <SongCard key={song.slug} song={song} params={params} tag={`${from}・${song.date ? formatDate(song.date) : song.year}`} />;
+              return <SongCard key={song.slug} song={song} params={params} tag={from} showDate />;
             })}
             {shown.length === 0 && <p className={`text-body md:col-span-3 ${MUTED}`}>沒有同時符合這些條件的歌。</p>}
           </div>
@@ -476,9 +374,9 @@ export default function SongsIndex({ songs, releases, facets }: { songs: Song[];
               );
             })}
             {discs.length > 0 && (
-              <section>
-                <SectionHeading note={`${discs.length} 套`}>演唱會 DVD／BD</SectionHeading>
-                <div className="mt-2 grid grid-cols-1 items-start gap-x-8 md:grid-cols-2">
+              <section className="mt-9 md:mt-11">
+                <SectionHeading note={`${discs.length} 套`} className="mb-3">演唱會 DVD／BD</SectionHeading>
+                <div className={`px-4 py-0.5 md:px-6 md:py-1 ${CARD}`}>
                   {discs.map((release) => (
                     <DiscRow key={release.slug} release={release} open={params.get('disc') === release.slug} onToggle={() => setQuery({ disc: params.get('disc') === release.slug ? undefined : release.slug }, 'replace')} />
                   ))}
@@ -490,33 +388,22 @@ export default function SongsIndex({ songs, releases, facets }: { songs: Song[];
       </div>
 
       {sheet && (
-        <Modal
-          label={sheet.name === 'jump' ? '跳到發行' : '篩選歌曲'}
-          onClose={() => setSheet(null)}
-          style={sheet.style}
-          className={`${SHEET} ${SHEET_PLACE[sheet.name]}`}
-        >
-          <div className="sticky top-0 z-[1] flex items-center justify-between bg-white py-3 dark:bg-zinc-900">
-            <h2 className="text-item">{sheet.name === 'jump' ? '跳到發行' : '篩選歌曲'}</h2>
-            <button type="button" onClick={() => setSheet(null)} className={BUTTON}>{sheet.name === 'jump' ? '關閉' : `看 ${shown.length} 首`}</button>
-          </div>
+        <Modal label={sheet.name === 'jump' ? '跳到發行' : '篩選歌曲'} onClose={() => setSheet(null)} className={`${SHEET} ${SHEET_SIZE[sheet.name]}`}>
           {sheet.name === 'filter' ? (
-            <>
-              {facets.map((facet) => (
-                <div key={facet.field} role="group" aria-label={facet.label} className="py-1.5">
-                  <p aria-hidden="true" className={`text-meta ${MUTED}`}>{facet.label}</p>
-                  <div className="-ml-1 flex flex-wrap gap-1">{facetChips(facet)}</div>
-                </div>
-              ))}
-              <p className={`py-2 text-meta ${MUTED}`}>可以同時選好幾項，數字會跟著變；再按一次取消。</p>
-            </>
+            <SongFilter songs={songs} facets={facets} params={params} portraits={portraits} total={shown.length} onToggle={toggleFacet} onClear={() => setFilter(clearAll)} onClose={() => setSheet(null)} />
           ) : (
-            <ReleaseJump
-              years={years.map((year) => ({ year, issues: issues.filter((issue) => issueYear(issue) === year) }))}
-              discs={discs}
-              current={sheet.current}
-              onPick={goToRelease}
-            />
+            <>
+              <div className="sticky top-0 z-[1] flex items-center justify-between bg-white py-3 dark:bg-zinc-900">
+                <h2 className="text-item">跳到發行</h2>
+                <button type="button" onClick={() => setSheet(null)} className={`${TEXT_BUTTON} bg-zinc-100 dark:bg-zinc-800`}>關閉</button>
+              </div>
+              <ReleaseJump
+                years={years.map((year) => ({ year, issues: issues.filter((issue) => issueYear(issue) === year) }))}
+                discs={discs}
+                current={sheet.current}
+                onPick={goToRelease}
+              />
+            </>
           )}
         </Modal>
       )}

@@ -19,8 +19,6 @@ export const PROSE = 'text-body leading-reading text-zinc-700 dark:text-zinc-300
 export const TAG = 'text-brand-ochre dark:text-brand-yellow';
 /** 淡金底上的強調字：亮色主題要深一階，對比才過 4.5 */
 export const TAG_ON_TINT = 'text-brand-brown dark:text-brand-yellow';
-/** 唯一的底色塊，一頁最多用在一兩個重點上 */
-export const TINT = 'rounded-2xl bg-brand-yellow/8';
 /** 卡片：一集、一段、一篇、一張發行都用這個外框 */
 export const CARD = 'rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900';
 /** 整張可以點的卡片，滑過只換框線 */

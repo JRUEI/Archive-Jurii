@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getSongs } from '@/lib/songs';
+import { getPortraits, getSongs } from '@/lib/songs';
 import MediaPage from '@/components/MediaPage';
 import SongsIndex from '@/components/SongsIndex';
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function SongsPage() {
   return (
     <MediaPage>
-      <SongsIndex {...getSongs()} />
+      <SongsIndex {...getSongs()} portraits={getPortraits()} />
     </MediaPage>
   );
 }
