@@ -265,6 +265,22 @@ body {
     outline: 2px solid var(--color-brand-ochre);
     outline-offset: 2px;
   }
+
+  /* 手機手感：點按不閃灰底、不等雙擊、長按不選到按鈕上的字；
+     拿掉系統的灰底後，按下去改用變淡當回應 */
+  a, button, select, summary, label, [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  button, summary, [role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  @media (hover: none) {
+    a:active, button:active, summary:active {
+      opacity: 0.7;
+    }
+  }
 }
 
 /* 尊重系統的「減少動態」。站上約 100 處 transition/animate，其中字幕同步
