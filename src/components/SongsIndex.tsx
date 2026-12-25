@@ -308,7 +308,7 @@ function DiscRow({ release, open, onToggle }: { release: Release; open: boolean;
       <h3 className="text-body">
         <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-16 w-full cursor-pointer items-center gap-3 py-2 text-left">
           <span className="min-w-0 flex-1">
-            <span className="block font-bold">{release.title}</span>
+            <span className="block font-bold break-normal">{release.title}</span>
             <span className={`block text-meta ${MUTED}`}>
               <span className="tabular-nums">{formatDate(release.date)}</span>・{formats.join('、')}・{release.editions.length} 種版本
             </span>
@@ -451,7 +451,7 @@ export default function SongsIndex({ songs, releases, facets }: { songs: Song[];
             {discs.length > 0 && (
               <section>
                 <SectionHeading note={`${discs.length} 套`}>演唱會 DVD／BD</SectionHeading>
-                <div className="mt-2 grid items-start gap-x-8 md:grid-cols-2">
+                <div className="mt-2 grid grid-cols-1 items-start gap-x-8 md:grid-cols-2">
                   {discs.map((release) => (
                     <DiscRow key={release.slug} release={release} open={params.get('disc') === release.slug} onToggle={() => setQuery({ disc: params.get('disc') === release.slug ? undefined : release.slug }, 'replace')} />
                   ))}

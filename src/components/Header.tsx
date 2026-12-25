@@ -23,16 +23,16 @@ const PAGES = [
 
 // 點擊範圍 44px，看得見的底色由 before 畫，上下各縮 4px
 const PILL_CLASS =
-  'relative isolate h-11 shrink-0 inline-flex items-center justify-center rounded-full text-meta font-bold whitespace-nowrap cursor-pointer transition-colors before:absolute before:inset-x-0 before:inset-y-1 before:-z-10 before:rounded-full before:transition-colors focus-visible:-outline-offset-2';
+  'relative isolate h-11 shrink-0 inline-flex items-center justify-center rounded-full text-nav font-bold whitespace-nowrap cursor-pointer transition-colors before:absolute before:inset-x-0 before:inset-y-1 before:-z-10 before:rounded-full before:transition-colors focus-visible:-outline-offset-2';
 const PILL_IDLE_CLASS =
-  'text-zinc-600 dark:text-zinc-400 hover:text-foreground hover:before:bg-zinc-100 dark:hover:before:bg-zinc-800 aria-expanded:text-foreground aria-expanded:before:bg-zinc-100 dark:aria-expanded:before:bg-zinc-800';
+  'text-muted hover:text-foreground hover:before:bg-zinc-100 dark:hover:before:bg-zinc-800 aria-expanded:text-foreground aria-expanded:before:bg-zinc-100 dark:aria-expanded:before:bg-zinc-800';
 const PILL_CURRENT_CLASS =
   'text-brand-brown dark:text-brand-yellow before:bg-brand-yellow/14 dark:before:bg-brand-yellow/20';
 
 const MENU_ITEM_CLASS =
   'flex w-full min-h-11 items-center gap-(--space-150) px-(--space-150) rounded-lg text-meta font-bold cursor-pointer transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800';
 const MENU_HEADING_CLASS =
-  'px-(--space-150) pt-(--space-100) pb-(--space-050) text-note font-bold text-zinc-600 dark:text-zinc-400';
+  'px-(--space-150) pt-(--space-100) pb-(--space-050) text-note font-bold text-muted';
 
 function SiteNav({ pathname, className }: { pathname: string; className: string }) {
   return (
@@ -45,7 +45,7 @@ function SiteNav({ pathname, className }: { pathname: string; className: string 
             key={href}
             href={href}
             aria-current={current}
-            className={`${PILL_CLASS} px-(--space-100) min-[45rem]:px-(--space-150) ${current ? PILL_CURRENT_CLASS : PILL_IDLE_CLASS}`}
+            className={`${PILL_CLASS} px-1 min-[375px]:px-1.5 min-[430px]:px-(--space-100) min-[51rem]:px-(--space-150) ${current ? PILL_CURRENT_CLASS : PILL_IDLE_CLASS}`}
           >
             {label}
           </Link>
@@ -66,7 +66,7 @@ function ExternalItem({ href, label, name, icon }: { href: string; label: string
     >
       {icon}
       {label}
-      <ArrowUpRight size={14} aria-hidden="true" className="ml-auto shrink-0 text-zinc-600 dark:text-zinc-400" />
+      <ArrowUpRight size={14} aria-hidden="true" className="ml-auto shrink-0 text-muted" />
     </a>
   );
 }
@@ -187,18 +187,18 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
               </span>
             </Link>
             {isHome && (
-              <p className="hidden lg:block ml-(--space-150) text-note text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+              <p className="hidden xl:block ml-(--space-150) text-note text-muted whitespace-nowrap">
                 非公式內容紀錄
               </p>
             )}
 
-            <SiteNav pathname={pathname} className="hidden min-[45rem]:flex ml-auto mr-(--space-150) lg:mr-7" />
+            <SiteNav pathname={pathname} className="hidden min-[51rem]:flex ml-auto mr-(--space-150) lg:mr-7" />
 
-            <div className="flex items-center gap-(--space-050) lg:gap-(--space-150) max-[45rem]:ml-auto">
+            <div className="flex items-center gap-(--space-050) lg:gap-(--space-150) max-[51rem]:ml-auto">
               <HeaderMenu
                 id="header-external-menu"
                 label="外部連結"
-                className="gap-1.5 px-(--space-150)"
+                className="gap-1.5 px-(--space-100) min-[375px]:px-(--space-150)"
                 trigger={(open) => (
                   <>
                     <span>外部<span className="hidden lg:inline">連結</span></span>
@@ -238,9 +238,9 @@ export default function Header({ hostSns }: { hostSns?: MemberSns }) {
       </header>
 
       {/* 手機放不下一列，站內頁排在站名下面、跟著頁面捲走。往左推一個按鈕內距，讓文字（不是底色）對齊左緣 */}
-      <div className="min-[45rem]:hidden border-b border-zinc-200 dark:border-zinc-800">
+      <div className="min-[51rem]:hidden border-b border-zinc-200 dark:border-zinc-800">
         <div className={gutterClass}>
-          <SiteNav pathname={pathname} className="flex -ml-(--space-100)" />
+          <SiteNav pathname={pathname} className="flex -mx-1 min-[375px]:-mx-1.5 min-[430px]:-mx-(--space-100)" />
         </div>
       </div>
     </>

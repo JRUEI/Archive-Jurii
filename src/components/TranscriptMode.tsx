@@ -648,7 +648,7 @@ export default function TranscriptMode({
             <SearchField
               value={searchKeyword}
               onChange={setSearchKeyword}
-              placeholder="搜尋逐字稿，例如：生誕祭"
+              placeholder="搜尋，例如：生誕祭"
               count={`${filteredLines.length} 句`}
             />
             <button type="button" onClick={openDrawer} aria-label="在側邊抽屜打開逐字稿與段落紀錄" title="側邊抽屜：逐字稿與段落紀錄對照" className={`${TEXT_BUTTON} max-sm:w-11 max-sm:px-0 -mr-3`}>
@@ -717,7 +717,7 @@ export default function TranscriptMode({
               className={`flex items-baseline gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-bold text-meta transition-all border ${
                 !isSectionTab
                   ? 'bg-brand-yellow/15 dark:bg-brand-yellow/20 text-brand-brown dark:text-brand-yellow border-transparent dark:border-brand-yellow/20 shadow-sm'
-                  : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  : 'border-transparent text-muted hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
             >
               {/* 分頁名跟句數字級不同，用 baseline 對齊，圖示另外置中 */}
@@ -733,7 +733,7 @@ export default function TranscriptMode({
               className={`flex items-baseline gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg font-bold text-meta transition-all border disabled:opacity-40 disabled:cursor-not-allowed ${
                 isSectionTab
                   ? 'bg-brand-yellow/15 dark:bg-brand-yellow/20 text-brand-brown dark:text-brand-yellow border-transparent dark:border-brand-yellow/20 shadow-sm'
-                  : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  : 'border-transparent text-muted hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
             >
               <LayoutList size={13} className="self-center" />
@@ -760,7 +760,7 @@ export default function TranscriptMode({
             <button
               type="button"
               onClick={() => setIsDrawerOpen(false)}
-              className="p-1.5 rounded-xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+              className="p-1.5 rounded-xl text-muted hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
               title="關閉抽屜 (Esc)"
             >
               <X size={18} />
@@ -773,11 +773,11 @@ export default function TranscriptMode({
           <SearchField
             value={searchKeyword}
             onChange={setSearchKeyword}
-            placeholder={isSectionTab ? '搜尋標題、簡述與重點' : '搜尋逐字稿，例如：生誕祭'}
+            placeholder={isSectionTab ? '搜尋標題、簡述與重點' : '搜尋，例如：生誕祭'}
             count={isSectionTab ? `${filteredCards.length} 段` : `${filteredLines.length} 句`}
           />
           {searchKeyword && (
-            <div className="mt-2 text-meta text-zinc-500 dark:text-zinc-400 flex items-center justify-between px-1">
+            <div className="mt-2 text-meta text-muted flex items-center justify-between px-1">
               <span>
                 {isSectionTab
                   ? `找到 ${filteredCards.length} 段提到「${searchKeyword}」`
@@ -809,7 +809,7 @@ export default function TranscriptMode({
               <button
                 type="button"
                 onClick={() => setIsPinExpanded(prev => !prev)}
-                className="self-center p-1 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition shrink-0"
+                className="self-center p-1 rounded-lg text-muted hover:text-zinc-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition shrink-0"
                 title={isPinExpanded ? '收合重點' : '展開重點'}
               >
                 <ChevronDown size={15} className={`transition-transform ${isPinExpanded ? 'rotate-180' : ''}`} />
@@ -817,7 +817,7 @@ export default function TranscriptMode({
               <button
                 type="button"
                 onClick={() => setPinnedCard(null)}
-                className="self-center p-1 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition shrink-0"
+                className="self-center p-1 rounded-lg text-muted hover:text-zinc-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition shrink-0"
                 title="取消釘選"
               >
                 <X size={15} />
@@ -856,7 +856,7 @@ export default function TranscriptMode({
             ))}
 
             {filteredCards.length === 0 && (
-              <div className="py-12 text-center text-zinc-500">
+              <div className="py-12 text-center text-muted">
                 沒有段落提到「{searchKeyword}」。
               </div>
             )}
@@ -906,7 +906,7 @@ export default function TranscriptMode({
 function CardBullets({ content, keyword = '' }: { content: string[]; keyword?: string }) {
   if (content.length === 0) {
     return (
-      <p className="text-meta text-zinc-500 dark:text-zinc-400 m-0">這一段只有簡述，沒有條列重點。</p>
+      <p className="text-meta text-muted m-0">這一段只有簡述，沒有條列重點。</p>
     );
   }
 
@@ -976,7 +976,7 @@ function DrawerSectionCard({
           <button
             type="button"
             onClick={onSeek}
-            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-meta font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-brand-ochre dark:hover:text-brand-yellow transition"
+            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-meta font-bold bg-zinc-100 dark:bg-zinc-800 text-muted hover:text-brand-ochre dark:hover:text-brand-yellow transition"
             title="影片跳到這一段開始的地方"
           >
             <Play size={10} className="fill-current" />
@@ -990,7 +990,7 @@ function DrawerSectionCard({
           className="flex-1 min-w-0 text-left"
         >
           <div className="flex items-baseline gap-2 flex-wrap mb-1">
-            <span className="font-mono text-note font-bold text-zinc-500 dark:text-zinc-400 tabular-nums">
+            <span className="font-mono text-note font-bold text-muted tabular-nums">
               {String(index + 1).padStart(2, '0')}
             </span>
             {card.tag && (
@@ -1003,7 +1003,7 @@ function DrawerSectionCard({
             </span>
           </div>
           {card.brief && (
-            <p className="text-body leading-reading text-zinc-600 dark:text-zinc-400 m-0">
+            <p className="text-body leading-reading text-muted m-0">
               {highlightText(card.brief, keyword)}
             </p>
           )}
@@ -1017,7 +1017,7 @@ function DrawerSectionCard({
             className={`p-1.5 rounded-lg border transition ${
               isPinned
                 ? `${SOLID_ACCENT} border-transparent shadow-sm`
-                : 'border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-brand-ochre dark:hover:text-brand-yellow hover:border-brand-yellow/40'
+                : 'border-zinc-200 dark:border-zinc-800 text-muted hover:text-brand-ochre dark:hover:text-brand-yellow hover:border-brand-yellow/40'
             }`}
             title={isPinned ? '取消釘選' : '釘選對照：切回逐字稿也看得到這一段'}
           >
@@ -1028,7 +1028,7 @@ function DrawerSectionCard({
             onClick={onToggle}
             aria-hidden="true"
             tabIndex={-1}
-            className="p-1 text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition"
+            className="p-1 text-muted hover:text-zinc-700 dark:hover:text-zinc-200 transition"
           >
             <ChevronDown size={14} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
           </button>
@@ -1055,7 +1055,7 @@ function SearchField({ value, onChange, placeholder, count }: { value: string; o
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className={`h-11 w-full rounded-xl border border-zinc-200 bg-white pl-10 text-body placeholder:text-zinc-500 focus:border-brand-yellow dark:border-zinc-800 dark:bg-zinc-900 dark:placeholder:text-zinc-400 ${value ? 'pr-32' : 'pr-20'}`}
+        className={`h-11 w-full rounded-xl border border-zinc-200 bg-white pl-10 text-body placeholder:text-muted focus:border-brand-yellow dark:border-zinc-800 dark:bg-zinc-900 ${value ? 'pr-32' : 'pr-20'}`}
       />
       <span className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-meta tabular-nums ${MUTED} ${value ? 'right-12' : 'right-3.5'}`}>{count}</span>
       {value && (

@@ -6,7 +6,7 @@ export default function NotFound() {
       <div className="text-center max-w-md">
         <p className="text-meta font-bold text-brand-ochre dark:text-brand-yellow mb-2">404</p>
         <h1 className="text-title mb-3 text-zinc-900 dark:text-zinc-100">找不到這個頁面</h1>
-        <p className="text-zinc-500 dark:text-zinc-400 mb-8 text-body leading-reading">
+        <p className="text-muted mb-8 text-body leading-reading">
           您要找的頁面可能已經被移除、名稱已經變更，或是暫時無法使用。
         </p>
         <Link

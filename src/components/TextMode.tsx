@@ -174,7 +174,7 @@ function SectionBlock({ card, index, isFocusMode, onSeek }: { card: EpisodeCard,
           if (labelled) {
             return (
               // 左右兩欄行高不同，用 baseline 讓小標跟內文第一行對齊
-              <div key={lineIdx} className="grid gap-1 md:grid-cols-[8rem_minmax(0,1fr)] md:items-baseline md:gap-(--space-300)">
+              <div key={lineIdx} className="grid gap-1 lg:grid-cols-[8rem_minmax(0,1fr)] lg:items-baseline lg:gap-(--space-300)">
                 <div className="text-body font-bold">{labelled[1]}</div>
                 <div className={PROSE}>{labelled[2]}</div>
               </div>
@@ -205,7 +205,7 @@ function LosslessText({ cards, onSeekSection, onOpenSection }: { cards: EpisodeC
         className="fixed top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-brand-yellow to-brand-brown origin-left z-[var(--z-toast)]"
         style={{ scaleX: scrollYProgress }}
       />
-      <div className="w-full md:grid md:grid-cols-[13rem_minmax(0,1fr)] md:gap-(--space-500)">
+      <div className="w-full md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:gap-(--space-500)">
         <SectionToc
           cards={cards}
           current={current}
