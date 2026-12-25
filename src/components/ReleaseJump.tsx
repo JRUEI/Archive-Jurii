@@ -8,12 +8,12 @@ import VideoThumb from './VideoThumb';
 const ITEM = 'w-full cursor-pointer rounded-xl p-1.5 text-left transition-colors focus-visible:-outline-offset-2';
 
 /** 標題裡的「副標」整段一起換行，不從中間拆開 */
-function DiscTitle({ title }: { title: string }) {
+export function DiscTitle({ title }: { title: string }) {
   const at = title.indexOf('「');
   if (at <= 0) return title;
   return (
     <>
-      {title.slice(0, at)}
+      <span className="inline-block">{title.slice(0, at)}</span>
       <span className="inline-block">{title.slice(at)}</span>
     </>
   );

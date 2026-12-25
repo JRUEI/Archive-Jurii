@@ -96,8 +96,8 @@ export const ROLE_LABEL: Record<SongRole, string> = {
   title: '表題曲',
   lead: '主打曲',
   cw: 'c/w',
-  album: '收錄曲',
-  digital: '配信',
+  album: '專輯收錄曲',
+  digital: '配信單曲',
 };
 
 export const formatDate = (date: string | null) => (date ? date.replaceAll('-', '/') : '日期待查');

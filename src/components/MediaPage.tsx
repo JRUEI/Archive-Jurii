@@ -1,16 +1,10 @@
 'use client';
 
 import { Suspense, useEffect, useRef, type ReactNode } from 'react';
-import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { notifyQueryChange, restoreStashedQuery } from '@/lib/use-query';
+import MediaTabs from './MediaTabs';
 import { BrowsePage, chipClass, MUTED } from './PageParts';
-
-const TABS = [
-  { href: '/songs', label: '歌曲' },
-  { href: '/songs/videos', label: '影片' },
-  { href: '/songs/shorts', label: 'Shorts' },
-];
 
 /** 站內連結只換 ? 後面時不會重新掛載頁面，靠這裡通知 */
 function QuerySync() {
@@ -22,31 +16,13 @@ function QuerySync() {
 
 /** 歌曲、影片、Shorts 三頁共用的外框：頁標題＋分頁列 */
 export default function MediaPage({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
   return (
     <BrowsePage>
       <Suspense>
         <QuerySync />
       </Suspense>
       <h1 className="text-title">歌曲・影片</h1>
-      {/* 底線跟文字同寬、左緣對齊標題；點擊範圍由 before 往左右各多 8px */}
-      <nav aria-label="歌曲・影片的分頁" className="mt-2 flex gap-6 border-b border-zinc-200 dark:border-zinc-800">
-        {TABS.map(({ href, label }) => {
-          const current = pathname === href;
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={current ? 'page' : undefined}
-              className={`relative -mb-px inline-flex min-h-12 items-center border-b-2 text-body whitespace-nowrap transition-colors before:absolute before:-inset-x-2 before:inset-y-0 ${
-                current ? 'border-brand-yellow font-bold text-foreground' : `border-transparent font-medium hover:text-foreground ${MUTED}`
-              }`}
-            >
-              {label}
-            </Link>
-          );
-        })}
-      </nav>
+      <MediaTabs />
       {children}
     </BrowsePage>
   );
@@ -72,7 +48,7 @@ export function ChipRow({ label, children }: { label: string; children: ReactNod
       ref={ref}
       role="group"
       aria-label={label}
-      className="flex gap-1 overflow-x-auto overscroll-x-contain [scrollbar-width:none] max-md:-mx-4 max-md:pr-10 max-md:pl-4 max-md:[mask-image:linear-gradient(to_left,transparent,black_2.5rem)] max-md:sm:-mx-6 max-md:sm:pl-6 md:flex-wrap"
+      className="flex gap-0.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] max-md:-mx-4 max-md:pr-10 max-md:pl-0.5 max-md:[mask-image:linear-gradient(to_left,transparent,black_2.5rem)] max-md:sm:-mx-6 max-md:sm:pl-2.5 md:-ml-3.5 md:flex-wrap"
     >
       {children}
     </div>
