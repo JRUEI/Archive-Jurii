@@ -3,12 +3,13 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, ChevronDown, X } from 'lucide-react';
-import { formatDate, ROLE_LABEL, type Release, type Song, type SongFacet } from '@/lib/songs-types';
+import { coverSong, formatDate, ROLE_LABEL, type Issue, type Release, type Song, type SongFacet } from '@/lib/songs-types';
 import { scrollBehavior } from '@/lib/motion';
 import { setQuery, useQuery, type QueryChanges } from '@/lib/use-query';
 import { Chip, ChipRow } from './MediaPage';
 import Modal from './Modal';
 import { chipClass, MUTED, RULE, SectionHeading, TAG, TAG_ON_TINT, TEXT_BUTTON, TINT } from './PageParts';
+import ReleaseJump from './ReleaseJump';
 import VideoPlayer, { PlayLink } from './VideoPlayer';
 import VideoThumb from './VideoThumb';
 
@@ -229,8 +230,6 @@ function DigitalSection({ songs, params }: { songs: Song[]; params: URLSearchPar
 
 /* ---------- 年份 ---------- */
 
-type Issue = { slug: string; title: string; label: string; date: string; release?: Release; songs: Song[] };
-
 /** 實體發行加上配信單曲（沒有收進任何一張的歌自成一次發行），新的在前 */
 function listIssues(songs: Song[], releases: Release[]): Issue[] {
   const discs = releases
@@ -284,7 +283,7 @@ function YearSection({ year, issues, open, params, first, onToggle, onPick }: { 
         // 收起來的年份仍看得到發了什麼：手機橫向滑，桌機一列五張
         <ul className="mt-3 grid auto-cols-[9.25rem] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] max-md:-mx-4 max-md:px-4 max-md:sm:-mx-6 max-md:sm:px-6 md:mt-4 md:grid-flow-row md:grid-cols-5 md:gap-4">
           {issues.map((issue) => {
-            const cover = issue.songs.find((song) => song.role === 'title' || song.role === 'lead') ?? issue.songs[0];
+            const cover = coverSong(issue);
             return (
               <li key={issue.slug}>
                 <button type="button" onClick={() => onPick(issue.slug)} className="block w-full cursor-pointer rounded-xl text-left focus-visible:-outline-offset-2">
@@ -325,10 +324,36 @@ function DiscRow({ release, open, onToggle }: { release: Release; open: boolean;
 
 type SheetName = 'jump' | 'filter';
 
+const SHEET = 'mt-auto mb-0 w-full max-w-none overflow-y-auto rounded-t-2xl bg-white px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] dark:bg-zinc-900 md:rounded-2xl md:border md:border-zinc-200 md:px-6 md:backdrop:bg-black/30 dark:md:border-zinc-800';
+// 手機都從底下升起。桌機：篩選貼在工具列右下；跳到發行東西多，放畫面中間才排得下
+const SHEET_PLACE: Record<SheetName, string> = {
+  jump: 'max-h-[85dvh] md:m-auto md:max-h-[calc(100dvh-2rem)] md:w-[calc(100vw-3rem)] md:max-w-5xl md:pb-3',
+  filter: 'max-h-[78dvh] md:mt-(--sheet-top) md:mr-(--sheet-right) md:mb-auto md:ml-auto md:max-h-[calc(100dvh-var(--sheet-top)-1rem)] md:w-[42rem]',
+};
+
+/** 正在看的是哪一張：壓在「跳過去會停的那條線」上的；線剛好落在空隙時，取畫面上緊接著的下一張 */
+function findCurrent(slugs: string[], jumped?: string) {
+  const items = slugs.flatMap((slug) => {
+    const element = document.getElementById(`r-${slug}`);
+    if (!element) return [];
+    const { top, bottom } = element.getBoundingClientRect();
+    return [{ slug, top, bottom, line: parseFloat(getComputedStyle(element).scrollMarginTop) + 8 }];
+  });
+  const last = items.find((item) => item.slug === jumped);
+  // 頁尾那幾張捲不到線上，剛跳過去的還看得到就算它
+  const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  if (last && atEnd && last.top < window.innerHeight && last.bottom > last.line) return last.slug;
+  const on = items.filter((item) => item.top <= item.line && item.bottom > item.line);
+  const near = on.length ? on : items.filter((item) => item.top > item.line && item.top < window.innerHeight * 0.75);
+  // 並排的那幾張一樣高，剛跳過去的優先
+  return (near.find((item) => item.slug === jumped) ?? near.sort((a, b) => a.top - b.top)[0])?.slug;
+}
+
 export default function SongsIndex({ songs, releases, facets }: { songs: Song[]; releases: Release[]; facets: SongFacet[] }) {
   const params = useQuery();
   const toolbarRef = useRef<HTMLDivElement>(null);
-  const [sheet, setSheet] = useState<{ name: SheetName; style: CSSProperties } | null>(null);
+  const [sheet, setSheet] = useState<{ name: SheetName; style: CSSProperties; current?: string } | null>(null);
+  const jumpedRef = useRef<string>(undefined);
 
   const [roleFacet, ...otherFacets] = facets;
   const activeFacets = facets.filter((facet) => params.get(facet.field));
@@ -346,7 +371,8 @@ export default function SongsIndex({ songs, releases, facets }: { songs: Song[];
     // Safari 點按鈕不會給焦點，先給它，對話框關掉時才回得來
     trigger.focus({ preventScroll: true });
     const bar = toolbarRef.current!.getBoundingClientRect();
-    setSheet({ name, style: { '--sheet-top': `${bar.bottom + 8}px`, '--sheet-right': `${document.documentElement.clientWidth - bar.right}px` } as CSSProperties });
+    const current = name === 'jump' ? findCurrent([...issues, ...discs].map((item) => item.slug), jumpedRef.current) : undefined;
+    setSheet({ name, current, style: { '--sheet-top': `${bar.bottom + 8}px`, '--sheet-right': `${document.documentElement.clientWidth - bar.right}px` } as CSSProperties });
   };
 
   const setFilter = (changes: QueryChanges) => {
@@ -359,6 +385,7 @@ export default function SongsIndex({ songs, releases, facets }: { songs: Song[];
   const clearAll = Object.fromEntries(facets.map((facet) => [facet.field, undefined]));
 
   const goToRelease = (slug: string) => {
+    jumpedRef.current = slug;
     setSheet(null);
     const issue = issues.find((item) => item.slug === slug);
     const open = issue && !openYears.includes(issueYear(issue)) ? yearQuery([...openYears.filter((year) => year !== 'none'), issueYear(issue)]) : params.get('y') ?? undefined;
@@ -467,8 +494,7 @@ export default function SongsIndex({ songs, releases, facets }: { songs: Song[];
           label={sheet.name === 'jump' ? '跳到發行' : '篩選歌曲'}
           onClose={() => setSheet(null)}
           style={sheet.style}
-          // 手機從底下升起；桌機貼在工具列右下
-          className="mt-auto mb-0 max-h-[78dvh] w-full max-w-none overflow-y-auto rounded-t-2xl bg-white px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] dark:bg-zinc-900 md:mt-(--sheet-top) md:mr-(--sheet-right) md:mb-auto md:ml-auto md:max-h-[calc(100dvh-var(--sheet-top)-1rem)] md:w-[42rem] md:rounded-2xl md:border md:border-zinc-200 md:px-6 md:backdrop:bg-black/30 dark:md:border-zinc-800"
+          className={`${SHEET} ${SHEET_PLACE[sheet.name]}`}
         >
           <div className="sticky top-0 z-[1] flex items-center justify-between bg-white py-3 dark:bg-zinc-900">
             <h2 className="text-item">{sheet.name === 'jump' ? '跳到發行' : '篩選歌曲'}</h2>
@@ -485,24 +511,12 @@ export default function SongsIndex({ songs, releases, facets }: { songs: Song[];
               <p className={`py-2 text-meta ${MUTED}`}>可以同時選好幾項，數字會跟著變；再按一次取消。</p>
             </>
           ) : (
-            <div className="md:columns-2 md:gap-6">
-              {[...years.map((year) => ({ name: year, items: issues.filter((issue) => issueYear(issue) === year) })), { name: '演唱會 DVD／BD', items: discs.map((disc) => ({ ...disc, label: '' })) }].map(({ name, items }) => (
-                <section key={name} className="break-inside-avoid pb-3">
-                  <h3 className={`py-1 text-meta font-bold ${MUTED}`}>{name}</h3>
-                  <ul>
-                    {items.map((item) => (
-                      <li key={item.slug}>
-                        <button type="button" onClick={() => goToRelease(item.slug)} className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-[10px] px-2 text-left text-meta transition-colors hover:bg-brand-yellow/14 focus-visible:-outline-offset-2">
-                          <span className={`shrink-0 tabular-nums ${MUTED}`}>{item.label ? formatDate(item.date).slice(5) : formatDate(item.date).slice(2, 7)}</span>
-                          <span className="min-w-0 flex-1 font-bold">{item.title}</span>
-                          <span className={`shrink-0 text-note ${MUTED}`}>{item.label}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </div>
+            <ReleaseJump
+              years={years.map((year) => ({ year, issues: issues.filter((issue) => issueYear(issue) === year) }))}
+              discs={discs}
+              current={sheet.current}
+              onPick={goToRelease}
+            />
           )}
         </Modal>
       )}

@@ -5,6 +5,8 @@ const SHAPE = {
   lead: { sizes: '(min-width: 1152px) 720px, (min-width: 768px) 62vw, 100vw', large: true },
   /** 卡片：手機一欄或半欄，桌機三欄以上 */
   card: { sizes: '(min-width: 768px) 360px, 152px', large: false },
+  /** 跳到發行視窗裡的小圖 */
+  mini: { sizes: '(min-width: 768px) 170px, 112px', large: false },
   portrait: { sizes: '', large: false },
 };
 
