@@ -45,6 +45,19 @@ export interface Release {
   editions: Edition[];
 }
 
+/** 頁面上的一次發行：一張單曲或專輯，或一首單獨配信的歌 */
+export interface Issue {
+  slug: string;
+  title: string;
+  label: string;
+  date: string;
+  release?: Release;
+  songs: Song[];
+}
+
+/** 代表這次發行的歌，縮圖用它的影片 */
+export const coverSong = ({ songs }: Issue) => songs.find((song) => song.role === 'title' || song.role === 'lead') ?? songs[0];
+
 export interface FacetOption {
   id: string;
   label: string;
