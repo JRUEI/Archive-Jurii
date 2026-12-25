@@ -1,0 +1,571 @@
+[
+  {
+    "slug": "rockstarsama",
+    "line": "唱憧憬結束的那一刻，暗色調的搖滾曲。",
+    "intro": [
+      "唱的是憧憬走到盡頭的那一刻，曲風是暗色調的搖滾。",
+      "MV 發生在一個小鎮：一群女高中生仰慕同一位搖滾明星，每個人都把自己的理想投射上去。憧憬垮掉以後反而鬆了一口氣，日常卻什麼也沒變。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000005058.000013546.html"],
+    "events": [
+      {"date": "2026-10-12", "kind": "tv", "text": "在 TBS「CDTV ライブ！ライブ！」首次演出，新服裝也第一次亮相。", "url": "https://prtimes.jp/main/html/rd/p/000005038.000013546.html"},
+      {"date": "2026-10-13", "kind": "digital", "text": "先行配信。", "url": "https://prtimes.jp/main/html/rd/p/000005038.000013546.html"}
+    ],
+    "articles": ["natalie-rockstarsama", "usen-rockstarsama", "vanitymix-rockstarsama", "strm-rockstarsama", "encount-rockstarsama"],
+    "talks": [
+      {"episode": "260929", "at": "03:07", "about": "song", "title": "在直播上說發售決定了", "text": "11 月 25 日發售。她還問大家要不要聽一點點。"},
+      {"episode": "261014", "at": "00:51", "about": "stage", "title": "閃到腰，不是練這首練出來的", "text": "很多人以為她是練舞時受傷。她澄清是演唱會唱到一半突然閃到，「完全沒有那回事」。"},
+      {"episode": "261014", "at": "09:11", "about": "stage", "title": "上完 CDTV 的感想", "text": "「歌和服裝 還有舞步我全都超喜歡」，大家的實況貼文她也看了。"},
+      {"episode": "261014", "at": "11:55", "about": "song", "title": "音源裡的假音是不是她", "text": "有人聽出是她的聲音，她很想回「是」。她說自己不擅長把假音拉長，還要再練。"},
+      {"episode": "261014", "at": "20:17", "about": "song", "title": "難得發了全身舞蹈", "text": "她幾乎沒發過這種影片，說「滿需要勇氣的」。從排舞時大家就說，這支要翻跳會很辛苦。"},
+      {"episode": "261014", "at": "24:03", "about": "look", "title": "她心中第一名的服裝", "text": "版型和顏色都「完全命中」，把原本第一名的 3 週年黑色服裝擠了下來。"},
+      {"episode": "261014", "at": "48:03", "about": "song", "title": "適合通勤，也適合開車", "text": "她問大家會唱了沒，又說「我們家人也評價很好」。"},
+      {"episode": "261015", "at": "06:37", "about": "look", "title": "頭髮其實超長", "text": "這首歌的髮型有捲，看不太出來。她正在妄想剪短髮，不過還是會繼續留。"},
+      {"episode": "261017", "at": "35:27", "about": "sing", "title": "卡拉OK 直播上試唱", "text": "單曲還沒發售就先唱了。她覺得很帥、很好玩，唱完卻說「就是這種瞬間會閃到腰」。"},
+      {"episode": "261025", "at": "14:11", "about": "look", "title": "最快的一場就穿到新服裝", "text": "能在最早的發售活動穿到，她很開心。"},
+      {"episode": "261025", "at": "28:33", "about": "sing", "title": "想像五十歲的自己唱這首", "text": "她說那時候大概要降調才唱得上去，當場學了幾句，又接著唱〈夏はジュエリー〉。"},
+      {"episode": "261031", "at": "17:43", "about": "mv", "title": "MV 她也還沒看", "text": "內容一點都還沒看，公開後她會去看留言。「我最怕的是幕後花絮」。"},
+      {"episode": "261106", "at": "00:00", "about": "mv", "title": "MV 剛公開就開播", "text": "謝謝大家這麼快看完，也請還沒看的人直播結束後去看。"},
+      {"episode": "261106", "at": "14:00", "about": "song", "title": "假音那段只有 MV 有跳", "text": "現場「會唱 但不會跳」，要邊唱邊跳太難。最喜歡的那句剛好由她唱，所以更有感情。"},
+      {"episode": "261118", "at": "03:17", "about": "look", "title": "發售活動綁半丸子頭", "text": "活動的髮型會配合歌曲，她提前告訴大家這次是哪一種。"},
+      {"episode": "261118", "at": "15:06", "about": "song", "title": "有人說聽了會想哭", "text": "她說「你們這樣說我好開心」。"},
+      {"episode": "261118", "at": "24:01", "about": "mv", "title": "看完 MV 去搜尋，會找到小時候的她", "text": "TikTok 上多半是 2022 年的影片。她拜託大家用最近的影片把它填滿。"},
+      {"episode": "261118", "at": "32:47", "about": "stage", "title": "跳到頭髮爆開", "text": "上 Buzz Rhythm 時跳得太用力。她也說這首還是很難唱，「我還沒抓到訣竅」。"},
+      {"episode": "261125", "at": "00:00", "about": "song", "title": "發售當天的直播", "text": "一開播就謝謝大家。"},
+      {"episode": "261125", "at": "01:23", "about": "song", "title": "拿到 Oricon 第一名", "text": "離〈サマーツインテール〉太近，她原本擔心「能不能超越前作」。"},
+      {"episode": "261125", "at": "11:06", "about": "mv", "title": "TikTok 發了一分鐘就刪", "text": "影片是拍 MV 那天錄的，一上傳顏色全跑掉了。"},
+      {"episode": "261125", "at": "34:47", "about": "stage", "title": "唱歌前舔嘴唇的習慣", "text": "嘴唇不潤濕就唱不了。她從四年前就想改，唱這首一緊張還是會犯。"},
+      {"episode": "261125", "at": "48:30", "about": "mv", "title": "舞蹈版是閃到腰第二天跳的", "text": "貼滿肌貼，動作有點鈍，她「覺得好不甘心呢」。她還一段一段說哪裡最痛。"},
+      {"episode": "261203", "at": "04:33", "about": "song", "title": "已經有人因為這首入坑", "text": "通常要隔兩張作品才會聽到這種話，所以她特別開心。"},
+      {"episode": "261216", "at": "12:14", "about": "sing", "title": "卡拉OK 一收錄就唱", "text": "忘了帶水，還是靠氣勢唱完。"}
+    ]
+  },
+  {
+    "slug": "donna-kimimo",
+    "line": "唱青春，也唱彼此支撐的友情。",
+    "intro": [
+      "寫的是不加修飾的青春，和無可取代的友情。",
+      "MV 用像學校的場景，拍朋友之間平凡的一天，還有不管什麼時候都替對方著想的心情。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000005071.000013546.html"],
+    "events": [],
+    "articles": ["natalie-rockstarsama"],
+    "talks": [
+      {"episode": "261125", "at": "51:45", "about": "song", "title": "歌名怎麼簡稱", "text": "她是「どんどん派的」，跟莉子之間也會叫「ドンリコ」。說完還清唱了一段。"},
+      {"episode": "261125", "at": "53:41", "about": "song", "title": "當場教大家跳副歌", "text": "「很簡單」，所以她一個一個動作教，再跟大家從頭跳一次。"}
+    ]
+  },
+  {
+    "slug": "hissatsu-wink-girl",
+    "line": "停不下來的單戀。MV 裡其他成員是邱比特，教主角使出必殺 Wink。",
+    "intro": [
+      "喜歡的心情停不下來，全力衝刺的單戀歌。",
+      "MV 的舞台是天界。愛弓演單戀的人，其他 11 人是戀愛的邱比特，教愛弓使出必殺 Wink。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000005079.000013546.html"],
+    "events": [],
+    "articles": ["natalie-rockstarsama"],
+    "talks": [
+      {"episode": "261125", "at": "05:15", "about": "mv", "title": "「我變成天使囉」", "text": "她問大家看 MV 了沒，也好奇頭像會不會跟著換。"}
+    ]
+  },
+  {
+    "slug": "summer-twintail",
+    "line": "夏天的戀愛歌。MV 裡綁雙馬尾的女孩會跟宇宙通訊。",
+    "intro": [
+      "以夏天的戀愛為主題的應景歌，由香乃愛和愛弓一起擔任 center。",
+      "MV 在鄉下小鎮拍，帶一點科幻片的味道：穿制服、綁雙馬尾的女孩們聚在屋頂，跟宇宙通訊。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004917.000013546.html"],
+    "events": [
+      {"date": "2026-07-09", "kind": "digital", "text": "先行配信。", "url": "https://prtimes.jp/main/html/rd/p/000004917.000013546.html"},
+      {"date": "2026-07-11", "kind": "stage", "text": "在 K Arena 橫濱的單獨公演首次演出，唱這首時開放手機拍攝。", "url": "https://prtimes.jp/main/html/rd/p/000004920.000013546.html"},
+      {"date": "2026-12-14", "kind": "tv", "text": "在 TBS「CDTV ライブ！ライブ！クリスマス LOVE SONG Fes.」演出改了編曲和歌詞的冬季版，只有這一晚。", "url": "https://www.gamespark.jp/release/prtimes/20261214/335783.html"}
+    ],
+    "articles": [],
+    "talks": [
+      {"episode": "260805", "at": "29:16", "about": "mv", "title": "提醒大家還有舞蹈版", "text": "發售當天，她請大家也去 YouTube 看。"},
+      {"episode": "260822", "at": "59:30", "about": "look", "title": "雙馬尾是最涼快的髮型", "text": "宣傳期綁下來的發現：頭髮分成兩邊，比馬尾還涼。"},
+      {"episode": "260913", "at": "62:03", "about": "sing", "title": "一個人唱，才知道有多累", "text": "生日當天試唱，唱完直說「這個沒有 12 個人不行」，還謝謝平常一起唱的成員。"},
+      {"episode": "260918", "at": "17:00", "about": "song", "title": "不算難記的舞", "text": "聊到哪些舞難記，她說這首「沒有記得很辛苦的記憶」。"},
+      {"episode": "261119", "at": "04:49", "about": "stage", "title": "耳返的倒數傳了出去", "text": "只該成員聽到的聲音整個傳到場外，大家對看，然後都笑了。"},
+      {"episode": "261210", "at": "06:03", "about": "stage", "title": "冬季版上節目前很緊張", "text": "關鍵的那句由她唱，音很高。她請大家「幫我祈禱喔」。"},
+      {"episode": "261216", "at": "02:03", "about": "stage", "title": "冬季版練到「語意飽和」", "text": "歌詞改過，大家越練越亂，還互相提醒不要一直唱出「冬」。"}
+    ]
+  },
+  {
+    "slug": "watashi-chuuihou",
+    "line": "把戀愛的不安和嫉妒，唱得有點重、又很可愛。",
+    "intro": [
+      "滿腦子都是戀愛的不安和嫉妒，愛得有點重，但唱得很可愛。",
+      "MV 把畫面切成左右兩半，怜音和杏佳在同一所學校裡各演各的故事，其他成員再陸續加進來。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004943.000013546.html"],
+    "events": [],
+    "articles": [],
+    "talks": [
+      {"episode": "260825", "at": "74:24", "about": "stage", "title": "找找看威嚇的小熊貓", "text": "她說自己在這首歌裡有幾秒會變成威嚇的小熊貓，要大家去找，找到也沒有獎品。"},
+      {"episode": "260825", "at": "75:54", "about": "song", "title": "歌詞很難咬字", "text": "邊哼邊說不好唱，但是真的很喜歡，從編舞的時候就跳得很開心。"},
+      {"episode": "260910", "at": "17:16", "about": "song", "title": "記不住拍手的地方", "text": "唱到一半卡住，只好用舞步回想拍手到哪裡為止。"},
+      {"episode": "260913", "at": "67:01", "about": "sing", "title": "第一次一個人唱", "text": "「我一次都沒有一個人唱過」。唱完她謝謝平常一起唱的大家。"}
+    ]
+  },
+  {
+    "slug": "natsuwa-jewelry",
+    "line": "抱著戀愛的不安和期待往前走的兩個人，帶著青澀光彩的流行歌。",
+    "intro": [
+      "兩個人把戀愛的不安和期待都抱在懷裡，直直往前走，帶著青澀光彩的流行歌。",
+      "MV 在夏天的港町拍，以珠里依為中心，大家跑過海邊、街道和日式老房子。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004945.000013546.html"],
+    "events": [
+      {"date": "2026-08-01", "kind": "stage", "text": "在 TOKYO IDOL FESTIVAL 2026 首次演出。", "url": "https://encount.press/archives/1041266/"}
+    ],
+    "articles": ["vanitymix-rockstarsama"],
+    "talks": [
+      {"episode": "260805", "at": "24:36", "about": "song", "title": "手勢是左手小指戴戒指", "text": "珠寶手勢用左手小指，右手比成戒指，是尾戒的意思。"},
+      {"episode": "260807", "at": "27:40", "about": "song", "title": "寫真集書名從這首歌來", "text": "指原莉乃把歌名裡的「ジュエリー」換成「じゅりい」，取成寫真集《夏はじゅりい》。"},
+      {"episode": "260810", "at": "16:51", "about": "mv", "title": "破十萬是爸爸告訴她的", "text": "她一回家，爸爸就報告播放數，還說「幾乎都是爸爸播的」。"},
+      {"episode": "260822", "at": "24:00", "about": "mv", "title": "幕後照幾乎不放", "text": "照片很多，但她怕破壞作品的世界觀，MV 公開後只放過一次。"},
+      {"episode": "260825", "at": "01:23", "about": "mv", "title": "MV 破一百萬", "text": "有人看了很多次，也有人單純喜歡這首歌，兩種她都謝。"},
+      {"episode": "260827", "at": "48:44", "about": "mv", "title": "寫真集特別影像也配這首", "text": "花絮和外景剪成的影像用了這首歌，她看完說進行不下去了。"},
+      {"episode": "260829", "at": "31:24", "about": "sing", "title": "卡拉OK 還沒收錄時的練法", "text": "一支手機放原曲，另一支拿來當麥克風。"},
+      {"episode": "260906", "at": "55:54", "about": "stage", "title": "唱到終於不會發抖", "text": "還是會緊張，但開始唱得開心。應援喊得太清楚，差點跟著喊。"},
+      {"episode": "260908", "at": "35:40", "about": "stage", "title": "生誕祭臨時決定唱", "text": "當天才說要唱，她超緊張，只唱到第一段。"},
+      {"episode": "260911", "at": "53:02", "about": "sing", "title": "卡拉OK 搜尋得到了", "text": "她馬上想加進收藏，說生日那天來唱。"},
+      {"episode": "260912", "at": "42:30", "about": "sing", "title": "這是二十歲收到的歌", "text": "所以想趁還是二十歲再唱最後一次，隔天再當二十一歲的第一首。"},
+      {"episode": "260912", "at": "45:32", "about": "sing", "title": "二十歲的最後一次", "text": "剩八分鐘，音量還調錯，趕著唱完。"},
+      {"episode": "260913", "at": "37:00", "about": "mv", "title": "新電視第一個看的就是它", "text": "媽媽早就決定，網路一通先看這支 MV。"},
+      {"episode": "260913", "at": "54:44", "about": "sing", "title": "二十一歲的第一首", "text": "她想要有個好的開始，唱完說唱到想哭。"},
+      {"episode": "260917", "at": "25:13", "about": "sing", "title": "跟成員去 KTV 唱", "text": "跟杏佳、舞、怜音一起去，唱到一半走音，從頭再來。"},
+      {"episode": "260917", "at": "27:31", "about": "song", "title": "最喜歡的歌詞", "text": "寫到大家住的城鎮、離天空最近的地方那段。爸爸還拿氣泡水來呼應開頭。"},
+      {"episode": "260917", "at": "37:32", "about": "stage", "title": "家人第一次親眼看到", "text": "巡演大宮場，全家看到她唱這首歌。"},
+      {"episode": "260918", "at": "14:38", "about": "song", "title": "跟〈ネバギバ！生きろ〉同一位編舞老師", "text": "她說最難記的大概是那首，兩首跳起來都很過癮。"},
+      {"episode": "261017", "at": "52:34", "about": "sing", "title": "想留給大家一起唱", "text": "只剩一首可以唱時，她把這首留下來，改唱沒唱過的歌。"},
+      {"episode": "261031", "at": "16:17", "about": "stage", "title": "單曲期間的最後一天", "text": "之後不再是理所當然能表演，那天她唱得格外珍惜。"},
+      {"episode": "261031", "at": "23:01", "about": "mv", "title": "居然有人沒看過 MV", "text": "她開玩笑說要把人放逐。"},
+      {"episode": "261031", "at": "36:43", "about": "song", "title": "故意不放進歌單", "text": "她覺得這首不該在移動時聽，要專心聽。"},
+      {"episode": "261031", "at": "42:11", "about": "song", "title": "她的 D 段原本不是這個音", "text": "現場聽不太到節奏，靠大家的應援唱。她還試唱了以前的版本。"},
+      {"episode": "261118", "at": "15:06", "about": "sing", "title": "卡拉OK 排到第七名", "text": "她記成「幸運七」，也想聽大家唱的版本。"},
+      {"episode": "261210", "at": "20:27", "about": "song", "title": "拿來叫自己起床", "text": "一播就要在前奏結束前坐起來。"},
+      {"episode": "261224", "at": "15:45", "about": "song", "title": "捨不得這一年結束", "text": "這首歌是今年誕生的，她年底每天都在聽。"}
+    ]
+  },
+  {
+    "slug": "bokutachino-uta",
+    "line": "確認和粉絲之間的羈絆，一起往更大的夢想前進。武道館首次披露。",
+    "intro": [
+      "確認 ≒JOY 和粉絲之間的羈絆，約好一起往更多、更大的夢想前進，也帶著感謝的一首歌。",
+      "先在日本武道館的 4 週年演唱會上首次演出，三個星期後才開放配信。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004824.000013546.html"],
+    "events": [
+      {"date": "2026-03-13", "kind": "stage", "text": "在日本武道館的 4 週年演唱會首次演出。", "url": "https://prtimes.jp/main/html/rd/p/000004824.000013546.html"}
+    ],
+    "articles": [],
+    "talks": [
+      {"episode": "260918", "at": "17:00", "about": "song", "title": "前奏的狀聲詞很難記", "text": "練舞時大家一起喊，太辛苦了，老師就幫忙唱那些狀聲詞。"}
+    ]
+  },
+  {
+    "slug": "nonfiction",
+    "line": "不知道怎麼把心意告訴對方，直率又著急的青春戀曲。武道館首次披露。",
+    "intro": [
+      "不知道該怎麼把心意告訴對方，直率又著急的青春戀曲。",
+      "珠里依、葵、愛実、舞、莉子、杏佳六人的小隊曲，跟〈「僕たちの歌」〉一樣，在日本武道館首次演出。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004824.000013546.html"],
+    "events": [
+      {"date": "2026-03-13", "kind": "stage", "text": "在日本武道館的 4 週年演唱會首次演出。", "url": "https://prtimes.jp/main/html/rd/p/000004824.000013546.html"}
+    ],
+    "articles": [],
+    "talks": [
+      {"episode": "260906", "at": "51:34", "about": "stage", "title": "副歌接不上氣", "text": "問大家最想唱她的哪一段，有人點了這首。她說「那段氣完全接不上來 很辛苦」。"},
+      {"episode": "260913", "at": "61:01", "about": "sing", "title": "一個人唱是不可能的", "text": "卡拉OK 還沒收錄。她哼了一小段，馬上放棄。"},
+      {"episode": "260917", "at": "25:13", "about": "sing", "title": "第一段全部請怜音唱", "text": "跟杏佳、舞、怜音去 KTV 時也點了這首。"},
+      {"episode": "260918", "at": "17:00", "about": "song", "title": "時間很少，只能硬記", "text": "聊到哪些舞難記，這首「就是一定要記起來的感覺」。"},
+      {"episode": "261015", "at": "14:27", "about": "stage", "title": "看武道館的影像", "text": "她驚訝那已經是七個月前，也覺得自己從那時起「外表就沒什麼變了吧」。"},
+      {"episode": "261118", "at": "15:06", "about": "song", "title": "粉絲寫的一句話", "text": "粉絲說能讓人流淚的不是抒情歌，而是這種充滿熱情的流行歌。她很喜歡這個說法。"},
+      {"episode": "261119", "at": "07:21", "about": "mv", "title": "和美月、愛実三個人跳", "text": "盛夏拍的 TikTok 終於公開，「我們還以為早就公開了」。"}
+    ]
+  },
+  {
+    "slug": "denwabangou",
+    "line": "光是想著喜歡的人就心跳加速，初戀瞬間的單戀歌。",
+    "intro": [
+      "光是想著喜歡的人就心跳加速，唱初戀那一瞬間的單戀歌。",
+      "MV 以學校為舞台，有成員演的小故事，也有大場面的舞蹈。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004743.000013546.html"],
+    "events": [
+      {"date": "2026-01-18", "kind": "digital", "text": "先行配信。", "url": "https://prtimes.jp/main/html/rd/p/000004743.000013546.html"}
+    ],
+    "articles": [],
+    "talks": [
+      {"episode": "260822", "at": "96:47", "about": "stage", "title": "大阪場的小動作被發現了", "text": "她偷偷做了一個很得意的動作，印象中是在這首，有人注意到讓她很開心。"},
+      {"episode": "260825", "at": "28:35", "about": "stage", "title": "在北海道還是流汗", "text": "二月的發售活動很冷，她以為終於不會流汗，結果最後鞠躬時汗還是滴下來。"},
+      {"episode": "260906", "at": "08:30", "about": "look", "title": "「電話號碼髮型」", "text": "隔了好一陣子又綁這首歌的髮型，很多人說喜歡。"},
+      {"episode": "260909", "at": "12:29", "about": "mv", "title": "拍 MV 掉了一邊 AirPods", "text": "後來改用耳罩式，夏天用有線耳機。"},
+      {"episode": "260929", "at": "49:25", "about": "stage", "title": "舞步猜謎的其中一題", "text": "她提示要看的是「我的那邊」。"},
+      {"episode": "261031", "at": "27:53", "about": "stage", "title": "萬聖節改台詞，她接不上", "text": "怜音臨時改了一句，她想配合又想不出來，脫口說了「不可能吧」。"},
+      {"episode": "261203", "at": "12:28", "about": "stage", "title": "跟香乃愛對眼的舞步", "text": "香乃愛怕對眼，會看著差一點點的地方。她當面模仿，把香乃愛嚇了一跳。"},
+      {"episode": "261203", "at": "13:42", "about": "stage", "title": "香川場的對嘴暗號", "text": "兩人約好對眼時用嘴型說一個人名，午場她忘了是誰，晚場才補上。"}
+    ]
+  },
+  {
+    "slug": "amagami-girl",
+    "line": null,
+    "intro": [],
+    "introSources": [],
+    "events": [],
+    "articles": [],
+    "talks": [
+      {"episode": "260825", "at": "47:46", "about": "sing", "title": "唱到一半說好忙", "text": "先把歌名說錯，再想開頭的台詞怎麼說。唱到一半冒出「好忙喔 我會加油」。"},
+      {"episode": "260929", "at": "35:57", "about": "stage", "title": "舞步猜謎，出了一段好久沒跳的", "text": "那段最近的巡演都沒在跳，她自己也想了一下，「這個不可能有人看得懂啦」。"}
+    ]
+  },
+  {
+    "slug": "aiga-itakatta",
+    "line": "第一次知道，喜歡一個人會痛到胸口。",
+    "intro": [
+      "第一次知道喜歡一個人的感覺會強到胸口發痛，把這種單純的戀心寫成歌。",
+      "MV 裡葵演一位暫時降落到地球的天使，其他成員在大樓之間的人潮裡，感覺到天使的存在，也試著找出來。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004767.000013546.html"],
+    "events": [],
+    "articles": [],
+    "talks": [
+      {"episode": "260825", "at": "43:19", "about": "sing", "title": "在卡拉OK 直播唱了一次", "text": "開唱前有點緊張，唱完覺得過得超級快。"},
+      {"episode": "260918", "at": "41:32", "about": "look", "title": "喜歡香乃愛放下直髮", "text": "聊大家的髮型時，她說最喜歡香乃愛在這首歌的樣子。"},
+      {"episode": "260929", "at": "44:01", "about": "stage", "title": "舞步猜謎的其中一題", "text": "她問大家覺得是「這首的哪裡」。"}
+    ]
+  },
+  {
+    "slug": "the-rock-is-you",
+    "line": "怜音的第一首個人曲，唱不受拘束、自由活著的憧憬。",
+    "intro": [
+      "怜音的個人曲。想不受拘束、強悍又自由地活著，這份憧憬慢慢變成決心和希望。",
+      "MV 用「青」代表過去累積的痛和各種情緒，它們一點一點住進主角身上，主角靠音樂得到自由，往未來走去。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004768.000013546.html"],
+    "events": [],
+    "articles": [],
+    "talks": [
+      {"episode": "260825", "at": "35:30", "about": "sing", "title": "這輩子第一次唱", "text": "平常她只在後面跟著應援。低音很吃力，她說能一個人邊跳邊唱的怜音是真正的明星。"}
+    ]
+  },
+  {
+    "slug": "nearjoy-ondo",
+    "line": "太鼓、鉦和笛子的祭典歌。2025 巡演立川場穿法被驚喜披露。",
+    "intro": [
+      "太鼓、鉦和笛子帶出輕快節奏的祭典歌。",
+      "2025 年巡演的立川場上，成員穿著以黃色為主的法被驚喜演出，之後才開放配信。沒有拍 MV。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004670.000013546.html"],
+    "events": [
+      {"date": "2025-09-23", "kind": "stage", "text": "全國巡演 2025 立川場，穿法被驚喜首次演出。", "url": "https://prtimes.jp/main/html/rd/p/000004670.000013546.html"}
+    ],
+    "articles": [],
+    "talks": [
+      {"episode": "260929", "at": "34:25", "about": "stage", "title": "舞步猜謎從這首開始", "text": "她先跳了前奏，讓大家猜是哪首。"}
+    ]
+  },
+  {
+    "slug": "ima-koiwo-shiteiru",
+    "line": "從男生視角唱的單戀，MV 是直式的校園故事。",
+    "intro": [
+      "從男生的視角寫單戀，很單純的情歌。",
+      "MV 是直式畫面，發生在學校裡，跟 =LOVE、≠ME 同時期的特別歌曲用同一種拍法。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004615.000013546.html"],
+    "events": [],
+    "articles": [],
+    "talks": []
+  },
+  {
+    "slug": "ima-tsukiwa-michiru",
+    "line": "翻唱指原莉乃過去寫的歌，也是 2025 全國巡演的主題曲。",
+    "intro": [
+      "寫給重要的人的情歌，也是 2025 年全國巡演的主題曲。",
+      "MV 在夜裡的學校拍：屋頂上打著華麗燈光跳舞，成員還抱著會發光的月亮唱歌。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004612.000013546.html"],
+    "events": [],
+    "articles": [],
+    "talks": [
+      {"episode": "260825", "at": "60:32", "about": "sing", "title": "對她很特別的一首歌", "text": "選了半天才決定唱它。知道 ≒JOY 能唱這首時她很開心，現在每次在演唱會唱也都很開心。"},
+      {"episode": "260929", "at": "47:24", "about": "stage", "title": "舞步猜謎的其中一題", "text": "看到大家猜錯，她說「還有成長空間呢」。"}
+    ]
+  },
+  {
+    "slug": "blue-hawaii-lemon",
+    "line": "用刨冰比喻酸酸甜甜、有點不可思議的戀愛。",
+    "intro": [
+      "把酸酸甜甜、說不清楚的戀愛心情比喻成刨冰，很適合夏天的清爽情歌。",
+      "MV 的主題是「一個夏天的逃亡」：把手機關掉，帶著喜歡的人和朋友去秘密基地，往提早到來的夏天海邊跑。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004525.000013546.html"],
+    "events": [
+      {"date": "2025-05-05", "kind": "digital", "text": "先行配信。", "url": "https://prtimes.jp/main/html/rd/p/000004525.000013546.html"}
+    ],
+    "articles": [],
+    "talks": [
+      {"episode": "260922", "at": "52:01", "about": "stage", "title": "喜歡用這首開場的演唱會", "text": "她覺得一開始就能把氣氛再往上帶一段。"}
+    ]
+  },
+  {
+    "slug": "sankagetsu",
+    "line": "交往三個月的青澀情歌，美月第一次當 center。",
+    "intro": [
+      "交往剛滿三個月，青澀又專一的情歌。美月第一次擔任 center。",
+      "MV 做成音樂劇的樣子：美月演任性的大小姐，把女僕們都捲進來，盛大準備三個月紀念日。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004540.000013546.html"],
+    "events": [],
+    "articles": [],
+    "talks": [
+      {"episode": "260929", "at": "52:25", "about": "stage", "title": "舞步猜謎，要看腳步", "text": "她說「果然沒有腳步就猜不出來」，還用嘴巴打節奏提示。"}
+    ]
+  },
+  {
+    "slug": "otasukeyasan",
+    "line": "團裡年紀最小的香乃愛和愛月，扮成有求必應的幫手。",
+    "intro": [
+      "團裡年紀最小的香乃愛和愛月的雙人曲。",
+      "MV 裡兩人扮成「幫手」，到處替有困難的人解圍。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004549.000013546.html"],
+    "events": [],
+    "articles": [],
+    "talks": []
+  },
+  {
+    "slug": "hatsukoi-cinderella",
+    "line": "第一次喜歡上一個人的心動。",
+    "intro": [
+      "第一次喜歡上一個人，心裡單純的悸動。",
+      "MV 拍成電影預告片的樣子：高中裡，大家對又酷又帥的怜音越來越憧憬、越來越喜歡，還有在城堡前跳舞的畫面。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004309.000013546.html"],
+    "events": [
+      {"date": "2024-09-04", "kind": "digital", "text": "先行配信。", "url": "https://prtimes.jp/main/html/rd/p/000004309.000013546.html"}
+    ],
+    "articles": [],
+    "talks": [
+      {"episode": "260906", "at": "51:34", "about": "song", "title": "她的轉音大受歡迎", "text": "她問大家最想唱她的哪一段，這首的轉音「超人氣」。"},
+      {"episode": "260912", "at": "33:02", "about": "mv", "title": "拍完 MV，認識了蒜頭", "text": "在九州拍完，幾個人去福岡吃內臟鍋。她吃了一口，「我的世界就打開了」。"},
+      {"episode": "261112", "at": "91:40", "about": "sing", "title": "最後一首，唱完就回家", "text": "卡拉OK 直播用這首收尾，她說看到畫面上的自己很害羞。"}
+    ]
+  },
+  {
+    "slug": "peach-tea-peach-pie",
+    "line": "希望對方喜歡全部的自己，甜度很高的情歌。杏佳第一次當 center。",
+    "intro": [
+      "希望對方喜歡自己的全部，甜度很高的粉紅色情歌。杏佳第一次擔任 center。",
+      "MV 裡大家是咖啡店的店員，杏佳演的主角喜歡上每天都來的客人，打算把店重新改裝。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004354.000013546.html"],
+    "events": [],
+    "articles": [],
+    "talks": []
+  },
+  {
+    "slug": "dadada-datte",
+    "line": "≒JOY 第一首小隊曲，唱剛開始談戀愛的不安和期待。",
+    "intro": [
+      "想把跟你的距離再拉近一點，唱戀愛剛開始的不安和期待。愛弓、美月、結香三人唱，是 ≒JOY 的第一首小隊曲。",
+      "MV 裡愛弓演有點冒失的女孩，另外兩人全力幫忙加油。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004367.000013546.html"],
+    "events": [],
+    "articles": [],
+    "talks": [
+      {"episode": "261112", "at": "51:40", "about": "sing", "title": "一個人唱最辛苦的歌", "text": "這是另外三位成員的小隊曲。她重來了一次，最後把整首唱完。"}
+    ]
+  },
+  {
+    "slug": "taiikukan-disco",
+    "line": "在體育館一起跳舞，大家都會幸福的快節奏青春歌。",
+    "intro": [
+      "在體育館一起跳舞，大家就會幸福。節奏很快的青春歌，也是 ≒JOY 的第一張單曲。",
+      "MV 以學校為舞台，大家跳脫平常的校園生活，把普通的一天變成特別的一天。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004177.000013546.html"],
+    "events": [
+      {"date": "2024-05-04", "kind": "digital", "text": "先行配信。", "url": "https://prtimes.jp/main/html/rd/p/000004177.000013546.html"}
+    ],
+    "articles": [],
+    "talks": [
+      {"episode": "260908", "at": "38:21", "about": "mv", "title": "MV 裡的校長先生來了", "text": "生誕祭抽籤抽到的人，正好是在 MV 演校長的那位。"},
+      {"episode": "260930", "at": "27:45", "about": "song", "title": "拿來叫自己起床", "text": "她說這種歌「馬上就非起來不可」。"},
+      {"episode": "261118", "at": "15:06", "about": "song", "title": "「我最喜歡 Disco」", "text": "看到有人說喜歡這首，她馬上附和。"}
+    ]
+  },
+  {
+    "slug": "yumemiru-idol",
+    "line": "命運紅線相連、直率的愛，亮晶晶的偶像歌。",
+    "intro": [
+      "命運的紅線把人連在一起，裝滿直率的愛，亮晶晶的偶像歌。",
+      "作曲和編曲是寫過 =LOVE〈青春\"サブリミナル\"〉〈この空がトリガー〉的塚田耕平。MV 也用紅線串起成員之間的羈絆，還在旋轉木馬前跳舞。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000004227.000013546.html"],
+    "events": [],
+    "articles": [],
+    "talks": [
+      {"episode": "260917", "at": "09:00", "about": "look", "title": "生誕周邊選了這套服裝", "text": "她想選有點懷念的，讓大家帶著出門拍照。"},
+      {"episode": "260929", "at": "50:28", "about": "stage", "title": "舞步猜謎，有人答對", "text": "她說「別人也有在跳」，所以看得出來。"}
+    ]
+  },
+  {
+    "slug": "nebagiba-ikiro",
+    "line": null,
+    "intro": [],
+    "introSources": [],
+    "events": [],
+    "articles": [],
+    "talks": [
+      {"episode": "260918", "at": "14:38", "about": "song", "title": "大概是最難記的舞", "text": "跟〈夏はジュエリー〉是同一位編舞老師。記起來之前的路很長，記起來以後跳得很過癮。"},
+      {"episode": "260929", "at": "41:55", "about": "stage", "title": "「我最喜歡的」", "text": "舞步猜謎沒有人答對，答案是第二段副歌前。"}
+    ]
+  },
+  {
+    "slug": "mubojin",
+    "line": "就算莽撞，也要大家一起實現夢想，出道時的宣言。",
+    "intro": [
+      "就算別人說是莽撞，也想大家一起實現夢想。這是出道迷你專輯的主打歌，也是出道前的決心。",
+      "MV 從一片黑暗開始，成員合力往光的方向走，畫面慢慢有了顏色。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000003989.000013546.html"],
+    "events": [
+      {"date": "2023-12-19", "kind": "digital", "text": "先行配信。", "url": "https://prtimes.jp/main/html/rd/p/000003989.000013546.html"}
+    ],
+    "articles": [],
+    "talks": [
+      {"episode": "260822", "at": "13:39", "about": "look", "title": "重製的服裝有三種", "text": "裙子、短褲和長褲。她穿長褲又露肩的那一款，說「根本是神」。"},
+      {"episode": "260903", "at": "24:29", "about": "stage", "title": "編舞最讓她困擾的歌", "text": "聊到綁雙馬尾不好跳，她第一個想到這首。"}
+    ]
+  },
+  {
+    "slug": "kitto-aoi",
+    "line": "朝著夢想跑的夥伴之間的羈絆。",
+    "intro": [
+      "朝著夢想一直跑的夥伴，和彼此之間的羈絆。",
+      "MV 拍的是文化祭：大家要合力完成一支一鏡到底的影片，過程中各有各的情緒，最後一起把它做出來。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000003980.000013546.html"],
+    "events": [
+      {"date": "2023-12-12", "kind": "digital", "text": "先行配信。", "url": "https://prtimes.jp/main/html/rd/p/000003980.000013546.html"}
+    ],
+    "articles": [],
+    "talks": [
+      {"episode": "261203", "at": "12:28", "about": "stage", "title": "跟香乃愛對眼的舞步", "text": "這首也有很多，香乃愛說「真的很不好意思」。"},
+      {"episode": "261203", "at": "13:42", "about": "song", "title": "第二段副歌的動作", "text": "她說「拍 MV 的時候就已經那樣了」，第一次演出時也是。"}
+    ]
+  },
+  {
+    "slug": "sonosakiwa-exalt",
+    "line": null,
+    "intro": [],
+    "introSources": [],
+    "events": [],
+    "articles": [],
+    "talks": [
+      {"episode": "260822", "at": "51:06", "about": "look", "title": "大阪場的公主頭", "text": "成員各有輪到的日子，她排在大阪第二天夜場，參考一位前輩的照片綁的。"},
+      {"episode": "260929", "at": "50:28", "about": "stage", "title": "舞步猜謎，大家都答對", "text": "她說「不是在演歌舞伎喔」。"},
+      {"episode": "261017", "at": "52:34", "about": "sing", "title": "最後一首，挑沒唱過的", "text": "只剩一首時，她決定「我來唱完全沒唱過的歌」。"}
+    ]
+  },
+  {
+    "slug": "oozora-byunto",
+    "line": "寫給離開家鄉、為夢想努力的人。",
+    "intro": [
+      "寫給離開家鄉、為了夢想每天努力的人。愛弓擔任 center。"
+    ],
+    "introSources": ["https://www.youtube.com/watch?v=pCd1pWJW2SU"],
+    "events": [],
+    "articles": [],
+    "talks": [
+      {"episode": "260822", "at": "100:27", "about": "look", "title": "服裝輕到像在天上飛", "text": "比最近的演出服輕很多，跳的時候成員還互相問「這真的有穿衣服嗎」。"},
+      {"episode": "260903", "at": "24:29", "about": "look", "title": "轉圈時頭髮會黏在唇釉上", "text": "這首有轉圈的動作，她愛用有光澤的唇釉，只好一邊做擦眼淚的手勢，一邊把頭髮撥開。"},
+      {"episode": "260929", "at": "45:20", "about": "stage", "title": "舞步猜謎的其中一題", "text": "她不唱歌、只跳一小段，讓大家猜是哪首。"}
+    ]
+  },
+  {
+    "slug": "kyoumo-kimino-yume",
+    "line": "希望成為努力的「你」明天的動力。",
+    "intro": [
+      "希望這首歌能變成努力的「你」明天的動力。結香擔任 center。"
+    ],
+    "introSources": ["https://www.youtube.com/watch?v=2ltZx6FkU4w"],
+    "events": [
+      {"date": "2023-04-30", "kind": "stage", "text": "在偶像活動「TOKYO GIRLS GIRLS」首次演出，由結香介紹這首歌。", "url": "https://www.thefirsttimes.jp/?p=274363"}
+    ],
+    "articles": [],
+    "talks": []
+  },
+  {
+    "slug": "sweet-sixteen",
+    "line": "以美國的 Sweet 16 為題材，配合香乃愛滿 16 歲的派對歌。",
+    "intro": [
+      "以美國慶祝十六歲的「Sweet 16」為題材，配合香乃愛的十六歲生日。",
+      "MV 是一場放學後的派對，最年少的香乃愛自己企劃，主角是自己，主辦人也是自己。"
+    ],
+    "introSources": ["https://www.youtube.com/watch?v=GuvkL9Gz9P0"],
+    "events": [],
+    "articles": [],
+    "talks": []
+  },
+  {
+    "slug": "chokodoku-lion",
+    "line": "跟前兩首的清爽相反，曲風強硬，還有成員用家鄉方言說的台詞。",
+    "intro": [
+      "前兩首都走清爽路線，第三首完全反過來，曲風強硬。",
+      "副歌有和聲，還有一段像台詞的部分，成員各自用出身地的方言說話。"
+    ],
+    "introSources": ["https://www.youtube.com/watch?v=Ry9UCc9H3nw"],
+    "events": [],
+    "articles": [],
+    "talks": []
+  },
+  {
+    "slug": "waratte-fragile",
+    "line": "在不能出聲、不能靠近的時候，替大家加油的歌。",
+    "intro": [
+      "那時候看演出還不能出聲，也得避免靠得太近，這首是在那種狀況下替大家加油的歌。",
+      "MV 拍成校園劇，學過空手道的怜音穿上道服，真的打了一段。"
+    ],
+    "introSources": ["https://www.youtube.com/watch?v=YCbV-2dCyiM", "https://prtimes.jp/main/html/rd/p/000003400.000013546.html"],
+    "events": [],
+    "articles": [],
+    "talks": []
+  },
+  {
+    "slug": "triple-date",
+    "line": "三團 36 人一起唱的合同曲，在「イコノイジョイ 2022」首次披露。",
+    "intro": [
+      "=LOVE、≠ME、≒JOY 三團 36 人第一次一起唱的合同曲，寫的是夥伴變多的喜悅，和三團對未來的希望。",
+      "在三團的合同活動「イコノイジョイ 2022」首次演出，半個月後開放配信。"
+    ],
+    "introSources": ["https://prtimes.jp/main/html/rd/p/000003323.000013546.html"],
+    "events": [
+      {"date": "2022-07-03", "kind": "stage", "text": "在「イコノイジョイ 2022」首次演出。", "url": "https://prtimes.jp/main/html/rd/p/000003323.000013546.html"}
+    ],
+    "articles": [],
+    "talks": [
+      {"episode": "260815", "at": "21:25", "about": "stage", "title": "一定會跟鈴木對到眼的位置", "text": "編舞老師要大家多跟別人對眼。以前她心裡都在道歉，現在會說「你好」。"}
+    ]
+  },
+  {
+    "slug": "nearly-equal-joy",
+    "line": "跟團名同名的第一首原創曲。",
+    "intro": [
+      "跟團名同名，≒JOY 的第一首原創曲，由怜音擔任 center。"
+    ],
+    "introSources": ["https://www.youtube.com/watch?v=2nOHrLolG08"],
+    "events": [],
+    "articles": [],
+    "talks": [
+      {"episode": "260929", "at": "55:34", "about": "stage", "title": "舞步猜謎的倒數一題", "text": "「我以為你們會懂」，結果留言突然停住了。"}
+    ]
+  }
+]

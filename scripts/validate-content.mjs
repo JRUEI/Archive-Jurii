@@ -830,6 +830,124 @@ function validateSongsAndVideos() {
   return { songs: listOf(songs).length, releases: listOf(releases).length, videos: listOf(videos).length };
 }
 
+// 「」裡的話要能在逐字稿找到：只比字，標點、空白、書名號都不算
+const quoteText = (value) => value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}≒≠=]/gu, "");
+const quotesIn = (value) => [...value.matchAll(/「([^「」]+)」/g)].map((match) => match[1]);
+
+// 一集的段落（時間 → 那一段的逐字稿文字），歌曲介紹的直播段落用它核對
+function readEpisodeSections(id) {
+  const file = path.join(episodesDirectory, `${id}.md`);
+  if (!EPISODE_ID_RE.test(id) || !fs.existsSync(file)) return null;
+  const [summary, transcript = ""] = fs.readFileSync(file, "utf8").split("## 【完整逐字稿】");
+  const starts = [...summary.matchAll(/^### \[([\d:]+)\]/gm)].map((match) => match[1]);
+  const rows = [...transcript.matchAll(/^\[([\d:.]+)\] (?:\[[^\]]+\] )?(.+)$/gm)].map((match) => [Math.floor(timestampToSeconds(match[1])), match[2]]);
+  return new Map(
+    starts.map((at, index) => {
+      const from = timestampToSeconds(at);
+      const to = index + 1 < starts.length ? timestampToSeconds(starts[index + 1]) : Infinity;
+      return [at, quoteText(rows.filter(([time]) => time >= from && time < to).map((row) => row[1]).join(""))];
+    }),
+  );
+}
+
+// 歌曲介紹、演唱會歌單、團體大事：格式見 docs/songs-workflow.md
+function validateSongIntros() {
+  const listOf = (value) => (Array.isArray(value) ? value : []);
+  const load = (name) => {
+    const list = readJson(name);
+    if (list && !Array.isArray(list)) report(errors, `content/${name}.json`, "根層必須是陣列");
+    return listOf(list).flatMap((item, index) => {
+      const label = `content/${name}.json[${item?.slug ?? item?.title ?? index}]`;
+      if (item && typeof item === "object" && !Array.isArray(item)) return [[item, label]];
+      report(errors, label, "每筆必須是物件");
+      return [];
+    });
+  };
+  const songs = new Set(listOf(readJson("songs")).map((song) => song?.slug));
+  const videoReleases = new Set(listOf(readJson("releases")).filter((release) => release?.kind === "video").map((release) => release.slug));
+  const articles = new Set(listOf(readJson("articles")).map((article) => article?.slug));
+  const checkText = (label, item, fields) => {
+    for (const field of fields) if (!isText(item[field])) report(errors, label, `缺少 ${field}`);
+  };
+  const sections = new Map();
+  const seenIntros = new Map();
+  let events = 0;
+  let talks = 0;
+
+  for (const [intro, label] of load("song-intros")) {
+    checkFields(label, intro, ["slug", "line", "intro", "introSources", "events", "articles", "talks"]);
+    if (!songs.has(intro.slug)) report(errors, label, `slug「${intro.slug}」不在 content/songs.json`);
+    checkUnique(seenIntros, intro.slug, label, "slug ");
+    if (intro.line !== null && !isText(intro.line)) report(errors, label, "line 是一句話，查不到寫 null");
+    for (const field of ["intro", "introSources", "events", "articles", "talks"]) {
+      if (!Array.isArray(intro[field])) report(errors, label, `${field} 必須是陣列，沒有就寫 []`);
+    }
+    if (!listOf(intro.intro).every(isText)) report(errors, label, "intro 每段都要有文字");
+    if (!listOf(intro.introSources).every(isWebUrl)) report(errors, label, "introSources 必須是 https 網址");
+    if ((intro.line !== null || listOf(intro.intro).length) && !listOf(intro.introSources).length) report(errors, label, "有介紹就要有 introSources");
+
+    const seenEvents = new Map();
+    for (const [index, event] of listOf(intro.events).entries()) {
+      const at = `${label}.events[${index}]`;
+      checkFields(at, event, ["date", "kind", "text", "url"]);
+      checkText(at, event, ["text"]);
+      if (!isDate(event.date)) report(errors, at, `date 必須是存在的 YYYY-MM-DD：${event.date}`);
+      if (!["stage", "digital", "tv"].includes(event.kind)) report(errors, at, `未知的 kind：${event.kind}`);
+      if (!isWebUrl(event.url)) report(errors, at, "缺來源：url 必須是 https 網址");
+      checkUnique(seenEvents, `${event.date} ${event.kind}`, at, "事件");
+      events += 1;
+    }
+    if (new Set(listOf(intro.articles)).size !== listOf(intro.articles).length) report(errors, label, "articles 有重複");
+    for (const slug of listOf(intro.articles)) if (!articles.has(slug)) report(errors, label, `專訪「${slug}」不在 content/articles.json`);
+
+    const seenTalks = new Map();
+    for (const [index, talk] of listOf(intro.talks).entries()) {
+      const at = `${label}.talks[${index}]`;
+      checkFields(at, talk, ["episode", "at", "about", "title", "text"]);
+      checkText(at, talk, ["title", "text"]);
+      if (!["song", "mv", "stage", "sing", "look"].includes(talk.about)) report(errors, at, `未知的 about：${talk.about}`);
+      checkUnique(seenTalks, `${talk.episode} ${talk.at}`, at, "段落");
+      talks += 1;
+      if (!sections.has(talk.episode)) sections.set(talk.episode, readEpisodeSections(String(talk.episode)));
+      const spoken = sections.get(talk.episode)?.get(talk.at);
+      if (spoken === undefined) {
+        report(errors, at, `找不到 ${talk.episode} 的 [${talk.at}]，at 要跟集數檔的段落時間一字不差`);
+        continue;
+      }
+      for (const quote of quotesIn(`${talk.title ?? ""}${talk.text ?? ""}`)) {
+        if (!spoken.includes(quoteText(quote))) report(errors, at, `「${quote}」不在 ${talk.episode} [${talk.at}] 的逐字稿裡`);
+      }
+    }
+  }
+  for (const slug of songs) if (!seenIntros.has(slug)) report(errors, "content/song-intros.json", `少了「${slug}」，每首歌都要有一筆`);
+
+  for (const [setlist, label] of load("setlists")) {
+    checkFields(label, setlist, ["release", "date", "title", "total", "songs"]);
+    checkText(label, setlist, ["title"]);
+    if (!videoReleases.has(setlist.release)) report(errors, label, `release「${setlist.release}」不是 content/releases.json 裡的演唱會 DVD／BD`);
+    if (setlist.date !== null && !isDate(setlist.date)) report(errors, label, `date 必須是存在的 YYYY-MM-DD，不確定是哪一天寫 null：${setlist.date}`);
+    if (!Number.isInteger(setlist.total) || setlist.total <= 0) report(errors, label, "total 必須是正整數（整場幾首）");
+    if (!listOf(setlist.songs).length) report(errors, label, "songs 至少要有一首");
+    const seenOrders = new Map();
+    for (const [index, song] of listOf(setlist.songs).entries()) {
+      const at = `${label}.songs[${index}]`;
+      checkFields(at, song, ["slug", "order"]);
+      if (!songs.has(song.slug)) report(errors, at, `slug「${song.slug}」不在 content/songs.json`);
+      if (!Number.isInteger(song.order) || song.order < 1 || song.order > setlist.total) report(errors, at, `order 要在 1～${setlist.total} 之間`);
+      checkUnique(seenOrders, song.order, at, "曲序");
+    }
+  }
+
+  for (const [event, label] of load("group-events")) {
+    checkFields(label, event, ["date", "label", "title", "text", "place", "url"]);
+    checkText(label, event, ["label", "title", "text"]);
+    if (!isDate(event.date)) report(errors, label, `date 必須是存在的 YYYY-MM-DD：${event.date}`);
+    if (event.place !== null && !isText(event.place)) report(errors, label, "place 沒有就寫 null");
+    if (!isWebUrl(event.url)) report(errors, label, "缺來源：url 必須是 https 網址");
+  }
+  return { intros: seenIntros.size, events, talks };
+}
+
 let episodeFiles = [];
 if (!fs.existsSync(episodesDirectory)) {
   report(errors, "content/episodes", "資料夾不存在");
@@ -874,6 +992,7 @@ validateGlossary();
 const articleCount = validateArticles();
 const memberCount = validateMembers();
 const media = validateSongsAndVideos();
+const intros = validateSongIntros();
 
 for (const warning of warnings) console.warn(`WARN  ${warning}`);
 for (const error of errors) console.error(`ERROR ${error}`);
@@ -881,7 +1000,7 @@ for (const error of errors) console.error(`ERROR ${error}`);
 const failed = errors.length > 0 || (strict && warnings.length > 0);
 const result = failed ? "failed" : "passed";
 console.log(
-  `Content validation ${result}: ${episodeFiles.length} episodes, ${transcriptLines} transcript lines, ${articleCount} articles, ${memberCount} members, ${media.songs} songs, ${media.releases} releases, ${media.videos} videos, ${errors.length} errors, ${warnings.length} warnings.`,
+  `Content validation ${result}: ${episodeFiles.length} episodes, ${transcriptLines} transcript lines, ${articleCount} articles, ${memberCount} members, ${media.songs} songs, ${media.releases} releases, ${media.videos} videos, ${intros.intros} song intros (${intros.events} events, ${intros.talks} talks), ${errors.length} errors, ${warnings.length} warnings.`,
 );
 if (strict && warnings.length) {
   console.error("Strict mode treats warnings as errors.");

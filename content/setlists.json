@@ -1,0 +1,190 @@
+[
+  {
+    "release": "ikonoijoy-2022",
+    "date": "2022-07-03",
+    "title": "イコノイジョイ 2022（昼）",
+    "total": 25,
+    "songs": [
+      {"slug": "nearly-equal-joy", "order": 8},
+      {"slug": "triple-date", "order": 11}
+    ]
+  },
+  {
+    "release": "ikonoijoy-2022",
+    "date": "2022-07-03",
+    "title": "イコノイジョイ 2022（夜）",
+    "total": 25,
+    "songs": [
+      {"slug": "triple-date", "order": 1},
+      {"slug": "nearly-equal-joy", "order": 8},
+      {"slug": "triple-date", "order": 25}
+    ]
+  },
+  {
+    "release": "1st-concert",
+    "date": "2023-09-03",
+    "title": "1st 演唱會「初めまして、≒JOYです。」",
+    "total": 24,
+    "songs": [
+      {"slug": "nearly-equal-joy", "order": 1},
+      {"slug": "sweet-sixteen", "order": 5},
+      {"slug": "sonosakiwa-exalt", "order": 16},
+      {"slug": "chokodoku-lion", "order": 17},
+      {"slug": "oozora-byunto", "order": 18},
+      {"slug": "kyoumo-kimino-yume", "order": 19},
+      {"slug": "waratte-fragile", "order": 20},
+      {"slug": "kitto-aoi", "order": 21},
+      {"slug": "nearly-equal-joy", "order": 24}
+    ]
+  },
+  {
+    "release": "ikonoijoy-2023",
+    "date": "2023-07-29",
+    "title": "イコノイジョイ 2023 DAY 1",
+    "total": 28,
+    "songs": [
+      {"slug": "sweet-sixteen", "order": 3},
+      {"slug": "oozora-byunto", "order": 11},
+      {"slug": "chokodoku-lion", "order": 14},
+      {"slug": "kyoumo-kimino-yume", "order": 20},
+      {"slug": "triple-date", "order": 25}
+    ]
+  },
+  {
+    "release": "ikonoijoy-2023",
+    "date": "2023-07-30",
+    "title": "イコノイジョイ 2023 DAY 2",
+    "total": 28,
+    "songs": [
+      {"slug": "triple-date", "order": 1},
+      {"slug": "sweet-sixteen", "order": 3},
+      {"slug": "nearly-equal-joy", "order": 12},
+      {"slug": "oozora-byunto", "order": 18}
+    ]
+  },
+  {
+    "release": "2nd-anniversary",
+    "date": "2024-02-23",
+    "title": "2 週年演唱會",
+    "total": 28,
+    "songs": [
+      {"slug": "nearly-equal-joy", "order": 1},
+      {"slug": "oozora-byunto", "order": 2},
+      {"slug": "sweet-sixteen", "order": 5},
+      {"slug": "sonosakiwa-exalt", "order": 20},
+      {"slug": "chokodoku-lion", "order": 21},
+      {"slug": "mubojin", "order": 22},
+      {"slug": "kyoumo-kimino-yume", "order": 23},
+      {"slug": "kitto-aoi", "order": 24},
+      {"slug": "waratte-fragile", "order": 25},
+      {"slug": "nearly-equal-joy", "order": 28}
+    ]
+  },
+  {
+    "release": "hall-tour-2024",
+    "date": null,
+    "title": "Hall Tour 2024「今日から君は恋人」",
+    "total": 26,
+    "songs": [
+      {"slug": "hatsukoi-cinderella", "order": 1},
+      {"slug": "yumemiru-idol", "order": 2},
+      {"slug": "sweet-sixteen", "order": 4},
+      {"slug": "oozora-byunto", "order": 5},
+      {"slug": "sonosakiwa-exalt", "order": 11},
+      {"slug": "mubojin", "order": 12},
+      {"slug": "chokodoku-lion", "order": 14},
+      {"slug": "dadada-datte", "order": 15},
+      {"slug": "peach-tea-peach-pie", "order": 16},
+      {"slug": "waratte-fragile", "order": 17},
+      {"slug": "kyoumo-kimino-yume", "order": 18},
+      {"slug": "kitto-aoi", "order": 19},
+      {"slug": "taiikukan-disco", "order": 20},
+      {"slug": "nearly-equal-joy", "order": 21},
+      {"slug": "nebagiba-ikiro", "order": 22},
+      {"slug": "hatsukoi-cinderella", "order": 25},
+      {"slug": "nearly-equal-joy", "order": 26}
+    ]
+  },
+  {
+    "release": "ikonoijoy-2024",
+    "date": "2024-09-28",
+    "title": "イコノイジョイ 2024（昼）",
+    "total": 29,
+    "songs": [
+      {"slug": "triple-date", "order": 1},
+      {"slug": "sweet-sixteen", "order": 4},
+      {"slug": "taiikukan-disco", "order": 5},
+      {"slug": "yumemiru-idol", "order": 6},
+      {"slug": "hatsukoi-cinderella", "order": 7},
+      {"slug": "chokodoku-lion", "order": 16},
+      {"slug": "waratte-fragile", "order": 19},
+      {"slug": "kyoumo-kimino-yume", "order": 22}
+    ]
+  },
+  {
+    "release": "ikonoijoy-2024",
+    "date": "2024-09-28",
+    "title": "イコノイジョイ 2024（夜）",
+    "total": 28,
+    "songs": [
+      {"slug": "taiikukan-disco", "order": 3},
+      {"slug": "yumemiru-idol", "order": 6},
+      {"slug": "hatsukoi-cinderella", "order": 18},
+      {"slug": "kyoumo-kimino-yume", "order": 21},
+      {"slug": "triple-date", "order": 25}
+    ]
+  },
+  {
+    "release": "3rd-anniversary",
+    "date": "2025-03-01",
+    "title": "3 週年演唱會",
+    "total": 24,
+    "songs": [
+      {"slug": "chokodoku-lion", "order": 1},
+      {"slug": "mubojin", "order": 3},
+      {"slug": "sonosakiwa-exalt", "order": 4},
+      {"slug": "sweet-sixteen", "order": 5},
+      {"slug": "dadada-datte", "order": 8},
+      {"slug": "peach-tea-peach-pie", "order": 12},
+      {"slug": "yumemiru-idol", "order": 13},
+      {"slug": "taiikukan-disco", "order": 14},
+      {"slug": "kyoumo-kimino-yume", "order": 16},
+      {"slug": "waratte-fragile", "order": 17},
+      {"slug": "oozora-byunto", "order": 18},
+      {"slug": "hatsukoi-cinderella", "order": 19},
+      {"slug": "nearly-equal-joy", "order": 20},
+      {"slug": "kitto-aoi", "order": 21},
+      {"slug": "nebagiba-ikiro", "order": 24}
+    ]
+  },
+  {
+    "release": "tour-2025",
+    "date": null,
+    "title": "全國巡演 2025「Our moon is getting full」",
+    "total": 28,
+    "songs": [
+      {"slug": "ima-tsukiwa-michiru", "order": 1},
+      {"slug": "oozora-byunto", "order": 2},
+      {"slug": "kyoumo-kimino-yume", "order": 3},
+      {"slug": "sweet-sixteen", "order": 4},
+      {"slug": "sankagetsu", "order": 5},
+      {"slug": "dadada-datte", "order": 8},
+      {"slug": "otasukeyasan", "order": 9},
+      {"slug": "sonosakiwa-exalt", "order": 10},
+      {"slug": "mubojin", "order": 11},
+      {"slug": "blue-hawaii-lemon", "order": 16},
+      {"slug": "peach-tea-peach-pie", "order": 17},
+      {"slug": "yumemiru-idol", "order": 18},
+      {"slug": "taiikukan-disco", "order": 19},
+      {"slug": "waratte-fragile", "order": 20},
+      {"slug": "hatsukoi-cinderella", "order": 21},
+      {"slug": "nebagiba-ikiro", "order": 22},
+      {"slug": "nearjoy-ondo", "order": 23},
+      {"slug": "chokodoku-lion", "order": 24},
+      {"slug": "nearly-equal-joy", "order": 25},
+      {"slug": "ima-koiwo-shiteiru", "order": 26},
+      {"slug": "kitto-aoi", "order": 27},
+      {"slug": "ima-tsukiwa-michiru", "order": 28}
+    ]
+  }
+]
