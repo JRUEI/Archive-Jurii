@@ -9,7 +9,7 @@ import { Chip, ChipRow } from './MediaPage';
 import Modal from './Modal';
 import { CARD, chipClass, GOLD_LINK, MUTED, OUTLINE_BUTTON, RULE, SectionHeading, TAG_ON_TINT, TEXT_BUTTON } from './PageParts';
 import ReleaseJump, { DiscTitle } from './ReleaseJump';
-import SongCard, { centerText, NoVideo } from './SongCard';
+import SongCard, { centerText, NoVideo, SongLink } from './SongCard';
 import SongFilter, { facetOptions, matches } from './SongFilter';
 import VideoPlayer from './VideoPlayer';
 import VideoThumb from './VideoThumb';
@@ -36,7 +36,7 @@ function EditionSpecs({ edition }: { edition: Edition }) {
 }
 
 /** 單曲、專輯的各版本，一次看一版 */
-function Editions({ release }: { release: Release }) {
+export function Editions({ release }: { release: Release }) {
   const [index, setIndex] = useState(0);
   const edition = release.editions[index];
   if (!edition) return null;
@@ -74,7 +74,8 @@ function ReleaseSection({ release, songs, params, eager }: { release: Release; s
         <span>{release.label}</span>
       </p>
       <h3 tabIndex={-1} className="mb-3 text-section outline-none">
-        {release.title}
+        {/* 主打歌跟發行同名時，歌名不再寫一次，單曲頁從這裡進 */}
+        {lead.title === release.title ? <SongLink song={lead} /> : release.title}
       </h3>
       <div className="grid grid-cols-1 items-start gap-x-6 gap-y-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0">

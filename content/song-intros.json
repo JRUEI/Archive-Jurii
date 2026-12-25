@@ -79,7 +79,7 @@
     "introSources": ["https://prtimes.jp/main/html/rd/p/000004917.000013546.html"],
     "events": [
       {"date": "2026-07-09", "kind": "digital", "text": "先行配信。", "url": "https://prtimes.jp/main/html/rd/p/000004917.000013546.html"},
-      {"date": "2026-07-11", "kind": "stage", "text": "在 K Arena 橫濱的單獨公演首次演出，唱這首時開放手機拍攝。", "url": "https://prtimes.jp/main/html/rd/p/000004920.000013546.html"},
+      {"date": "2026-07-11", "kind": "stage", "text": "在 K Arena 橫濱的單獨公演首次演出，唱這首時開放手機拍攝。", "url": "https://prtimes.jp/main/html/rd/p/000004920.000013546.html", "video": "BALTSNfhiBo"},
       {"date": "2026-12-14", "kind": "tv", "text": "在 TBS「CDTV ライブ！ライブ！クリスマス LOVE SONG Fes.」演出改了編曲和歌詞的冬季版，只有這一晚。", "url": "https://www.gamespark.jp/release/prtimes/20261214/335783.html"}
     ],
     "articles": [],
@@ -119,7 +119,7 @@
     ],
     "introSources": ["https://prtimes.jp/main/html/rd/p/000004945.000013546.html"],
     "events": [
-      {"date": "2026-08-01", "kind": "stage", "text": "在 TOKYO IDOL FESTIVAL 2026 首次演出。", "url": "https://encount.press/archives/1041266/"}
+      {"date": "2026-08-01", "kind": "stage", "text": "在 TOKYO IDOL FESTIVAL 2026 首次演出。", "url": "https://encount.press/archives/1041266/", "video": "ot3xJ9X2MJ0"}
     ],
     "articles": ["vanitymix-rockstarsama"],
     "talks": [
@@ -160,7 +160,7 @@
     ],
     "introSources": ["https://prtimes.jp/main/html/rd/p/000004824.000013546.html"],
     "events": [
-      {"date": "2026-03-13", "kind": "stage", "text": "在日本武道館的 4 週年演唱會首次演出。", "url": "https://prtimes.jp/main/html/rd/p/000004824.000013546.html"}
+      {"date": "2026-03-13", "kind": "stage", "text": "在日本武道館的 4 週年演唱會首次演出。", "url": "https://prtimes.jp/main/html/rd/p/000004824.000013546.html", "video": "Vyyzv0rtn-g"}
     ],
     "articles": [],
     "talks": [
@@ -176,7 +176,7 @@
     ],
     "introSources": ["https://prtimes.jp/main/html/rd/p/000004824.000013546.html"],
     "events": [
-      {"date": "2026-03-13", "kind": "stage", "text": "在日本武道館的 4 週年演唱會首次演出。", "url": "https://prtimes.jp/main/html/rd/p/000004824.000013546.html"}
+      {"date": "2026-03-13", "kind": "stage", "text": "在日本武道館的 4 週年演唱會首次演出。", "url": "https://prtimes.jp/main/html/rd/p/000004824.000013546.html", "video": "-diBRfh5Uz8"}
     ],
     "articles": [],
     "talks": [
@@ -263,7 +263,7 @@
     ],
     "introSources": ["https://prtimes.jp/main/html/rd/p/000004670.000013546.html"],
     "events": [
-      {"date": "2025-09-23", "kind": "stage", "text": "全國巡演 2025 立川場，穿法被驚喜首次演出。", "url": "https://prtimes.jp/main/html/rd/p/000004670.000013546.html"}
+      {"date": "2025-09-23", "kind": "stage", "text": "全國巡演 2025 立川場，穿法被驚喜首次演出。", "url": "https://prtimes.jp/main/html/rd/p/000004670.000013546.html", "video": "SDdEPDDbyu4"}
     ],
     "articles": [],
     "talks": [

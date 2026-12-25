@@ -22,6 +22,8 @@ const maxQuoteSeconds = 40;
 // 首頁標題（headline，選填）放得下的長度，自備畫面的檔案大小上限
 const maxHeadlineChars = 20;
 const maxThumbBytes = 300 * 1024;
+/** /songs 底下已經有的頁面，歌曲的 slug 不能跟它們一樣 */
+const RESERVED_SONG_SLUGS = ["videos", "shorts", "history"];
 const errors = [];
 const warnings = [];
 
@@ -777,6 +779,7 @@ function validateSongsAndVideos() {
   for (const [song, label] of objects(songs, "songs")) {
     checkFields(label, song, ["slug", "title", "role", "date", "year", "release", "track", "firstRelease", "lineup", "members", "centers", "centerStatus", "jurii", "credits", "mv", "mvAbsence", "sources", "note"]);
     if (!isText(song.slug) || !/^[a-z0-9-]+$/.test(song.slug)) report(errors, label, `slug 須為英數小寫加連字號：${song.slug}`);
+    else if (RESERVED_SONG_SLUGS.includes(song.slug)) report(errors, label, `slug「${song.slug}」跟 /songs/${song.slug} 這一頁撞名，換一個`);
     else checkUnique(seenSongs, song.slug, label, "slug ");
     if (!isText(song.title)) report(errors, label, "缺少 title");
     else checkUnique(seenTitles, song.title, label, "歌名");
@@ -866,6 +869,7 @@ function validateSongIntros() {
   const songs = new Set(listOf(readJson("songs")).map((song) => song?.slug));
   const videoReleases = new Set(listOf(readJson("releases")).filter((release) => release?.kind === "video").map((release) => release.slug));
   const articles = new Set(listOf(readJson("articles")).map((article) => article?.slug));
+  const videoSong = new Map(listOf(readJson("videos")).map((video) => [video?.id, video?.songSlug]));
   const checkText = (label, item, fields) => {
     for (const field of fields) if (!isText(item[field])) report(errors, label, `缺少 ${field}`);
   };
@@ -889,11 +893,12 @@ function validateSongIntros() {
     const seenEvents = new Map();
     for (const [index, event] of listOf(intro.events).entries()) {
       const at = `${label}.events[${index}]`;
-      checkFields(at, event, ["date", "kind", "text", "url"]);
+      checkFields(at, event, ["date", "kind", "text", "url", "video"]);
       checkText(at, event, ["text"]);
       if (!isDate(event.date)) report(errors, at, `date 必須是存在的 YYYY-MM-DD：${event.date}`);
       if (!["stage", "digital", "tv"].includes(event.kind)) report(errors, at, `未知的 kind：${event.kind}`);
       if (!isWebUrl(event.url)) report(errors, at, "缺來源：url 必須是 https 網址");
+      if (event.video !== undefined && videoSong.get(event.video) !== intro.slug) report(errors, at, `video「${event.video}」不在 content/videos.json，或記的是另一首歌`);
       checkUnique(seenEvents, `${event.date} ${event.kind}`, at, "事件");
       events += 1;
     }

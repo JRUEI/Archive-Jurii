@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronRight } from 'lucide-react';
 import { formatDate, ROLE_LABEL, type Song } from '@/lib/songs-types';
 import { setQuery } from '@/lib/use-query';
 import { GOLD_LINK, MUTED, TAG, TILE } from './PageParts';
@@ -17,7 +17,7 @@ export function centerText(song: Song) {
   return `${prefix}center ${song.centers.join('、') || UNVERIFIED}`;
 }
 
-function singers(song: Song) {
+export function singers(song: Song) {
   if (song.members) return song.members.join('、');
   return song.lineup === 'joint' ? '=LOVE、≠ME、≒JOY 三團' : '全員';
 }
@@ -57,6 +57,20 @@ function SongDetails({ song, id }: { song: Song; id: string }) {
   );
 }
 
+/** 歌名連到單曲頁。before 把點擊範圍撐到 44 高，不另外佔一行 */
+export function SongLink({ song }: { song: Pick<Song, 'slug' | 'title'> }) {
+  return (
+    <Link href={`/songs/${song.slug}`} prefetch={false} className="relative transition-colors before:absolute before:-inset-x-1 before:-inset-y-2 hover:text-brand-ochre dark:hover:text-brand-yellow">
+      {song.title}
+      {/* 箭頭黏著最後一個字，不會自己掉到下一行 */}
+      <span className="whitespace-nowrap">
+        {'\u2060'}
+        <ChevronRight size="1em" strokeWidth={2.5} aria-hidden="true" className={`ml-0.5 inline-block align-[-0.125em] ${TAG}`} />
+      </span>
+    </Link>
+  );
+}
+
 /** 沒有 MV 也沒有現場版的歌，圖的位置放這塊 */
 export function NoVideo({ frame = 'rounded-[10px]' }: { frame?: string }) {
   return <span className={`flex aspect-video items-center justify-center text-meta ${TILE} ${MUTED} ${frame}`}>沒有影片</span>;
@@ -85,7 +99,7 @@ export default function SongCard({ song, params, tag, shape = 'row', eager, hide
         )}
       </div>
       <div className={isRow ? 'min-w-0 md:pt-2' : 'pt-2'}>
-        {!hideTitle && <h4 className={isLead ? 'text-item' : 'text-body font-bold'}>{song.title}</h4>}
+        {!hideTitle && <h4 className={isLead ? 'text-item' : 'text-body font-bold'}><SongLink song={song} /></h4>}
         <p className={`flex flex-wrap gap-x-2.5 text-meta ${MUTED}`}>
           <span className={`font-bold ${TAG}`}>{tag ?? ROLE_LABEL[song.role]}</span>
           <span>{centerText(song)}</span>

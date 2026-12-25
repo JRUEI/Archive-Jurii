@@ -9,6 +9,7 @@ const TABS = [
   { href: '/songs', label: '歌曲' },
   { href: '/songs/videos', label: '影片' },
   { href: '/songs/shorts', label: 'Shorts' },
+  { href: '/songs/history', label: '歷程' },
 ];
 
 export default function MediaTabs() {
