@@ -10,6 +10,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Circle,
+  Clock,
+  Highlighter,
   List,
   Maximize,
   Minimize,
@@ -37,21 +39,22 @@ const SKIP_SECONDS = 5;
 type Tool = 'view' | 'offset' | 'slots';
 type Change = (patch: Partial<SubtitleState>) => void;
 
-const TOOLS: { id: Tool; name: string; Icon: LucideIcon }[] = [
-  { id: 'view', name: '字幕', Icon: Captions },
-  { id: 'offset', name: '延遲', Icon: Timer },
-  { id: 'slots', name: '快捷', Icon: Star },
+/** 「字幕」面板裡的分頁。延遲與快捷只在影片上的字幕開著時有意義 */
+const TOOLS: { id: Tool; name: string }[] = [
+  { id: 'view', name: '樣式' },
+  { id: 'offset', name: '延遲' },
+  { id: 'slots', name: '快捷' },
 ];
 
-/* 工具列放得下「圖示＋文字」實量：滑鼠桌面 684.2px；觸控裝置的 Chrome／Edge 同時出現橫向放大＋截圖＋全螢幕是最寬情況，776.2px。
-   留 8px 餘裕取 785px（見下面的 @min-[785px]），比這窄就只留圖示，
-   名稱在 aria-label 與 title。Tailwind 只認原始碼裡寫死的 class，所以每處都直接寫 @min-[785px]，不能用變數拼 */
+/* 工具列高 44、不畫外框，底下一條細線。「圖示＋文字」全放得下時才寫字，比這窄就只留圖示（名稱在 aria-label 與 title）；
+   門檻 680px 是全部按鈕都出現（觸控裝置多一顆橫向放大）時實量的寬度加餘裕。
+   Tailwind 只認原始碼裡寫死的 class，所以每處都直接寫 @min-[680px]，不能用變數拼 */
 export const BAR_BTN =
-  'inline-flex h-8 min-w-6 flex-[0_1_36px] items-center justify-center gap-1 rounded-[10px] border border-transparent text-meta font-bold text-zinc-500 transition dark:text-zinc-400 enabled:hover:bg-brand-yellow/10 aria-expanded:border-brand-yellow/25 aria-expanded:bg-brand-yellow/10 aria-expanded:text-brand-brown dark:aria-expanded:text-brand-yellow aria-pressed:border-brand-yellow/25 aria-pressed:bg-brand-yellow/10 aria-pressed:text-brand-brown dark:aria-pressed:text-brand-yellow disabled:cursor-not-allowed disabled:opacity-40 @min-[785px]:flex-none @min-[785px]:px-1.5';
-export const LABEL = 'hidden @min-[785px]:inline';
+  'inline-flex h-11 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-[10px] px-1.5 text-meta font-bold whitespace-nowrap text-foreground transition-colors enabled:hover:bg-brand-yellow/14 aria-expanded:bg-brand-yellow/14 aria-expanded:text-brand-brown dark:aria-expanded:text-brand-yellow disabled:cursor-not-allowed disabled:opacity-40 @min-[680px]:px-3';
+export const LABEL = 'hidden @min-[680px]:inline';
 
 /* 軌道 flex + items-center，白球由 flex 垂直置中（不靠 top 手算）；開時右移 = 軌道寬 32 − 左右內距各 2 − 球 14 = 14px（translate-x-3.5） */
-export function SwitchTrack({ on }: { on: boolean }) {
+function SwitchTrack({ on }: { on: boolean }) {
   return (
     <span
       aria-hidden="true"
@@ -77,16 +80,20 @@ const describeOffset = (ms: number) => `${ms > 0 ? '提前' : '延後'} ${(Math.
 const formatOffset = (ms: number) => (ms === 0 ? '0 秒' : describeOffset(ms));
 
 /**
- * 影片下面的工具列：「字幕」選單（影片字幕＋即時字幕群開關，開著字幕時接樣式滑桿與描邊色，還原在裡面）、倒退／快轉、延遲與快捷兩個設定鈕、上層塞進來的按鈕、全螢幕。
- * 設定鈕各開一個小浮層（absolute，不推擠頁面）；一次只開一個。
- * 狀態與存檔都在上層，這裡只負責畫面。
+ * 影片下面的工具列：「字幕」選單、倒退／快轉、上層塞進來的按鈕、全螢幕。
+ * 「字幕」選單是一個小浮層（absolute，不推擠頁面）：上面是影片字幕與逐字稿的開關、一起標亮幾句，
+ * 開著影片字幕時底下接「樣式／延遲／快捷」三個分頁。狀態與存檔都在上層，這裡只負責畫面。
  */
 export default function SubtitleToolbar({
   state,
   stageRef,
   onChange,
-  groupOn,
-  onGroupChange,
+  listOn,
+  onListChange,
+  timeOn,
+  onTimeChange,
+  groupSize,
+  onGroupSizeChange,
   onSkip,
   children,
 }: {
@@ -94,9 +101,15 @@ export default function SubtitleToolbar({
   /** 影片舞台：字幕疊在它裡面，全螢幕要整個舞台一起，字幕才看得到 */
   stageRef: RefObject<HTMLElement | null>;
   onChange: Change;
-  /** 影片下方「即時字幕群」卡片的開關，狀態在上層 */
-  groupOn: boolean;
-  onGroupChange: (on: boolean) => void;
+  /** 影片下方的完整逐字稿 */
+  listOn: boolean;
+  onListChange: (on: boolean) => void;
+  /** 逐字稿每句前面的時間 */
+  timeOn: boolean;
+  onTimeChange: (on: boolean) => void;
+  /** 播放中一起標亮幾句 */
+  groupSize: number;
+  onGroupSizeChange: (size: number) => void;
   /** 設定列中間的倒退／快轉鈕，傳入要跳的秒數（負為倒退） */
   onSkip?: (delta: number) => void;
   /** 設定列右側、全螢幕之前多放的項目（播放進度與導航） */
@@ -104,23 +117,21 @@ export default function SubtitleToolbar({
 }) {
   const { on, cur, offset } = state;
   const uid = useId();
-  const [open, setOpen] = useState<Tool | null>(null);
+  const [active, setActive] = useState(false);
+  const [tab, setTab] = useState<Tool>('view');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const buttonRefs = useRef<Partial<Record<Tool, HTMLButtonElement | null>>>({});
-  // 「字幕」選單不受字幕開關影響（關掉字幕要從這裡關，也要能從這裡再開）；字幕關掉時其他設定鈕都停用，浮層也一併收起
-  const active = open === 'view' || on ? open : null;
-
+  const buttonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!active) return;
-    const close = () => setOpen(null);
+    const close = () => setActive(false);
     const onPointerDown = (e: PointerEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) close();
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (rootRef.current?.contains(document.activeElement)) buttonRefs.current[active]?.focus();
+      if (rootRef.current?.contains(document.activeElement)) buttonRef.current?.focus();
       close();
     };
     // 點到跨網域的 YouTube iframe 時，pointerdown 傳不到這一層，只看得到視窗失焦、焦點落在 iframe 上
@@ -158,50 +169,8 @@ export default function SubtitleToolbar({
 
   const setStyle = (patch: Partial<SubtitleStyle>) => onChange({ cur: { ...cur, ...patch } });
 
-  let panel: ReactNode = null;
-  if (active === 'view') {
-    panel = (
-      <>
-        {/* 兩個開關同一列；容器窄到放不下就自己換行 */}
-        <div className="-mx-2 flex flex-wrap gap-x-2">
-          <SwitchRow label="影片上的字幕" Icon={Captions} on={on} onClick={() => onChange({ on: !on })} />
-          <SwitchRow label="即時字幕群" Icon={List} on={groupOn} onClick={() => onGroupChange(!groupOn)} />
-        </div>
-        {on && (
-          <div className="grid gap-2.5 border-t border-zinc-200 pt-2.5 dark:border-zinc-800">
-            <Slider
-              label="位置"
-              Icon={MoveVertical}
-              value={cur.sb}
-              range={SUBTITLE_RANGE.sb}
-              format={v => `${v}%`}
-              onChange={sb => setStyle({ sb })}
-            />
-            <Slider
-              label="字號"
-              Icon={CaseSensitive}
-              value={cur.sf}
-              range={SUBTITLE_RANGE.sf}
-              format={v => v.toFixed(1)}
-              onChange={sf => setStyle({ sf })}
-            />
-            <Slider label="粗細" Icon={Bold} value={cur.sw} range={SUBTITLE_RANGE.sw} format={String} onChange={sw => setStyle({ sw })} />
-            <Slider
-              label="描邊"
-              Icon={Circle}
-              iconStrokeWidth={3.4}
-              value={cur.ss}
-              range={SUBTITLE_RANGE.ss}
-              format={v => v.toFixed(2)}
-              onChange={ss => setStyle({ ss })}
-            />
-            <ColorPanel state={state} onChange={onChange} />
-            <SaveSlot state={state} onChange={onChange} />
-          </div>
-        )}
-      </>
-    );
-  } else if (active === 'offset') {
+  let panel: ReactNode;
+  if (tab === 'offset') {
     panel = (
       <>
         <Slider
@@ -213,37 +182,66 @@ export default function SubtitleToolbar({
           wide
           onChange={v => onChange({ offset: v })}
         />
-        <p className="m-0 grid gap-0.5 text-meta text-zinc-500 dark:text-zinc-400">
+        <p className="m-0 grid gap-0.5 text-meta text-zinc-600 dark:text-zinc-400">
           <span>字幕比聲音慢 → 往右拉（提前）</span>
           <span>字幕比聲音快 → 往左拉（延後）</span>
         </p>
       </>
     );
-  } else if (active === 'slots') {
+  } else if (tab === 'slots') {
     panel = <SlotsPanel state={state} onChange={onChange} />;
+  } else {
+    panel = (
+      <>
+        <Slider
+          label="位置"
+          Icon={MoveVertical}
+          value={cur.sb}
+          range={SUBTITLE_RANGE.sb}
+          format={v => `${v}%`}
+          onChange={sb => setStyle({ sb })}
+        />
+        <Slider
+          label="字號"
+          Icon={CaseSensitive}
+          value={cur.sf}
+          range={SUBTITLE_RANGE.sf}
+          format={v => v.toFixed(1)}
+          onChange={sf => setStyle({ sf })}
+        />
+        <Slider label="粗細" Icon={Bold} value={cur.sw} range={SUBTITLE_RANGE.sw} format={String} onChange={sw => setStyle({ sw })} />
+        <Slider
+          label="描邊"
+          Icon={Circle}
+          iconStrokeWidth={3.4}
+          value={cur.ss}
+          range={SUBTITLE_RANGE.ss}
+          format={v => v.toFixed(2)}
+          onChange={ss => setStyle({ ss })}
+        />
+        <ColorPanel state={state} onChange={onChange} />
+        <SaveSlot state={state} onChange={onChange} />
+      </>
+    );
   }
 
   return (
     <div>
-      {/* z-[41]：比右側懸浮的「畫面定位／逐字稿抽屜」(z-40) 高、比站頂 Header (z-50) 低。
-          手機上那組懸浮鈕會蓋住工具列右端的「目前設定」，按「畫面定位」之後更是剛好對上 */}
+      {/* z-[41]：浮層要蓋過底下逐字稿的黏頂段落標題，比站頂 Header (z-50) 低 */}
       <div ref={rootRef} className="@container relative z-[41]">
-        <div className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-          <div role="group" aria-label="播放控制" className="flex h-11 items-center gap-0.5 px-1">
+        <div role="group" aria-label="播放控制" className="flex items-center gap-1 border-b border-zinc-200 pb-(--space-100) dark:border-zinc-800">
             <button
-              ref={el => {
-                buttonRefs.current.view = el;
-              }}
+              ref={buttonRef}
               type="button"
               aria-label="字幕"
-              title="字幕、即時字幕群、樣式"
-              aria-expanded={active === 'view'}
-              aria-controls={`${uid}-view`}
-              onClick={() => setOpen(active === 'view' ? null : 'view')}
-              className={`${BAR_BTN} flex-none px-1.5`}
+              title="字幕與逐字稿設定"
+              aria-expanded={active}
+              aria-controls={`${uid}-panel`}
+              onClick={() => setActive(!active)}
+              className={BAR_BTN}
             >
               <Captions size={16} aria-hidden="true" className="shrink-0" />
-              <span className={LABEL}>字幕</span>
+              <span>字幕</span>
               <ChevronDown size={14} aria-hidden="true" className="shrink-0" />
             </button>
 
@@ -253,39 +251,17 @@ export default function SubtitleToolbar({
               <>
                 <button type="button" onClick={() => onSkip(-SKIP_SECONDS)} aria-label={`倒退 ${SKIP_SECONDS} 秒`} title={`倒退 ${SKIP_SECONDS} 秒`} className={BAR_BTN}>
                   <ChevronLeft size={16} aria-hidden="true" className="shrink-0" />
-                  <span className={LABEL}>{SKIP_SECONDS} 秒</span>
+                  <span className="@max-[340px]:hidden">{SKIP_SECONDS} 秒</span>
                 </button>
                 <button type="button" onClick={() => onSkip(SKIP_SECONDS)} aria-label={`快轉 ${SKIP_SECONDS} 秒`} title={`快轉 ${SKIP_SECONDS} 秒`} className={BAR_BTN}>
-                  <span className={LABEL}>{SKIP_SECONDS} 秒</span>
+                  <span className="@max-[340px]:hidden">{SKIP_SECONDS} 秒</span>
                   <ChevronRight size={16} aria-hidden="true" className="shrink-0" />
                 </button>
                 <span className="min-w-0 flex-1" />
               </>
             )}
 
-            {TOOLS.filter(t => t.id !== 'view').map(({ id, name, Icon }) => (
-              <button
-                key={id}
-                ref={el => {
-                  buttonRefs.current[id] = el;
-                }}
-                type="button"
-                disabled={!on}
-                aria-label={name}
-                title={name}
-                aria-expanded={active === id}
-                aria-controls={`${uid}-${id}`}
-                onClick={() => setOpen(active === id ? null : id)}
-                className={BAR_BTN}
-              >
-                <Icon size={16} aria-hidden="true" className="shrink-0" />
-                <span className={LABEL}>{name}</span>
-              </button>
-            ))}
-
-          {children}
-          <span aria-hidden="true" className="mx-1 hidden h-4 w-px shrink-0 bg-zinc-200 @min-[785px]:block dark:bg-zinc-700" />
-
+            {children}
             {canFullscreen && (
               <button
                 type="button"
@@ -305,17 +281,58 @@ export default function SubtitleToolbar({
               </button>
             )}
           </div>
-          </div>
 
         {active && (
           <div
             ref={panelRef}
-            id={`${uid}-${active}`}
+            id={`${uid}-panel`}
             role="group"
-            aria-label={`${TOOLS.find(t => t.id === active)?.name}設定`}
-            className="absolute left-0 top-[calc(100%+1rem)] z-[45] scroll-mb-4 grid w-[min(100%,26rem)] gap-2.5 rounded-2xl border border-zinc-200 bg-white p-3 shadow-xl dark:border-zinc-800 dark:bg-zinc-900"
+            aria-label="字幕設定"
+            className="absolute left-0 top-[calc(100%+var(--space-100))] z-[45] scroll-mb-4 grid w-[min(100%,26rem)] gap-2.5 rounded-2xl border border-zinc-200 bg-white p-3 shadow-xl dark:border-zinc-800 dark:bg-zinc-900"
           >
-            {panel}
+            <div className="grid grid-cols-2 gap-x-2">
+              <SwitchRow label="影片上的字幕" Icon={Captions} wide on={on} onClick={() => onChange({ on: !on })} />
+              <SwitchRow label="下方逐字稿" Icon={List} on={listOn} onClick={() => onListChange(!listOn)} />
+              <SwitchRow label="顯示時間" Icon={Clock} on={timeOn} onClick={() => onTimeChange(!timeOn)} />
+              <div role="group" aria-label="播放中標亮幾句" className="col-span-2 flex h-9 items-center gap-2 px-2 text-meta font-bold text-zinc-700 dark:text-zinc-200">
+                <Highlighter size={16} aria-hidden="true" className="shrink-0" />
+                <span className="flex-1">播放中標亮</span>
+                <span className="inline-flex rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-800">
+                  {[1, 2, 3, 4, 5].map(size => (
+                    <button
+                      key={size}
+                      type="button"
+                      aria-pressed={groupSize === size}
+                      aria-label={`${size} 句`}
+                      title={`播放中一起標亮 ${size} 句`}
+                      onClick={() => onGroupSizeChange(size)}
+                      className="h-7 w-8 rounded-md tabular-nums text-zinc-600 transition-colors hover:text-foreground aria-pressed:bg-brand-brown aria-pressed:text-brand-cream dark:text-zinc-400 dark:aria-pressed:bg-brand-tan dark:aria-pressed:text-brand-ink"
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </span>
+                句
+              </div>
+            </div>
+            {on && (
+              <div className="grid gap-2.5 border-t border-zinc-200 pt-2.5 dark:border-zinc-800">
+                <div role="group" aria-label="字幕設定分頁" className="flex gap-1">
+                  {TOOLS.map(({ id, name }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={tab === id}
+                      onClick={() => setTab(id)}
+                      className="h-9 flex-1 rounded-[10px] text-meta font-bold text-zinc-600 transition-colors hover:text-foreground aria-pressed:bg-brand-yellow/14 aria-pressed:text-brand-brown dark:text-zinc-400 dark:aria-pressed:text-brand-yellow"
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+                {panel}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -324,14 +341,14 @@ export default function SubtitleToolbar({
 }
 
 /** 「字幕」選單裡的一列：圖示＋名稱＋滑動開關 */
-function SwitchRow({ label, Icon, on, onClick }: { label: string; Icon: LucideIcon; on: boolean; onClick: () => void }) {
+function SwitchRow({ label, Icon, wide, on, onClick }: { label: string; Icon: LucideIcon; wide?: boolean; on: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={on}
       onClick={onClick}
-      className="flex h-9 min-w-36 flex-1 items-center gap-2 rounded-[10px] px-2 text-meta font-bold text-zinc-700 transition hover:bg-brand-yellow/10 dark:text-zinc-200"
+      className={`flex h-9 min-w-0 items-center gap-2 rounded-[10px] px-2 text-meta font-bold text-zinc-700 transition hover:bg-brand-yellow/10 dark:text-zinc-200 ${wide ? 'col-span-2' : ''}`}
     >
       <Icon size={16} aria-hidden="true" className="shrink-0" />
       <span className="flex-1 text-left">{label}</span>
@@ -488,7 +505,7 @@ function SaveSlot({ state: { cur, slots, names, def }, onChange }: { state: Subt
       </>
     );
   const btn = (k: keyof typeof FLASH_TEXT) =>
-    `${CTRL_BTN} flex-1 gap-1.5 ${flash === k ? 'animate-[btn-pop_0.35s_ease-out] border-brand-yellow/60 bg-brand-yellow/35!' : ''}`;
+    `${CTRL_BTN} flex-1 gap-1.5 px-1! whitespace-nowrap ${flash === k ? 'animate-[btn-pop_0.35s_ease-out] border-brand-yellow/60 bg-brand-yellow/35!' : ''}`;
   const free = slots.indexOf(null);
   const done = () => {
     const n = name.trim().slice(0, SUBTITLE_NAME_MAX);

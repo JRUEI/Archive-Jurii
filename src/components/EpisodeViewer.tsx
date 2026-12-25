@@ -3,6 +3,8 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { EpisodeData } from '@/lib/markdown';
 import { formatDuration } from '@/lib/format';
+import { readStoredBoolean, useHydrated, writeStoredBoolean } from '@/lib/client-state';
+import { scrollBehavior } from '@/lib/motion';
 import dynamic from 'next/dynamic';
 import TextMode from './TextMode';
 
@@ -10,9 +12,12 @@ const CardMode = dynamic(() => import('./CardMode'), {
   ssr: false, 
   loading: () => <div className="w-full h-[500px] flex items-center justify-center text-zinc-500">載入中...</div> 
 });
-import { LayoutGrid, AlignLeft, ArrowUpRight } from 'lucide-react';
+import { LayoutGrid, AlignLeft, ArrowDown, ArrowUpRight } from 'lucide-react';
 
 import TranscriptMode from './TranscriptMode';
+
+/** 影片下方的逐字稿要不要顯示。不沿用舊的「即時字幕群」那個 key：那是關掉四句的小卡，不是關掉整份逐字稿 */
+const TRANSCRIPT_LIST_STORAGE_KEY = 'jurii-transcript-list';
 
 /** 網址列的 #：伺服器端當作空字串，這樣不會跟 hydration 打架 */
 function subscribeToHash(onChange: () => void) {
@@ -83,6 +88,21 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
   useEffect(() => {
     if (sectionRequest) document.getElementById(`section-${sectionRequest.section}`)?.scrollIntoView({ block: 'start' });
   }, [sectionRequest]);
+
+  // 影片很高，第一眼看不到底下的逐字稿：分頁列右邊放一顆按鈕寫明有幾句，按了直接捲過去
+  const lineCount = episode.transcript?.length ?? 0;
+  const hydrated = useHydrated();
+  const [storedShowList, setStoredShowList] = useState(() => readStoredBoolean(TRANSCRIPT_LIST_STORAGE_KEY, true));
+  const showList = hydrated ? storedShowList : true;
+  const changeShowList = (on: boolean) => {
+    setStoredShowList(on);
+    writeStoredBoolean(TRANSCRIPT_LIST_STORAGE_KEY, on);
+  };
+  const goToLines = () => {
+    changeShowList(true);
+    // 逐字稿可能剛從隱藏打開，等它畫出來再捲
+    setTimeout(() => document.getElementById('transcript-lines')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }), 0);
+  };
 
   useEffect(() => {
     if (!anchoredSection) return;
@@ -157,6 +177,19 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
             </button>
           ))}
         </div>
+
+        {viewType === 'transcript' && lineCount > 0 && (
+          <button
+            type="button"
+            onClick={goToLines}
+            aria-label={`捲到下方的完整逐字稿，共 ${lineCount} 句`}
+            className="-mb-px inline-flex min-h-12 items-center gap-1.5 whitespace-nowrap text-meta font-bold text-brand-ochre dark:text-brand-yellow hover:text-foreground dark:hover:text-foreground transition-colors"
+          >
+            <span className="max-sm:hidden">完整逐字稿</span>
+            <span className="tabular-nums">{lineCount} 句</span>
+            <ArrowDown size={16} aria-hidden="true" className="shrink-0" />
+          </button>
+        )}
       </div>
 
       {/* Content Area */}
@@ -167,6 +200,8 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
             active={viewType === 'transcript'}
             onReturn={() => setViewType('transcript')}
             seekRequest={seekRequest}
+            showList={showList}
+            onShowListChange={changeShowList}
           />
         )}
         {viewType !== 'transcript' &&

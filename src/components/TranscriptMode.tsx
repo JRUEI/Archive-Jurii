@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, useMemo, useCallback, useSyncExternalStore, type CSSProperties } from 'react';
+import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { EpisodeCard, EpisodeData } from '@/lib/markdown';
 import {
   readStoredNumber,
@@ -19,21 +19,14 @@ import {
   type SubtitleState,
 } from '@/lib/subtitle';
 import { useStageCapture } from '@/lib/stage-capture';
-import { Search, Play, X, Clock, FileText, Crosshair, LayoutList, Pin, ChevronDown, RectangleHorizontal, Camera, Check } from 'lucide-react';
+import { Search, Play, X, FileText, Crosshair, LayoutList, PanelRight, Pin, ChevronDown, RectangleHorizontal, Camera, Check } from 'lucide-react';
 import SubtitleOverlay from './SubtitleOverlay';
-import SubtitleToolbar, { BAR_BTN, LABEL, SwitchTrack } from './SubtitleToolbar';
-
-// Tailwind 的 sm 斷點（640px），給「沒存過選擇時時間欄要不要顯示」當預設
-const subscribeWide = (cb: () => void) => {
-  const mq = window.matchMedia('(min-width: 640px)');
-  mq.addEventListener('change', cb);
-  return () => mq.removeEventListener('change', cb);
-};
-const getWide = () => window.matchMedia('(min-width: 640px)').matches;
+import SubtitleToolbar, { BAR_BTN, LABEL } from './SubtitleToolbar';
+import TranscriptList, { highlightText, sectionOfLines, type NumberedLine } from './TranscriptList';
+import { MUTED, TEXT_BUTTON } from './PageParts';
 
 const GROUP_SIZE_STORAGE_KEY = 'jurii-transcript-group-size';
 const DEFAULT_GROUP_SIZE = 4;
-const GROUP_CARD_STORAGE_KEY = 'jurii-transcript-group-card';
 const GROUP_TIME_STORAGE_KEY = 'jurii-transcript-group-time';
 
 /** 站上的實心強調色，跟月曆翻頁鈕同一套 */
@@ -89,6 +82,8 @@ export default function TranscriptMode({
   active = true,
   onReturn,
   seekRequest,
+  showList,
+  onShowListChange,
 }: {
   episode: EpisodeData;
   /** 不在逐字稿分頁時為 false：整塊藏起來但不卸載（卸載會銷毀播放器、聲音就斷了），並在角落浮出「回逐字稿」鈕 */
@@ -96,14 +91,32 @@ export default function TranscriptMode({
   onReturn?: () => void;
   /** 段落紀錄點時間碼丟過來的跳轉要求；n 每次遞增，同一秒連點也會再觸發 */
   seekRequest?: { sec: number; n: number } | null;
+  /** 影片下方的完整逐字稿要不要顯示；狀態在上層，分頁列那顆「N 句」按鈕也會用到 */
+  showList: boolean;
+  onShowListChange: (on: boolean) => void;
 }) {
   const videoId = extractYouTubeId(episode.youtubeUrl);
 
   const [activeIndex, setActiveIndex] = useState<number>(-1);
+  // 跟不跟著播放走：頁面上的逐字稿與抽屜各記各的，使用者自己捲過就變 false
+  const [listFollow, setListFollow] = useState<boolean>(true);
+  // 從段落紀錄或圖卡點時間碼跳過來，也要重新跟著走
+  const [handledSeek, setHandledSeek] = useState(seekRequest?.n);
+  if (seekRequest && seekRequest.n !== handledSeek) {
+    setHandledSeek(seekRequest.n);
+    setListFollow(true);
+  }
   const [autoScroll, setAutoScroll] = useState<boolean>(true);
   const [searchKeyword, setSearchKeyword] = useState<string>('');
   const [, setIsPlayerReady] = useState<boolean>(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
+  // 抽屜裡也有上千句，第一次打開才畫；之後留著，關上的動畫才不會先變空白
+  const [drawerVisited, setDrawerVisited] = useState<boolean>(false);
+  const openDrawer = () => {
+    setDrawerVisited(true);
+    setAutoScroll(true);
+    setIsDrawerOpen(true);
+  };
   const [landscape, setLandscape] = useState<boolean>(false);
 
   // 抽屜分頁：逐字稿 ↔ 段落紀錄（點段落的時間碼可跳到該段開始的地方）
@@ -126,7 +139,7 @@ export default function TranscriptMode({
     setIsPinExpanded(true);
   }, []);
 
-  // 自訂字幕群句數（預設 4 句，可自訂 1~5 句，純狀態調整，絕不中斷或重啟影片）
+  // 播放中一起標亮幾句（預設 4 句，可選 1~5 句，純狀態調整，絕不中斷或重啟影片）
   const [storedGroupSize, setStoredGroupSize] = useState(() =>
     readStoredNumber(GROUP_SIZE_STORAGE_KEY, DEFAULT_GROUP_SIZE, 1, 5),
   );
@@ -139,24 +152,12 @@ export default function TranscriptMode({
     writeStoredNumber(GROUP_SIZE_STORAGE_KEY, num);
   }, []);
 
-  // 影片下方「即時字幕群」卡片的開關（跟影片上的字幕是兩回事），預設開，記住上次選擇
-  const [storedShowGroupCard, setStoredShowGroupCard] = useState(
-    () => readStoredString(GROUP_CARD_STORAGE_KEY) !== '0',
-  );
-  const showGroupCard = hydrated ? storedShowGroupCard : true;
-  const handleGroupCardChange = (on: boolean) => {
-    setStoredShowGroupCard(on);
-    writeStoredString(GROUP_CARD_STORAGE_KEY, on ? '1' : '0');
-  };
-
-  // 字幕群每列前面的時間欄，記住上次選擇。沒選過時桌面顯示、手機不顯示（手機窄，省下一欄寬度）
-  const [storedShowGroupTime, setStoredShowGroupTime] = useState(() => readStoredString(GROUP_TIME_STORAGE_KEY));
-  const isWide = useSyncExternalStore(subscribeWide, getWide, () => true);
-  const showGroupTime = hydrated && storedShowGroupTime !== null ? storedShowGroupTime === '1' : isWide;
-  const handleGroupTimeToggle = () => {
-    const next = showGroupTime ? '0' : '1';
-    setStoredShowGroupTime(next);
-    writeStoredString(GROUP_TIME_STORAGE_KEY, next);
+  // 逐字稿每句前面的時間，記住上次選擇，沒選過就顯示
+  const [storedShowTime, setStoredShowTime] = useState(() => readStoredString(GROUP_TIME_STORAGE_KEY) !== '0');
+  const showTime = hydrated ? storedShowTime : true;
+  const handleShowTimeChange = (on: boolean) => {
+    setStoredShowTime(on);
+    writeStoredString(GROUP_TIME_STORAGE_KEY, on ? '1' : '0');
   };
 
   // 影片上的字幕：開關、樣式、快捷、延遲整包存在同一個 key。水合前一律用預設（預設是關）
@@ -173,7 +174,6 @@ export default function TranscriptMode({
   const playerRef = useRef<YouTubePlayer | null>(null);
   const theaterRef = useRef<HTMLDivElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const lineRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const drawerRef = useRef<HTMLElement>(null);
   // 截圖檔名：標題（去掉不能當檔名的字元）＋按下去那一刻的分秒
   const shot = useStageCapture(theaterRef, () => {
@@ -185,38 +185,29 @@ export default function TranscriptMode({
   const playerReadyRef = useRef(false);
   const pendingSeekRef = useRef<number | null>(seekRequest?.sec ?? null);
 
-  // 一鍵平滑滾動畫面：底部對齊字幕群底下空白的中間，剛好露出上方影片時間軸
+  // 畫面定位：影片貼到站頂底下，下面剛好接工具列與逐字稿。
+  // 視窗矮到逐字稿露不出三句時再往下捲一點，寧可切掉影片上緣（時間軸在下緣，一定看得到）
   const scrollToTheaterView = useCallback(() => {
-    const subtitleEl = document.getElementById('transcript-subtitle-group');
     const playerEl = document.getElementById('transcript-player-stage');
-
-    if (subtitleEl) {
-      const subtitleRect = subtitleEl.getBoundingClientRect();
-      const subtitleBottom = window.scrollY + subtitleRect.bottom;
-
-      // 字幕群底下留 10px 再對齊
-      const midBlankY = subtitleBottom + 10;
-
-      // 定位後的底部對齊字幕群底下空白的中間 (window.scrollY + window.innerHeight = midBlankY)
-      let targetScrollY = midBlankY - window.innerHeight;
-
-      // 安全限制：若視窗極高，最多只往上捲至播放器頂部（與站頂固定列的間隔由播放器的 scroll-margin-top 決定）
-      if (playerEl) {
-        const playerRect = playerEl.getBoundingClientRect();
-        const playerTop = window.scrollY + playerRect.top;
-        const minScrollY = playerTop - parseFloat(getComputedStyle(playerEl).scrollMarginTop);
-        if (targetScrollY < minScrollY) {
-          targetScrollY = minScrollY;
-        }
-      }
-
-      window.scrollTo({ top: Math.max(0, targetScrollY), behavior: scrollBehavior() });
-    } else if (playerEl) {
-      playerEl.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+    const listEl = document.getElementById('transcript-list-box');
+    if (!playerEl) {
+      document.getElementById('transcript-lines')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+      return;
     }
+    const playerTop = window.scrollY + playerEl.getBoundingClientRect().top;
+    const margin = parseFloat(getComputedStyle(playerEl).scrollMarginTop);
+    let top = playerTop - margin;
+    if (listEl) {
+      const listTop = window.scrollY + listEl.getBoundingClientRect().top;
+      const showList = listTop + Math.min(168, listEl.offsetHeight) - window.innerHeight;
+      // 手機橫拿時影片比畫面還高，兩個塞不下：至少留半個畫面給影片下緣（字幕在那裡）
+      const keepVideo = top + playerEl.offsetHeight - (window.innerHeight - margin) / 2;
+      top = Math.max(top, Math.min(showList, keepVideo));
+    }
+    window.scrollTo({ top: Math.max(0, top), behavior: scrollBehavior() });
   }, []);
 
-  // 從別的分頁切回來（頂端分頁鈕或角落的「回逐字稿」鈕）時，落在播放器與字幕群：別的分頁捲得很深，回來頁面變短，視窗不一定剛好對到播放器
+  // 從別的分頁切回來（頂端分頁鈕或角落的「回逐字稿」鈕）時，落在播放器與逐字稿：別的分頁捲得很深，回來頁面變短，視窗不一定剛好對到播放器
   const wasActive = useRef(active);
   useEffect(() => {
     if (active && !wasActive.current) scrollToTheaterView();
@@ -230,16 +221,11 @@ export default function TranscriptMode({
 
   const subtitleRows = useMemo(() => buildSubtitleRows(parsedLines), [parsedLines]);
 
-  // 正下方顯示的即時字幕群（預設 4 句，目前 timecode 對應第二句，容錯時間延遲並方便提前預讀）
-  const currentGroupLines = useMemo(() => {
-    if (parsedLines.length === 0) return [];
-    const offset = groupSize >= 2 ? 1 : 0;
-    const baseIdx = Math.max(0, activeIndex >= 0 ? activeIndex - offset : 0);
-    return parsedLines.slice(baseIdx, baseIdx + groupSize);
-  }, [parsedLines, activeIndex, groupSize]);
-
-  // 字幕群時間欄寬（ch）：時間遞增，最後一列字最多；整集固定寬，播放中不會跳動
-  const timeCh = parsedLines.at(-1)?.time.length ?? 5;
+  const sectionOf = useMemo(() => sectionOfLines(parsedLines, episode.cards ?? []), [parsedLines, episode.cards]);
+  const filteredLines = useMemo(() => {
+    const kw = searchKeyword.trim().toLowerCase();
+    return kw ? parsedLines.filter(line => line.text.toLowerCase().includes(kw)) : parsedLines;
+  }, [parsedLines, searchKeyword]);
 
   // 二分查找當前秒數落在哪一句話
   const findActiveIndex = useCallback(
@@ -280,6 +266,13 @@ export default function TranscriptMode({
     }
   }, []);
 
+  // 點某一句：跳過去播，並且重新跟著走
+  const seekLine = useCallback((line: NumberedLine) => {
+    setListFollow(true);
+    setAutoScroll(true);
+    seekTo(line.seconds, line.index);
+  }, [seekTo]);
+
   // 段落紀錄點時間碼：定位到播放器，已經在跑就直接跳＋播，還沒 ready 就等 onReady
   useEffect(() => {
     if (!seekRequest) return;
@@ -301,12 +294,6 @@ export default function TranscriptMode({
     if (idx !== -1) setActiveIndex(idx);
   }, []);
 
-  // 立即平滑滾動定位至當前播放句（免手動滑動滾輪）
-  const scrollToActive = useCallback(() => {
-    if (activeIndex < 0) return;
-    lineRefs.current[activeIndex]?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
-  }, [activeIndex]);
-
   // 啟動進度輪詢器 (每 200ms)
   const startProgressLoop = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
@@ -326,21 +313,6 @@ export default function TranscriptMode({
   useEffect(() => {
     startProgressLoopRef.current = startProgressLoop;
   }, [startProgressLoop]);
-
-  // 當 activeIndex 改變且開啟 autoScroll 時，平滑置中滾動抽屜內的逐字稿
-  useEffect(() => {
-    if (!autoScroll || activeIndex < 0 || !isDrawerOpen) return;
-    lineRefs.current[activeIndex]?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
-  }, [activeIndex, autoScroll, isDrawerOpen]);
-
-  // 抽屜開啟時自動平滑置中當前句
-  useEffect(() => {
-    if (!isDrawerOpen || activeIndex < 0) return;
-    const timer = setTimeout(() => {
-      lineRefs.current[activeIndex]?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
-    }, 150);
-    return () => clearTimeout(timer);
-  }, [isDrawerOpen, activeIndex]);
 
   // 手機橫向放大：播放器鋪滿視窗（樣式在 globals.css 的 .stage-landscape）。只切 class、不動 iframe，播放不會斷
   useEffect(() => {
@@ -509,18 +481,9 @@ export default function TranscriptMode({
   if (!episode.transcript || episode.transcript.length === 0) {
     if (!active) return null;
     return (
-      <div className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 md:p-12 shadow-xl flex items-center justify-center min-h-[300px]">
-        <p className="text-zinc-500 text-body">目前此集數尚未提供逐字稿。</p>
-      </div>
+      <p className={`w-full py-12 text-body ${MUTED}`}>這一集還沒有逐字稿。</p>
     );
   }
-
-  // 搜尋過濾
-  const filteredLines = parsedLines.filter(line => {
-    if (!searchKeyword.trim()) return true;
-    const kw = searchKeyword.toLowerCase();
-    return line.text.toLowerCase().includes(kw);
-  });
 
   const cards = episode.cards || [];
   // 同一個搜尋框在段落分頁改搜標題、簡述與條列
@@ -544,17 +507,17 @@ export default function TranscriptMode({
       {/* 劇院居中主容器 */}
       {/* 有影片時整塊（播放器起算）至少撐到視窗高：捲到最底時影片剛好能貼在固定列正下方。
           扣掉的是固定列（--header-h）＋7px 空隙＋EpisodeViewer 的 py-10 底距 40px；lvh 取最大視窗高，行動版網址列收起時也不會差一截 */}
-      <div className={`max-w-4xl mx-auto flex flex-col gap-4 ${videoId ? 'min-h-[calc(100lvh-var(--header-h)-47px)]' : ''}`}>
+      <div className={`max-w-4xl mx-auto flex flex-col gap-(--space-150) ${videoId ? 'min-h-[calc(100lvh-var(--header-h)-47px)]' : ''}`}>
 
         {/* 1. 居中 YouTube 播放器 (16:9)，底下接字幕設定列。
             字幕疊層預設關閉；開了也是 pointer-events-none，影片上的操作與時間軸都不受影響。
             疊層放在 YouTube 取代掉的那個 div 後面，React 往它前面插節點會找不到參照 */}
         {videoId && (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-(--space-150)">
             <div
               id="transcript-player-stage"
               ref={theaterRef}
-              className={`@container scroll-mt-[calc(var(--header-h)+15px)] relative w-full aspect-video bg-black rounded-3xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl [&:fullscreen]:rounded-none [&:fullscreen]:border-0 ${landscape ? 'stage-landscape' : ''}`}
+              className={`@container scroll-mt-[calc(var(--header-h)+15px)] relative w-full aspect-video bg-black rounded-2xl md:rounded-[20px] overflow-hidden [&:fullscreen]:rounded-none [&:fullscreen]:border-0 ${landscape ? 'stage-landscape' : ''}`}
             >
               <div id="transcript-yt-player" className="w-full h-full"></div>
               {subtitle.on && (
@@ -623,8 +586,12 @@ export default function TranscriptMode({
               state={subtitle}
               stageRef={theaterRef}
               onChange={handleSubtitleChange}
-              groupOn={showGroupCard}
-              onGroupChange={handleGroupCardChange}
+              listOn={showList}
+              onListChange={onShowListChange}
+              timeOn={showTime}
+              onTimeChange={handleShowTimeChange}
+              groupSize={groupSize}
+              onGroupSizeChange={handleSetGroupSize}
               onSkip={skipBy}
             >
               {/* 進度與導航：併進字幕工具列同一排（右側，全螢幕之前） */}
@@ -632,21 +599,11 @@ export default function TranscriptMode({
                 type="button"
                 onClick={scrollToTheaterView}
                 aria-label="畫面定位"
-                title="畫面定位：一鍵將畫面視角平滑置中對齊至播放器與字幕"
+                title="畫面定位：把影片貼到畫面上緣，下面接逐字稿"
                 className={BAR_BTN}
               >
                 <Crosshair size={16} aria-hidden="true" className="shrink-0" />
                 <span className={LABEL}>畫面定位</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsDrawerOpen(true)}
-                aria-label={`完整字幕（${parsedLines.length} 句）`}
-                title={`展開完整逐字稿與搜尋（${parsedLines.length} 句）`}
-                className={BAR_BTN}
-              >
-                <Search size={16} aria-hidden="true" className="shrink-0" />
-                <span className={LABEL}>完整字幕</span>
               </button>
               {/* 手機的瀏覽器沒有「分享此分頁」，supported 為 false 就整顆不出現（手機自己截圖，橫向放大時字幕也在） */}
               {shot.supported && (
@@ -685,124 +642,38 @@ export default function TranscriptMode({
           </div>
         )}
 
-        {/* 2. 影片正下方「即時字幕群卡片」（可自訂 1~5 句） */}
-        {showGroupCard && currentGroupLines.length > 0 && (
-          <div
-            id="transcript-subtitle-group"
-            className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-4 sm:p-5 pt-3 sm:pt-4 shadow-lg flex flex-col gap-2.5"
-          >
-            {/* 標題列的 pb 跟卡片的 pt-3 sm:pt-4 同值：上緣離卡片邊 = 下緣離分隔線，字才會落在這一段的正中；要調鬆緊兩處一起改 */}
-            <div className="flex flex-wrap items-center justify-between gap-2 text-meta text-zinc-500 dark:text-zinc-400 pb-3 sm:pb-4 border-b border-zinc-100 dark:border-zinc-800/80">
-              <span className="flex items-center gap-1.5 font-bold text-zinc-700 dark:text-zinc-200">
-                <span className="w-2 h-2 rounded-full bg-brand-yellow animate-ping"></span>
-                即時字幕群<span className="max-sm:hidden">（{groupSize} 句同步）</span>
-              </span>
-              {/* 手機只留標題和按鈕一排；句數按鈕本身就看得出目前幾句 */}
-              <div className="flex items-center gap-2.5 sm:gap-2">
-                {/* 時間開關：跟字幕工具列的開關同一款（圖示＋滑動開關），手機只留圖示與開關 */}
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={showGroupTime}
-                  aria-label="顯示時間"
-                  title="顯示／隱藏每句前面的時間"
-                  onClick={handleGroupTimeToggle}
-                  className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[10px] px-0.5 text-meta font-bold text-zinc-700 transition hover:bg-brand-yellow/10 dark:text-zinc-200 sm:gap-1.5 sm:px-2"
-                >
-                  <Clock size={16} aria-hidden="true" />
-                  <span className="max-sm:hidden">時間</span>
-                  <SwitchTrack on={showGroupTime} />
-                </button>
-                <div className="inline-flex bg-zinc-100 dark:bg-zinc-800 p-0.5 rounded-lg border border-zinc-200 dark:border-zinc-700/60">
-                  {[1, 2, 3, 4, 5].map(num => (
-                    <button
-                      key={num}
-                      type="button"
-                      onClick={e => {
-                        e.stopPropagation();
-                        handleSetGroupSize(num);
-                      }}
-                      className={`px-1.5 sm:px-2 py-0.5 rounded-md font-mono text-note font-bold transition-all ${
-                        groupSize === num
-                          ? `${SOLID_ACCENT} shadow-sm`
-                          : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                      }`}
-                      title={`字幕群顯示 ${num} 句`}
-                    >
-                      {num}句
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* 無框對話流（劇本台詞風，消除多餘方框） */}
-            <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80 flex flex-col">
-              {currentGroupLines.map(line => (
-                <button
-                  key={line.index}
-                  type="button"
-                  onClick={() => seekTo(line.seconds, line.index)}
-                  className="group w-full text-left py-2.5 sm:py-3 px-2 sm:px-3 flex items-start gap-2 sm:gap-3 rounded-xl cursor-pointer hover:bg-zinc-100/60 dark:hover:bg-zinc-800/40 transition-[background-color] duration-200"
-                  title="點擊跳轉影片至此秒數"
-                >
-                  {/* 時間：純數字欄，關掉時只留給螢幕閱讀器（sr-only）。
-                      欄寬 = 這組最長的時間字數（ch），各列文字左緣才切齊。
-                      高度 = 內文行高（text-body = 24px），時間在裡面置中，
-                      對到內文第一行；top-[…] 是字型字面中心的校正值，換字型或字級要重量 */}
-                  <span
-                    className={`${showGroupTime ? 'flex h-6 w-(--time-w) shrink-0 items-center relative sm:top-[1px]' : 'sr-only'} font-mono text-meta tabular-nums text-zinc-400 dark:text-zinc-500 transition-colors group-hover:text-brand-brown dark:group-hover:text-brand-tan`}
-                    style={{ '--time-w': `${timeCh}ch` } as CSSProperties}
-                  >
-                    {line.time}
-                  </span>
-
-                  {/* 對話內文。全站都是單人直播，這張卡片不顯示說話者（抽屜裡仍有）。
-                      button 裡只能放 phrasing content，所以這幾層都是 span */}
-                  <span className="flex-1 min-w-0">
-                    <span className="block text-body text-zinc-900 dark:text-zinc-100 font-medium">
-                      {line.text}
-                    </span>
-                  </span>
-                </button>
-              ))}
-            </div>
+        {/* 2. 完整逐字稿：搜尋列＋有自己捲軸的清單，播放時跟著走 */}
+        <div id="transcript-lines" className={`flex flex-col gap-1 scroll-mt-[calc(var(--header-h)+var(--space-150))] ${showList ? '' : 'hidden'}`}>
+          <div className="flex items-center gap-1">
+            <SearchField
+              value={searchKeyword}
+              onChange={setSearchKeyword}
+              placeholder="搜尋逐字稿，例如：生誕祭"
+              count={`${filteredLines.length} 句`}
+            />
+            <button type="button" onClick={openDrawer} aria-label="在側邊抽屜打開逐字稿與段落紀錄" title="側邊抽屜：逐字稿與段落紀錄對照" className={`${TEXT_BUTTON} max-sm:w-11 max-sm:px-0 -mr-3`}>
+              <PanelRight size={16} aria-hidden="true" className="shrink-0" />
+              <span className="max-sm:hidden">抽屜</span>
+            </button>
           </div>
-        )}
-      </div>
-
-      {/* 4. 常駐畫面右側邊緣的懸浮快捷按鈕群 */}
-      {/* 內容欄最寬 max-w-4xl(896px)，兩側餘白放得下這組鈕才顯示（xl 起）；
-          更窄時會壓在影片、字幕工具列上，同樣兩個動作控制列裡都有 */}
-      <div className="fixed right-5 top-1/2 -translate-y-1/2 z-40 hidden xl:flex flex-col gap-2.5">
-        {/* 畫面定位按鈕 */}
-        <button
-          type="button"
-          onClick={scrollToTheaterView}
-          className="bg-white/95 dark:bg-zinc-900/95 hover:bg-brand-cream dark:hover:bg-zinc-800 text-brand-ochre dark:text-brand-yellow hover:text-brand-brown dark:hover:text-brand-cream font-bold p-2.5 sm:p-3 rounded-2xl shadow-xl flex flex-col items-center gap-1.5 transition border border-brand-yellow/30 hover:border-brand-yellow backdrop-blur"
-          title="畫面定位：一鍵平滑滾動畫面對齊至播放器與字幕"
-        >
-          <Crosshair size={18} />
-          <span className="text-meta tracking-wider [writing-mode:vertical-lr] font-bold">
-            畫面定位
-          </span>
-        </button>
-
-        {/* 逐字稿抽屜按鈕 */}
-        <button
-          type="button"
-          onClick={() => setIsDrawerOpen(true)}
-          className={`font-bold px-2.5 sm:px-3 py-3 sm:py-3.5 rounded-2xl shadow-2xl flex flex-col items-center gap-1.5 ${SOLID_ACCENT} ${SOLID_ACCENT_HOVER}`}
-          title="展開逐字稿抽屜 (支援全文搜尋)"
-        >
-          <FileText size={18} />
-          <span className="text-meta tracking-wider [writing-mode:vertical-lr] font-bold">
-            逐字稿抽屜
-          </span>
-          <span className="text-note bg-black/15 dark:bg-black/20 px-1.5 py-0.5 rounded-full font-mono font-bold">
-            {parsedLines.length}
-          </span>
-        </button>
+          {/* 高度跟著視窗縮：手機橫拿時清單比畫面還高的話，手指放哪裡都捲不動整頁 */}
+          <div id="transcript-list-box" className="h-[27.5rem] max-h-[max(12rem,calc(100svh-var(--header-h)-6rem))] md:h-[35rem] [--list-bg:var(--background)]">
+            <TranscriptList
+              lines={filteredLines}
+              sectionOf={sectionOf}
+              cards={cards}
+              keyword={searchKeyword.trim()}
+              activeIndex={activeIndex}
+              groupSize={groupSize}
+              visible={active && showList}
+              follow={listFollow}
+              onFollowChange={setListFollow}
+              showTime={showTime}
+              onSeek={seekLine}
+              className="h-full -mx-2 md:-mx-3"
+            />
+          </div>
+        </div>
       </div>
 
       {/* 5. 側邊抽屜 Backdrop 遮罩 */}
@@ -824,8 +695,8 @@ export default function TranscriptMode({
            分頁鈕與上百句逐字稿全都還在 Tab 順序裡，鍵盤使用者會掉進一個看不見
            的面板。inert 才會把整棵子樹移出焦點順序與輔助技術樹 */
         inert={!isDrawerOpen}
-        className={`fixed top-0 right-0 h-full w-full sm:w-[500px] md:w-[540px] bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 z-[var(--z-drawer)] shadow-2xl flex flex-col transition-transform duration-300 ease-out focus:outline-none ${
-          isDrawerOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'
+        className={`fixed top-0 right-0 h-full w-full sm:w-[500px] md:w-[540px] bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 z-[var(--z-drawer)] flex flex-col transition-transform duration-300 ease-out focus:outline-none ${
+          isDrawerOpen ? 'translate-x-0 shadow-2xl' : 'translate-x-full pointer-events-none'
         }`}
       >
         {/* 抽屜頂部 Header */}
@@ -872,20 +743,6 @@ export default function TranscriptMode({
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* 定位當前播放句按鈕（段落分頁沒有時間軸，不顯示） */}
-            {!isSectionTab && (
-              <button
-                type="button"
-                onClick={scrollToActive}
-                disabled={activeIndex < 0}
-                className={`hidden md:flex items-center gap-1.5 text-meta font-bold px-2.5 py-1.5 rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed shadow-sm active:scale-95 ${SOFT_ACCENT} enabled:hover:bg-brand-yellow/25 enabled:hover:border-brand-yellow`}
-                title="立即定位滾動至目前播放句"
-              >
-                <Crosshair size={13} />
-                <span>定位當前句</span>
-              </button>
-            )}
-
             {/* 跟隨播放開關 */}
             {!isSectionTab && (
               <label className="flex items-center gap-1.5 text-meta font-medium text-zinc-600 dark:text-zinc-300 cursor-pointer select-none">
@@ -913,34 +770,12 @@ export default function TranscriptMode({
 
         {/* 抽屜內搜尋框 */}
         <div className="p-4 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-950/30">
-          <div className="relative">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-400" />
-            <input
-              type="text"
-              value={searchKeyword}
-              onChange={e => setSearchKeyword(e.target.value)}
-              placeholder={
-                isSectionTab
-                  ? '搜尋標題、簡述與重點'
-                  : '搜尋逐字稿，例如：生誕祭'
-              }
-              className="w-full pl-10 pr-20 py-2.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl text-body text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:border-brand-yellow shadow-sm transition"
-            />
-            {searchKeyword ? (
-              <button
-                type="button"
-                onClick={() => setSearchKeyword('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-meta text-zinc-500 dark:text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 p-1"
-                title="清除搜尋"
-              >
-                <X size={14} />
-              </button>
-            ) : (
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-meta text-zinc-500 dark:text-zinc-400 font-mono">
-                {isSectionTab ? `${filteredCards.length} 段` : `${filteredLines.length} 句`}
-              </span>
-            )}
-          </div>
+          <SearchField
+            value={searchKeyword}
+            onChange={setSearchKeyword}
+            placeholder={isSectionTab ? '搜尋標題、簡述與重點' : '搜尋逐字稿，例如：生誕祭'}
+            count={isSectionTab ? `${filteredCards.length} 段` : `${filteredLines.length} 句`}
+          />
           {searchKeyword && (
             <div className="mt-2 text-meta text-zinc-500 dark:text-zinc-400 flex items-center justify-between px-1">
               <span>
@@ -1027,79 +862,23 @@ export default function TranscriptMode({
             )}
           </div>
         ) : (
-        <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-2">
-          {filteredLines.map(line => {
-            const offset = groupSize >= 2 ? 1 : 0;
-            const startGroupIdx = Math.max(0, activeIndex - offset);
-            const isActive =
-              activeIndex >= 0 && line.index >= startGroupIdx && line.index < startGroupIdx + groupSize;
-
-            return (
-              <button
-                key={line.index}
-                type="button"
-                ref={el => {
-                  lineRefs.current[line.index] = el;
-                }}
-                onClick={() => seekTo(line.seconds, line.index)}
-                className={`group w-full text-left flex items-baseline gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl cursor-pointer transition-all duration-200 border ${
-                  isActive
-                    ? 'border-brand-yellow bg-brand-yellow/10 shadow-[0_0_16px_rgba(169,124,43,0.12)] dark:shadow-[0_0_16px_rgba(232,201,122,0.10)]'
-                    : 'border-transparent hover:border-zinc-200 dark:hover:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/40'
-                }`}
-              >
-                {/* 時間戳播放按鈕：外層 baseline 對齊，跟右邊內文第一行同一條線 */}
-                <span className="shrink-0">
-                  <span
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-meta font-bold transition-all ${
-                      isActive
-                        ? `${SOLID_ACCENT} shadow-md`
-                        : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
-                    }`}
-                    title="點擊跳轉影片至此秒數"
-                  >
-                    <Play size={10} className="fill-current" />
-                    <span>{line.time}</span>
-                  </span>
-                </span>
-
-                {/* 對話內文。button 裡只能放 phrasing content，所以這幾層都是 span */}
-                <span className="flex-1 min-w-0">
-                  <span
-                    className={`block text-body transition-colors ${
-                      isActive
-                        ? 'text-zinc-950 dark:text-zinc-50 font-medium'
-                        : 'text-zinc-700 dark:text-zinc-300 group-hover:text-zinc-900 dark:group-hover:text-zinc-100'
-                    }`}
-                  >
-                    {searchKeyword ? highlightText(line.text, searchKeyword) : line.text}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-
-          {filteredLines.length === 0 && (
-            <div className="py-12 text-center text-zinc-500">
-              沒有找到符合「{searchKeyword}」的逐字稿內容。
-            </div>
-          )}
-        </div>
-        )}
-
-        {/* 抽屜懸浮快速定位鈕（滾動遠離時一鍵跳回播放處） */}
-        {activeIndex >= 0 && !isSectionTab && (
-          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
-            <button
-              type="button"
-              onClick={scrollToActive}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-full font-bold text-meta shadow-2xl active:scale-95 ${SOLID_ACCENT} ${SOLID_ACCENT_HOVER}`}
-              title="立即平滑滾動定位至目前播放句"
-            >
-              <Crosshair size={14} />
-              <span>定位至播放句（{parsedLines[activeIndex]?.time || '00:00'}）</span>
-            </button>
-          </div>
+          drawerVisited && (
+            <TranscriptList
+              lines={filteredLines}
+              sectionOf={sectionOf}
+              cards={cards}
+              keyword={searchKeyword.trim()}
+              activeIndex={activeIndex}
+              groupSize={groupSize}
+              visible={isDrawerOpen}
+              follow={autoScroll}
+              onFollowChange={setAutoScroll}
+              showTime
+              align="center"
+              onSeek={seekLine}
+              className="min-h-0 flex-1 px-2 [--list-bg:#fff] dark:[--list-bg:var(--color-zinc-900)]"
+            />
+          )
         )}
       </aside>
     </div>
@@ -1265,17 +1044,25 @@ function DrawerSectionCard({
   );
 }
 
-// 關鍵字高亮輔助函式
-function highlightText(text: string, keyword: string) {
-  if (!keyword.trim()) return text;
-  const parts = text.split(new RegExp(`(${keyword.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')})`, 'gi'));
-  return parts.map((part, i) =>
-    part.toLowerCase() === keyword.toLowerCase() ? (
-      <mark key={i} className="bg-brand-yellow/30 text-brand-brown dark:text-brand-cream px-1 rounded font-bold">
-        {part}
-      </mark>
-    ) : (
-      part
-    ),
+/** 搜尋框：頁面上的逐字稿與抽屜共用同一個關鍵字 */
+function SearchField({ value, onChange, placeholder, count }: { value: string; onChange: (value: string) => void; placeholder: string; count: string }) {
+  return (
+    <div className="relative min-w-0 flex-1">
+      <Search size={16} aria-hidden="true" className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 ${MUTED}`} />
+      <input
+        type="text"
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        className={`h-11 w-full rounded-xl border border-zinc-200 bg-white pl-10 text-body placeholder:text-zinc-500 focus:border-brand-yellow dark:border-zinc-800 dark:bg-zinc-900 dark:placeholder:text-zinc-400 ${value ? 'pr-32' : 'pr-20'}`}
+      />
+      <span className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-meta tabular-nums ${MUTED} ${value ? 'right-12' : 'right-3.5'}`}>{count}</span>
+      {value && (
+        <button type="button" onClick={() => onChange('')} aria-label="清除搜尋" title="清除搜尋" className={`absolute right-0 top-0 inline-flex size-11 items-center justify-center hover:text-foreground ${MUTED}`}>
+          <X size={16} aria-hidden="true" />
+        </button>
+      )}
+    </div>
   );
 }
