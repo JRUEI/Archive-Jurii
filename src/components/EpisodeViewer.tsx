@@ -10,7 +10,7 @@ import TextMode from './TextMode';
 
 const CardMode = dynamic(() => import('./CardMode'), { 
   ssr: false, 
-  loading: () => <div className="w-full h-[500px] flex items-center justify-center text-zinc-500">載入中...</div> 
+  loading: () => <div className="w-full h-[500px] flex items-center justify-center text-muted">載入中...</div> 
 });
 import { LayoutGrid, AlignLeft, ArrowDown, ArrowUpRight } from 'lucide-react';
 
@@ -118,7 +118,7 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
       <header className="mb-(--space-200)">
         <h1 className="text-title mb-(--space-100)">{episode.title}</h1>
         {/* 資訊行 */}
-        <div className="flex flex-wrap items-center gap-x-(--space-200) min-h-11 text-meta text-zinc-600 dark:text-zinc-400">
+        <div className="flex flex-wrap items-center gap-x-(--space-200) min-h-11 text-meta text-muted">
           {episodeLabel && (
             <span className="font-bold text-brand-ochre dark:text-brand-yellow whitespace-nowrap">{episodeLabel}</span>
           )}
@@ -141,7 +141,7 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
               </svg>
               YouTube 收聽
               {/* 用圖示不用「↗」字元：iOS 會把那個字元畫成 emoji */}
-              <ArrowUpRight size={16} aria-hidden="true" className="shrink-0 text-zinc-500 dark:text-zinc-400 group-hover:text-current" />
+              <ArrowUpRight size={16} aria-hidden="true" className="shrink-0 text-muted group-hover:text-current" />
             </a>
           )}
         </div>
@@ -155,7 +155,7 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
               key={view}
               onClick={() => setViewType(view)}
               aria-pressed={viewType === view}
-              className={`-mb-px min-h-12 border-b-2 text-body whitespace-nowrap transition-colors ${viewType === view ? 'border-brand-yellow font-bold text-foreground' : 'border-transparent font-medium text-zinc-600 dark:text-zinc-400 hover:text-foreground'}`}
+              className={`-mb-px min-h-12 border-b-2 text-body whitespace-nowrap transition-colors ${viewType === view ? 'border-brand-yellow font-bold text-foreground' : 'border-transparent font-medium text-muted hover:text-foreground'}`}
             >
               {label}
             </button>
@@ -170,7 +170,7 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
               key={label}
               onClick={() => setIsCardMode(card)}
               aria-pressed={isCardMode === card}
-              className={`flex min-h-12 min-w-11 sm:min-w-0 items-center justify-center gap-1.5 max-sm:focus-visible:-outline-offset-2 text-meta font-medium transition-colors ${isCardMode === card ? 'text-foreground' : 'text-zinc-500 dark:text-zinc-400 hover:text-foreground'}`}
+              className={`flex min-h-12 min-w-11 sm:min-w-0 items-center justify-center gap-1.5 max-sm:focus-visible:-outline-offset-2 text-meta font-medium transition-colors ${isCardMode === card ? 'text-foreground' : 'text-muted hover:text-foreground'}`}
             >
               <Icon strokeWidth={2.5} className="shrink-0 size-[18px] sm:size-4" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">{label}</span>

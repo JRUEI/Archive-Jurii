@@ -41,7 +41,8 @@ function ShortCard({ video, songTitle, showMember, params, className }: { video:
         <span className="mt-1.5 block text-meta font-bold break-words transition-colors group-hover:text-brand-ochre dark:group-hover:text-brand-yellow">{video.name}</span>
         <span className={`block text-note ${MUTED}`}>
           {showMember && video.member && <span className="block">{video.member}</span>}
-          {songTitle && <span className="block">{songTitle}</span>}
+          {/* 手機一格只有 114 寬，假名收緊字距，九個字的歌名才排得進一行 */}
+          {songTitle && <span className="block max-md:tracking-tight max-md:[font-feature-settings:'palt']">{songTitle}</span>}
           <span className="tabular-nums">{formatDate(video.date)}</span>
         </span>
       </PlayLink>

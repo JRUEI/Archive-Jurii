@@ -35,28 +35,40 @@
 
   /* 字級。全站只用下面這幾個名字（class 是 text-title、text-section…），不要再寫 text-sm 或 text-[13px]。
      級距取自首頁最新一集大卡、月曆與單集頁標題。
-       title    頁標題（每頁一個 h1）          30，768px 起 36
-       figure   大卡上的日期                    24，768px 起 30，1024px 起 32
-       section  區塊標題（h2）                  24
-       item     月份、段落、卡片的標題（h3）    20
-       body     內文、清單主文字、輸入框        16（輸入框小於 16，iPhone 點下去會自動放大頁面）
-       meta     標籤、按鈕、時長、日期、說明    14
-       note     計數、刻度、圖例，最小就到這裡  12
+       title    頁標題（每頁一個 h1）          30，768px 起 40
+       figure   大卡上的日期                    26，768px 起 32，1024px 起 34
+       section  區塊標題（h2）                  24，768px 起 26
+       item     月份、段落、卡片的標題（h3）    21，768px 起 22
+       body     內文、清單主文字、輸入框        18（輸入框小於 16，iPhone 點下去會自動放大頁面）
+       meta     標籤、按鈕、時長、日期、說明    16
+       note     計數、刻度、圖例，最小就到這裡  14
+     手機的 title 維持 30：再大，單集頁標題會從兩行變三行。
      會讀好幾行的段落再加 leading-reading */
   --type-title: 1.875rem;
-  --type-figure: 1.5rem;
-  --type-figure-lh: 2rem;
+  --type-section: 1.5rem;
+  --type-section-lh: 2rem;
+  --type-item: 1.3125rem;
+  --type-item-lh: 1.75rem;
+  --type-figure: 1.625rem;
+  --type-figure-lh: 2.125rem;
 
   /* 首頁大卡、月曆、站名在小螢幕上的既有大小。這幾塊的外觀已定案，只給它們用；
      桌機（1024px 起）全部落回上面的級距 */
   --type-hero-brand: 1rem;
-  --type-hero-meta: 0.8125rem;
+  --type-hero-meta: 0.9375rem;
   --type-hero-meta-lh: 1.5;
-  --type-hero-count: 0.8125rem;
+  --type-hero-count: 0.9375rem;
   --type-hero-count-lh: 1.5;
-  --type-hero-open: 0.9375rem;
-  --type-hero-brief: 1.1875rem;
-  --type-hero-brief-lh: 1.9;
+  --type-hero-open: 1.0625rem;
+  --type-hero-brief: 1.25rem;
+  --type-hero-brief-lh: 1.85;
+
+  /* 導覽列：手機四項要排成一列，360 寬時縮到 15，390 起就是 16 */
+  --type-nav: clamp(0.9375rem, 4.1vw, 1rem);
+
+  /* 次要文字的灰：日期、說明、計數。用 text-muted，不要直接寫 text-zinc-400／500。
+     對頁面底色的對比：亮色 7.7、深色 9.6 */
+  --muted: #52525c;
 
   /* 疊層級距。之前散落 z-50 / z-[100] / z-[9999]，Header 跟抽屜還撞在同一層 */
   --z-sticky: 50;   /* 站頂 Header */
@@ -65,8 +77,8 @@
   --z-toast: 80;    /* 捲動進度條，永遠在最上層 */
 }
 
-/* 45rem（720px）起站內頁併進同一列；手機橫拿扣掉瀏海也在這個範圍 */
-@media (min-width: 45rem) {
+/* 51rem（816px）起站內頁併進同一列，再窄四項會擠到站名 */
+@media (min-width: 51rem) {
   :root {
     --header-h: 65px;
     --type-hero-brand: 1.125rem;
@@ -75,22 +87,26 @@
 
 @media (min-width: 48rem) {
   :root {
-    --type-title: 2.25rem;
-    --type-figure: 1.875rem;
-    --type-figure-lh: 2.25rem;
+    --type-title: 2.5rem;
+    --type-section: 1.625rem;
+    --type-section-lh: 2.125rem;
+    --type-item: 1.375rem;
+    --type-item-lh: 1.875rem;
+    --type-figure: 2rem;
+    --type-figure-lh: 2.375rem;
   }
 }
 
 @media (min-width: 64rem) {
   :root {
-    --type-figure: 2rem;
+    --type-figure: 2.125rem;
     --type-hero-brand: 1.5rem;
-    --type-hero-meta: 0.875rem;
-    --type-hero-meta-lh: 1.25rem;
-    --type-hero-count: 0.75rem;
-    --type-hero-count-lh: 1rem;
-    --type-hero-open: 1rem;
-    --type-hero-brief: 1.25rem;
+    --type-hero-meta: 1rem;
+    --type-hero-meta-lh: 1.5rem;
+    --type-hero-count: 0.875rem;
+    --type-hero-count-lh: 1.25rem;
+    --type-hero-open: 1.125rem;
+    --type-hero-brief: 1.375rem;
     --type-hero-brief-lh: 1.8;
   }
 }
@@ -98,6 +114,7 @@
 .dark {
   --background: #09090b;
   --foreground: #fafafa;
+  --muted: #b4b4bd;
   --color-brand-yellow: #E8C97A; /* dark: 金釦色 */
   --color-brand-ochre: #D2B48C;  /* dark: 卡其 */
   --color-brand-brown: #8A6647;  /* dark: 中深棕（實心章底） */
@@ -109,6 +126,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
   --color-brand-yellow: var(--color-brand-yellow);
   --color-brand-ochre: var(--color-brand-ochre);
   --color-brand-brown: var(--color-brand-brown);
@@ -129,19 +147,22 @@
   --text-figure: var(--type-figure);
   --text-figure--line-height: var(--type-figure-lh);
   --text-figure--font-weight: 700;
-  --text-section: 1.5rem;
-  --text-section--line-height: 2rem;
+  --text-section: var(--type-section);
+  --text-section--line-height: var(--type-section-lh);
   --text-section--font-weight: 700;
-  --text-item: 1.25rem;
-  --text-item--line-height: 1.75rem;
+  --text-item: var(--type-item);
+  --text-item--line-height: var(--type-item-lh);
   --text-item--font-weight: 700;
-  --text-body: 1rem;
-  --text-body--line-height: 1.5rem;
-  --text-meta: 0.875rem;
-  --text-meta--line-height: 1.25rem;
-  --text-note: 0.75rem;
-  --text-note--line-height: 1rem;
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.75rem;
+  --text-meta: 1rem;
+  --text-meta--line-height: 1.5rem;
+  --text-note: 0.875rem;
+  --text-note--line-height: 1.25rem;
   --leading-reading: 1.8;
+
+  --text-nav: var(--type-nav);
+  --text-nav--line-height: 1.5rem;
 
   --text-hero-brand: var(--type-hero-brand);
   --text-hero-brand--line-height: calc(1em + 8px);

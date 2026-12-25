@@ -16,7 +16,7 @@ export function BrowsePage({ children }: { children: ReactNode }) {
 export const READING_PAGE = 'max-w-4xl mx-auto px-4';
 
 /** 次要文字：日期、讀音、出處 */
-export const MUTED = 'text-zinc-600 dark:text-zinc-400';
+export const MUTED = 'text-muted';
 /** 內文 */
 export const PROSE = 'text-body leading-reading text-zinc-700 dark:text-zinc-300';
 /** 金色分類標籤與強調字 */

@@ -182,7 +182,7 @@ export default function SubtitleToolbar({
           wide
           onChange={v => onChange({ offset: v })}
         />
-        <p className="m-0 grid gap-0.5 text-meta text-zinc-600 dark:text-zinc-400">
+        <p className="m-0 grid gap-0.5 text-meta text-muted">
           <span>字幕比聲音慢 → 往右拉（提前）</span>
           <span>字幕比聲音快 → 往左拉（延後）</span>
         </p>
@@ -306,7 +306,7 @@ export default function SubtitleToolbar({
                       aria-label={`${size} 句`}
                       title={`播放中一起標亮 ${size} 句`}
                       onClick={() => onGroupSizeChange(size)}
-                      className="h-7 w-8 rounded-md tabular-nums text-zinc-600 transition-colors hover:text-foreground aria-pressed:bg-brand-brown aria-pressed:text-brand-cream dark:text-zinc-400 dark:aria-pressed:bg-brand-tan dark:aria-pressed:text-brand-ink"
+                      className="h-7 w-8 rounded-md tabular-nums text-muted transition-colors hover:text-foreground aria-pressed:bg-brand-brown aria-pressed:text-brand-cream dark:aria-pressed:bg-brand-tan dark:aria-pressed:text-brand-ink"
                     >
                       {size}
                     </button>
@@ -324,7 +324,7 @@ export default function SubtitleToolbar({
                       type="button"
                       aria-pressed={tab === id}
                       onClick={() => setTab(id)}
-                      className="h-9 flex-1 rounded-[10px] text-meta font-bold text-zinc-600 transition-colors hover:text-foreground aria-pressed:bg-brand-yellow/14 aria-pressed:text-brand-brown dark:text-zinc-400 dark:aria-pressed:text-brand-yellow"
+                      className="h-9 flex-1 rounded-[10px] text-meta font-bold text-muted transition-colors hover:text-foreground aria-pressed:bg-brand-yellow/14 aria-pressed:text-brand-brown dark:aria-pressed:text-brand-yellow"
                     >
                       {name}
                     </button>
@@ -381,7 +381,7 @@ function Slider({
     <label
       className={`grid items-center gap-2.5 text-meta ${wide ? 'grid-cols-[3.4rem_minmax(0,1fr)_5.4rem]' : 'grid-cols-[3.4rem_minmax(0,1fr)_2.4rem]'}`}
     >
-      <span className="flex items-center gap-1.5 font-bold text-zinc-500 dark:text-zinc-400">
+      <span className="flex items-center gap-1.5 font-bold text-muted">
         <Icon size={14} strokeWidth={iconStrokeWidth} aria-hidden="true" className="shrink-0" />
         {label}
       </span>
@@ -413,7 +413,7 @@ function ColorPanel({ state: { cur, saved }, onChange }: { state: SubtitleState;
 
   return (
     <div className="grid grid-cols-[3.4rem_minmax(0,1fr)] items-center gap-x-2.5 border-t border-zinc-200 pt-2.5 dark:border-zinc-800">
-      <span className="text-meta font-bold text-zinc-500 dark:text-zinc-400">描邊色</span>
+      <span className="text-meta font-bold text-muted">描邊色</span>
       <div className="flex flex-wrap items-center gap-2">
       <div role="group" aria-label="描邊顏色" className="contents">
         {saved.map((c, i) => (
@@ -579,7 +579,7 @@ function SaveSlot({ state: { cur, slots, names, def }, onChange }: { state: Subt
       }}
       className="grid gap-2 border-t border-zinc-200 pt-2.5 dark:border-zinc-800"
     >
-      <label className="text-meta font-bold text-zinc-500 dark:text-zinc-400" htmlFor="slot-name">
+      <label className="text-meta font-bold text-muted" htmlFor="slot-name">
         替這組快捷取個名字
       </label>
       <div className="flex gap-2">
@@ -596,7 +596,7 @@ function SaveSlot({ state: { cur, slots, names, def }, onChange }: { state: Subt
         <button type="submit" className={CTRL_BTN}>
           存好
         </button>
-        <button type="button" onClick={() => setNaming(false)} className={`${CTRL_BTN} border-zinc-200 bg-transparent text-zinc-500 dark:border-zinc-700 dark:text-zinc-400`}>
+        <button type="button" onClick={() => setNaming(false)} className={`${CTRL_BTN} border-zinc-200 bg-transparent text-muted dark:border-zinc-700`}>
           取消
         </button>
       </div>
@@ -658,7 +658,7 @@ function SlotsPanel({ state: { cur, slots, names, def }, onChange }: { state: Su
                 </button>
               )}
             </b>
-            <small className="text-note tabular-nums text-zinc-500 dark:text-zinc-400">
+            <small className="text-note tabular-nums text-muted">
               {def === i && <span className="mr-1.5 font-bold text-brand-brown dark:text-brand-yellow">預設</span>}
               {slot ? `${slot.c.toUpperCase()}・${slot.sf.toFixed(1)}・${slot.sw}・${slot.sb}%` : '空'}
             </small>

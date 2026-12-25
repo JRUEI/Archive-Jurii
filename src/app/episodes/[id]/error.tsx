@@ -21,7 +21,7 @@ export default function Error({
           頁面暫時無法顯示，請稍後再試。若問題持續發生，請將下方錯誤編號提供給管理者。
         </p>
         {error.digest && (
-          <p className="bg-zinc-100 dark:bg-black p-4 rounded-lg mb-6 text-meta text-zinc-600 dark:text-zinc-400 break-all">
+          <p className="bg-zinc-100 dark:bg-black p-4 rounded-lg mb-6 text-meta text-muted break-all">
             錯誤編號：{error.digest}
           </p>
         )}
