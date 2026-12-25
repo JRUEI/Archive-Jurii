@@ -40,7 +40,10 @@
 - `id` 是 YouTube 影片代碼。`url` 長片寫 `https://www.youtube.com/watch?v=<id>`，Shorts 寫 `https://www.youtube.com/shorts/<id>` 並加 `"short": true`。
 - `type`、`sub`：照 `songs-videos-categories.json` 的 id。
 - `seconds` 是片長（秒），`date` 用日本時間。
-- 有對應歌曲填 `songSlug`；單一成員的 Shorts 填 `member`；Shorts 的版本名（例如 `Light Lip`）填 `version`，卡片標題會用它。
+- 有對應歌曲填 `songSlug`；單一成員的 Shorts 填 `member`；Shorts 的版本名（例如 `Light Lip`）填 `version`，沒有對應歌曲時卡片標題會用它。
+- 卡片標題不用另外寫：有 `songSlug` 就顯示歌名，分類和日期寫在下面；現場演出、沒有對應歌曲、同一首歌同一分類有好幾支（前編、後編）的，才用整理過的原標題。
+- 每一類最新的那支會自動放大，新影片加進來不用排版。
+- 成員頁、篩選視窗和專訪總整的成員照片，用的是最新一組 12 人到齊的「歌唱衣裝 半身」Shorts（`costume-half`，要填 `songSlug` 和 `member`）。新的一組到齊就會自己換上。
 - 標題或說明欄有寫到珠里依，填 `"jurii": "title"` 或 `"description"`。
 
 ## 新的分類
