@@ -32,6 +32,7 @@ interface RawVideo {
   id: string;
   title: string;
   date: string;
+  seconds: number;
   short?: boolean;
 }
 
@@ -150,11 +151,11 @@ function buildTimeline(song: Song, intro: RawIntro, library: Library): TimelineE
 
   const mv = song.video && !song.video.live ? song.video.id : undefined;
   const mvDate = mv && videos.get(mv)?.date;
-  if (mvDate) add(mvDate, { label: 'MV', text: 'MV 公開', image: { id: mv, frame: 2 }, play: mv });
+  if (mvDate) add(mvDate, { label: 'MV', text: 'MV 公開', image: { id: mv, still: 2 }, play: mv, sec: videos.get(mv)?.seconds });
 
   for (const { date, kind, text, url, video } of intro.events) {
     const portrait = video ? Boolean(videos.get(video)?.short) : undefined;
-    add(date, { label: EVENT_LABEL[kind], text, url, image: video ? { id: video, frame: portrait ? 2 : undefined, portrait } : undefined, play: video });
+    add(date, { label: EVENT_LABEL[kind], text, url, image: video ? { id: video, still: portrait ? 2 : undefined, portrait } : undefined, play: video, sec: videos.get(video ?? '')?.seconds });
   }
 
   const first = extras.get(song.slug)?.firstRelease;
@@ -167,12 +168,12 @@ function buildTimeline(song: Song, intro: RawIntro, library: Library): TimelineE
     add(release.date, {
       label: '發行',
       text: isCover ? `${releaseName(release)}發行` : first ? `收進${releaseName(release)}` : `${releaseName(release)}發行，排在第 ${song.track} 首`,
-      image: cover?.video && { id: cover.video.id, frame: isCover ? 1 : undefined },
+      image: cover?.video && { id: cover.video.id, still: isCover ? 1 : undefined },
     });
   }
   // 只知道月份的排在那個月最後面
   const order = (sort: string) => (sort.length < 10 ? `${sort}~` : sort);
-  return entries.sort((a, b) => order(a.sort).localeCompare(order(b.sort))).map(({ date, label, text, url, image, play }) => ({ date, label, text, url, image, play }));
+  return entries.sort((a, b) => order(a.sort).localeCompare(order(b.sort))).map(({ date, label, text, url, image, play, sec }) => ({ date, label, text, url, image, play, sec }));
 }
 
 export function getSongSlugs() {
@@ -234,9 +235,7 @@ export function getSongPage(slug: string): SongPageData | null {
     episodeDates: talks.length ? episodeDates : [],
     release,
     setlists,
-    articles: getArticles()
-      .filter((article) => article.slug && intro.articles.includes(article.slug))
-      .map(({ slug, media, date, headline, title, angle, summary }) => ({ slug: slug!, media, date, title: headline || title, text: angle || summary })),
+    articles: getArticles().filter((article) => article.slug && intro.articles.includes(article.slug)),
     videos: playable.map((id): SongVideo => {
       const video = videos.get(id);
       return { id, title: id === song.video?.id && !song.video.live ? `${song.title} MV` : video?.title ?? song.title, meta: formatDate(video?.date ?? dateOf(song)), portrait: video?.short };

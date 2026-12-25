@@ -1,4 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 
 /* 各頁共用的版面零件，跟首頁同一套外觀。內容寬一律 1104 */
 
@@ -52,6 +54,20 @@ export function tabClass(on: boolean) {
 
 /** 金色文字連結：回上一頁、原文、看全部 */
 export const GOLD_LINK = `inline-flex min-h-11 items-center gap-1.5 text-meta font-bold whitespace-nowrap transition-colors hover:text-foreground dark:hover:text-foreground ${TAG}`;
+
+/** 內頁最上面，回到所屬那一區 */
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className={`-mt-3 mb-1 md:mb-2 ${GOLD_LINK}`}>
+      <ArrowLeft size={16} aria-hidden="true" className="shrink-0" />
+      {children}
+    </Link>
+  );
+}
+
+/** 上一張、下一張的圓鈕 */
+export const ROUND_BUTTON =
+  'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-zinc-200 transition-colors hover:border-brand-yellow disabled:cursor-default disabled:opacity-40 disabled:hover:border-zinc-200 dark:border-zinc-800 dark:hover:border-brand-yellow dark:disabled:hover:border-zinc-800';
 
 /** 切換用的膠囊鈕：點擊範圍 44，看得見的底色由 before 畫，上下各縮 4px */
 export function chipClass(on: boolean) {

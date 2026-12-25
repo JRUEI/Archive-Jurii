@@ -2,14 +2,11 @@
 
 import Link from 'next/link';
 import { ArrowUpRight, ChevronDown, ChevronRight } from 'lucide-react';
-import { formatDate, ROLE_LABEL, type Song } from '@/lib/songs-types';
+import { formatDate, ROLE_LABEL, UNVERIFIED, type Song } from '@/lib/songs-types';
 import { setQuery } from '@/lib/use-query';
 import { GOLD_LINK, MUTED, TAG, TILE } from './PageParts';
 import { PlayLink } from './VideoPlayer';
 import VideoThumb from './VideoThumb';
-
-/** center 官方沒寫的歌 */
-export const UNVERIFIED = '待查';
 
 export function centerText(song: Song) {
   if (song.lineup === 'solo') return `${song.members?.[0]} 個人曲`;
@@ -60,12 +57,11 @@ function SongDetails({ song, id }: { song: Song; id: string }) {
 /** 歌名連到單曲頁。before 把點擊範圍撐到 44 高，不另外佔一行 */
 export function SongLink({ song }: { song: Pick<Song, 'slug' | 'title'> }) {
   return (
-    <Link href={`/songs/${song.slug}`} prefetch={false} className="relative transition-colors before:absolute before:-inset-x-1 before:-inset-y-2 hover:text-brand-ochre dark:hover:text-brand-yellow">
+    <Link href={`/songs/${song.slug}`} prefetch={false} className="relative transition-colors before:absolute before:-inset-x-1 before:-inset-y-3 hover:text-brand-ochre dark:hover:text-brand-yellow">
       {song.title}
-      {/* 箭頭黏著最後一個字，不會自己掉到下一行 */}
-      <span className="whitespace-nowrap">
-        {'\u2060'}
-        <ChevronRight size="1em" strokeWidth={2.5} aria-hidden="true" className={`ml-0.5 inline-block align-[-0.125em] ${TAG}`} />
+      {/* 箭頭不佔寬度：歌名剛好排滿一行時，才不會多擠出一行 */}
+      <span aria-hidden="true" className={`inline-block w-0 whitespace-nowrap ${TAG}`}>
+        <ChevronRight size="1em" strokeWidth={2.5} className="inline-block max-w-none align-[-0.125em]" />
       </span>
     </Link>
   );

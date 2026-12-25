@@ -7,7 +7,7 @@ import { clock, timeToSeconds } from '@/lib/format';
 import ReactMarkdown from 'react-markdown';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTheme } from 'next-themes';
-import { MUTED, OUTLINE_BUTTON, ROW_LINK, SideHeading, SOLID_BUTTON, TAG, TAG_ON_TINT } from './PageParts';
+import { MUTED, OUTLINE_BUTTON, ROUND_BUTTON, ROW_LINK, SideHeading, SOLID_BUTTON, TAG, TAG_ON_TINT } from './PageParts';
 
 interface PaginatedCard {
   tag: string;
@@ -429,9 +429,6 @@ function cardLabel(card: RenderableCard): [tag: string, name: string] {
   if (card.type === 'ending') return ['封底', '結尾'];
   return [card.tag ?? '', card.displayTitle ?? ''];
 }
-
-const ROUND_BUTTON =
-  'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-zinc-200 transition-colors hover:border-brand-yellow disabled:cursor-default disabled:opacity-40 disabled:hover:border-zinc-200 dark:border-zinc-800 dark:hover:border-brand-yellow dark:disabled:hover:border-zinc-800';
 
 export default function CardMode({ episode, canPlay, onSeekSection }: { episode: EpisodeData; canPlay: boolean; onSeekSection?: (sec: number) => void }) {
   const [currentIndex, setCurrentIndex] = useState(0);

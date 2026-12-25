@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import type { Article, ArticleDossier, DossierMatrix } from '@/lib/articles-types';
 import { isJuriiFeatured } from '@/lib/articles-types';
-import { ArticleListCard, BackToArticles, WorkCover } from './ArticleParts';
-import { BrowsePage, CARD, GOLD_LINK, MUTED, PageTop, PROSE, RULE, SectionHeading, TAG, Words } from './PageParts';
+import { ArticleListCard, WorkCover } from './ArticleParts';
+import { BackLink, BrowsePage, CARD, GOLD_LINK, MUTED, PageTop, PROSE, RULE, SectionHeading, TAG, Words } from './PageParts';
 import PageToc, { TOC_LAYOUT, TOC_TARGET } from './PageToc';
 import { Portrait } from './VideoThumb';
 
@@ -58,7 +58,7 @@ export default function DossierViewer({ dossier, articleBySlug, relatedArticles,
 
   return (
     <BrowsePage>
-      <BackToArticles />
+      <BackLink href="/articles">報導・訪談</BackLink>
       <PageTop image={<WorkCover id={dossier.coverId} work={dossier.work} frame="size-full" />}>
         <p className={`flex flex-wrap gap-x-3 text-meta ${MUTED}`}>
           <span className="font-mono tracking-tight tabular-nums">{dossier.period}</span>

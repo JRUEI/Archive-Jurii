@@ -1,20 +1,11 @@
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { Article, ArticleDossier } from '@/lib/articles-types';
 import { formatArticleDate } from '@/lib/articles-types';
 import { CARD, CARD_LINK, GOLD_LINK, MUTED, PROSE, RULE, SOLID_BUTTON, TILE, Words } from './PageParts';
 import VideoThumb from './VideoThumb';
 
 /* 報導三頁（列表、專訪、專訪總整）共用的零件 */
-
-export function BackToArticles() {
-  return (
-    <Link href="/articles" className={`-mt-3 mb-1 md:mb-2 ${GOLD_LINK}`}>
-      <ArrowLeft size={16} aria-hidden="true" className="shrink-0" />
-      報導・訪談
-    </Link>
-  );
-}
 
 export const archiveUrl = (article: Article) => `https://web.archive.org/web/${article.url}`;
 

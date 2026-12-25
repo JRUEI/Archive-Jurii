@@ -9,7 +9,7 @@ import type { SongTalk } from '@/lib/song-pages-types';
 import { setQuery } from '@/lib/use-query';
 import EpisodeThumb from './EpisodeThumb';
 import { Chip, ChipRow } from './MediaPage';
-import { MUTED, PROSE, RULE, SOLID_BUTTON, TAG, TEXT_BUTTON } from './PageParts';
+import { CARD, CARD_LINK, GOLD_LINK, MUTED, PROSE, ROUND_BUTTON, ROW_LINK, RULE, SOLID_BUTTON, TAG } from './PageParts';
 
 const ABOUT: Record<SongTalk['about'], string> = {
   song: '歌本身',
@@ -22,7 +22,6 @@ const ABOUT: Record<SongTalk['about'], string> = {
 /** 段落多到這個數字，改用時間軸挑著看 */
 const MANY = 6;
 
-const CARD = `rounded-2xl border bg-white dark:bg-zinc-900 ${RULE}`;
 /** 直接到那一集的那一段，跟首頁的話題同一種連結 */
 const talkHref = (talk: SongTalk) => `/episodes/${talk.episode}#section-${talk.section}`;
 const talkTime = (talk: SongTalk) => formatSeconds(timeToSeconds(talk.at));
@@ -41,7 +40,7 @@ function TalkDate({ talk, className = '' }: { talk: SongTalk; className?: string
 function TalkCard({ talk, narrow }: { talk: SongTalk; narrow: boolean }) {
   const [hasImage, setHasImage] = useState(false);
   return (
-    <li className={`relative grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-3 p-4 transition-colors hover:border-brand-yellow/55 md:p-5 dark:hover:border-brand-yellow/55 ${narrow ? '' : 'md:grid-cols-[12.5rem_minmax(0,1fr)] md:gap-x-5'} ${CARD}`}>
+    <li className={`grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-3 p-4 md:p-5 ${narrow ? '' : 'md:grid-cols-[12.5rem_minmax(0,1fr)] md:gap-x-5'} ${CARD_LINK}`}>
       <EpisodeThumb episode={talk} shown={hasImage} onShown={setHasImage} className={`aspect-video rounded-[10px] ${narrow ? '' : 'md:row-span-2'}`} />
       <div className={`min-w-0 ${narrow ? '' : 'md:self-end'}`}>
         <p className="flex flex-wrap items-baseline gap-x-2.5 text-meta">
@@ -168,15 +167,14 @@ function TalkChart({ talks, episodeDates, about, current, onPick }: { talks: Son
 
 function TalkReader({ talk, position, total, onStep }: { talk: SongTalk; position: number; total: number; onStep: (step: number) => void }) {
   const [hasImage, setHasImage] = useState(false);
-  const step = `${TEXT_BUTTON} min-w-11 bg-zinc-100 disabled:cursor-default disabled:opacity-40 dark:bg-zinc-800`;
   return (
     <div className={`mt-3 grid gap-x-7 border-t pt-4 md:grid-cols-[17.5rem_minmax(0,1fr)] md:pt-6 ${RULE}`}>
       {/* 換一集時圖整張重來，前一集的才不會留著 */}
-      <EpisodeThumb key={talk.episode} episode={talk} shown={hasImage} onShown={setHasImage} className="aspect-video rounded-[10px] max-md:hidden" />
+      <EpisodeThumb key={talk.episode} episode={talk} large shown={hasImage} onShown={setHasImage} className="aspect-video rounded-[10px] max-md:hidden" />
       <div className="flex min-w-0 flex-col">
         <div aria-live="polite">
           <p className="flex flex-wrap items-baseline gap-x-3 text-meta">
-            <TalkDate talk={talk} className={`text-item font-bold md:text-section ${hasImage ? '' : 'md:hidden'}`} />
+            <TalkDate talk={talk} className={`text-item md:text-section ${hasImage ? '' : 'md:hidden'}`} />
             <span className={`${MUTED} ${hasImage ? '' : 'md:hidden'}`}>週{weekdayOf(talk.date)}</span>
             <span className={TAG}>{ABOUT[talk.about]}</span>
           </p>
@@ -191,10 +189,10 @@ function TalkReader({ talk, position, total, onStep }: { talk: SongTalk; positio
             <span className={`text-meta tabular-nums ${MUTED}`}>
               {position + 1}／{total}
             </span>
-            <button type="button" aria-label="上一段" disabled={position === 0} onClick={() => onStep(-1)} className={step}>
+            <button type="button" aria-label="上一段" disabled={position === 0} onClick={() => onStep(-1)} className={ROUND_BUTTON}>
               <ArrowLeft size={18} aria-hidden="true" />
             </button>
-            <button type="button" aria-label="下一段" disabled={position === total - 1} onClick={() => onStep(1)} className={step}>
+            <button type="button" aria-label="下一段" disabled={position === total - 1} onClick={() => onStep(1)} className={ROUND_BUTTON}>
               <ArrowRight size={18} aria-hidden="true" />
             </button>
           </div>
@@ -232,15 +230,15 @@ function TalkExplorer({ talks, episodeDates, params }: { talks: SongTalk[]; epis
       </div>
       <TalkReader talk={talks[current]} position={position} total={visible.length} onStep={(step) => pick(visible[position + step])} />
       <div className={`mt-4 border-t pt-2 -mb-2 md:-mb-3 ${RULE}`}>
-        <button type="button" aria-expanded={open} aria-controls={open ? 'all-talks' : undefined} onClick={() => setQuery({ all: open ? undefined : '1' }, 'replace')} className={`${TEXT_BUTTON} -ml-3`}>
+        <button type="button" aria-expanded={open} aria-controls={open ? 'all-talks' : undefined} onClick={() => setQuery({ all: open ? undefined : '1' }, 'replace')} className={`${GOLD_LINK} cursor-pointer`}>
           {open ? '收起全部' : `列出全部 ${talks.length} 段`}
           <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
         {open && (
-          <ol id="all-talks" className="pb-3 md:columns-2 md:gap-x-10">
+          <ol id="all-talks" className="-mx-1.5 pb-3 md:columns-2 md:gap-x-10">
             {talks.map((talk) => (
               <li key={`${talk.episode} ${talk.at}`} className="break-inside-avoid">
-                <Link href={talkHref(talk)} prefetch={false} className="-mx-1.5 flex min-h-11 items-baseline gap-2.5 rounded-md px-1.5 py-2 text-meta text-zinc-700 transition-colors hover:bg-brand-yellow/12 hover:text-foreground dark:text-zinc-300">
+                <Link href={talkHref(talk)} prefetch={false} className={`${ROW_LINK} min-h-11 py-2`}>
                   <TalkDate talk={talk} className="shrink-0 font-bold" />
                   <span className={`min-w-[4.1em] shrink-0 text-right font-mono tracking-tight tabular-nums max-md:hidden ${MUTED}`}>{talkTime(talk)}</span>
                   <span className="min-w-0">{talk.title}</span>

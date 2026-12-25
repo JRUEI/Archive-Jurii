@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import Link from 'next/link';
 import type { CenterRow, HistorySong } from '@/lib/song-pages-types';
-import { MUTED, RULE, SOLID_BUTTON } from './PageParts';
-import SongPicture from './SongPicture';
+import { CARD, MUTED, RULE, SOLID_BUTTON } from './PageParts';
 import { SHADE } from './SongTile';
+import VideoThumb from './VideoThumb';
 
 /** 縮圖跟浮層之間的距離、浮層離畫面邊緣的距離 */
 const GAP = 14;
@@ -55,9 +55,9 @@ function Preview({ song, name, isFirst, anchor, board }: { song: HistorySong; na
   return (
     <div
       ref={ref}
-      className={`absolute z-20 w-[min(21.25rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border bg-white shadow-2xl transition-[opacity,scale] duration-150 motion-reduce:transition-none dark:bg-zinc-900 starting:scale-75 starting:opacity-0 [@media(max-height:31rem)]:grid [@media(max-height:31rem)]:w-[min(34rem,calc(100vw-1.5rem))] [@media(max-height:31rem)]:grid-cols-2 [@media(min-width:40rem)_and_(max-height:54rem)]:grid [@media(min-width:40rem)_and_(max-height:54rem)]:w-[34rem] [@media(min-width:40rem)_and_(max-height:54rem)]:grid-cols-2 ${RULE}`}
+      className={`absolute z-20 w-[min(21.25rem,calc(100vw-1.5rem))] overflow-hidden shadow-2xl transition-[opacity,scale] duration-150 motion-reduce:transition-none starting:scale-75 starting:opacity-0 [@media(max-height:31rem)]:grid [@media(max-height:31rem)]:w-[min(34rem,calc(100vw-1.5rem))] [@media(max-height:31rem)]:grid-cols-2 [@media(min-width:40rem)_and_(max-height:54rem)]:grid [@media(min-width:40rem)_and_(max-height:54rem)]:w-[34rem] [@media(min-width:40rem)_and_(max-height:54rem)]:grid-cols-2 ${CARD}`}
     >
-      <div className="relative aspect-video min-h-full w-full overflow-hidden bg-zinc-200 dark:bg-zinc-800">{song.video && <SongPicture id={song.video} size="card" eager />}</div>
+      <VideoThumb id={song.video} shape="cover" eager frame="aspect-video min-h-full w-full" />
       <div className="px-4 pt-3 pb-4">
         <p className="text-item">{song.title}</p>
         {plain.map((line, index) => (
@@ -131,11 +131,11 @@ function Thumb({ row, index, control: { opened, board, onOpen, onClose }, classN
           event.preventDefault();
           open(0);
         }}
-        className={`relative block aspect-square w-full overflow-hidden rounded-[10px] bg-zinc-200 dark:bg-zinc-800 ${anchor ? 'outline-3 outline-offset-1 outline-brand-yellow' : ''}`}
+        className={`relative block aspect-square w-full overflow-hidden rounded-[10px] ${anchor ? 'outline-3 outline-offset-1 outline-brand-yellow' : ''}`}
       >
-        {song.video && <SongPicture id={song.video} size="tiny" />}
+        <VideoThumb id={song.video} shape="tiny" frame="size-full" />
         {badge && (
-          <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 text-center text-note font-bold ${badge === '第一次' ? 'bg-brand-brown text-brand-cream dark:bg-brand-tan dark:text-brand-ink' : 'bg-black/80 text-white'}`}>
+          <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 text-center text-note font-bold ${badge === '第一次' ? 'bg-brand-tan text-brand-ink' : 'bg-black/80 text-white'}`}>
             {badge}
           </span>
         )}
@@ -166,7 +166,7 @@ function Caption({ row }: { row: CenterRow }) {
 function Row({ row, wide, control }: { row: CenterRow; wide?: boolean; control: PreviewControl }) {
   const count = row.songs.length;
   return (
-    <li className={`grid grid-cols-[3.75rem_minmax(0,1fr)] items-center gap-x-3 py-3 lg:grid-cols-[6.5rem_minmax(0,1fr)] lg:gap-x-4 ${row.isHost ? `-mx-2.5 px-2.5 rounded-2xl bg-brand-yellow/8` : `border-t ${RULE}`}`}>
+    <li className={`grid grid-cols-[3.75rem_minmax(0,1fr)] items-center gap-x-3 py-3 lg:grid-cols-[6.5rem_minmax(0,1fr)] lg:gap-x-4 ${row.isHost ? `-mx-2.5 px-2.5 rounded-[10px] bg-brand-yellow/14` : `border-t ${RULE}`}`}>
       <div className={count > 5 ? 'max-md:self-start' : ''}>
         <b className="block text-body">{row.name}</b>
         {count > 0 && (
@@ -244,16 +244,17 @@ export default function CenterBoard({ centers, shared, unverified }: { centers: 
   const latest = host?.songs.at(-1);
 
   return (
-    <section ref={setBoard} aria-labelledby="centers" className="relative mt-8 md:mt-(--space-500) [&_a]:scroll-mt-36">
+    <section ref={setBoard} aria-labelledby="centers" className="relative mt-5 md:mt-7 [&_a]:scroll-mt-36">
       <h2 id="centers" className="mb-3 text-section">誰當過 center</h2>
-      <div className="grid gap-x-10 lg:grid-cols-2 lg:items-start">
+      {/* grid-cols-1 讓欄寬可以縮到容器寬；不寫的話 Safari 會被大圖撐寬 */}
+      <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-2 lg:items-start">
         {host && latest && (
           <Link
             href={`/songs/${latest.slug}`}
             prefetch={false}
-            className={`relative mb-5 block aspect-video overflow-hidden rounded-2xl bg-zinc-200 outline-3 outline-brand-yellow lg:order-3 lg:my-4 lg:aspect-auto lg:min-h-96 lg:self-stretch dark:bg-zinc-800 ${SHADE}`}
+            className="relative mb-5 block aspect-video rounded-[10px] outline-3 outline-brand-yellow lg:order-3 lg:my-4 lg:aspect-auto lg:min-h-96 lg:self-stretch"
           >
-            {latest.video && <SongPicture id={latest.video} size="big" eager />}
+            <VideoThumb id={latest.video} shape="cover" eager frame={`size-full rounded-[10px] ${SHADE}`} />
             <span className="absolute inset-x-0 bottom-0 z-10 block p-4 text-white md:p-6">
               <span className="flex items-baseline gap-x-3">
                 <b className="text-title">{host.name}</b>

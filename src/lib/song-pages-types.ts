@@ -1,3 +1,4 @@
+import type { Article } from '@/lib/articles-types';
 import type { Release, Song } from '@/lib/songs-types';
 
 /** 歷程頁與單曲頁共用的資料型別。伺服器和瀏覽器都會用到，不要在這裡讀檔 */
@@ -47,10 +48,12 @@ export interface TimelineEntry {
   text: string;
   /** 官方來源 */
   url?: string;
-  /** frame：1 是影片前段的畫面、2 是中段，沒寫就用封面 */
-  image?: { id: string; frame?: 1 | 2; portrait?: boolean };
+  /** still：1 是影片前段的畫面、2 是中段，沒寫就用封面 */
+  image?: { id: string; still?: 1 | 2; portrait?: boolean };
   /** 點了播放哪一支 */
   play?: string;
+  /** 那支影片幾秒 */
+  sec?: number;
 }
 
 export interface SongTalk {
@@ -100,7 +103,7 @@ export interface SongPageData {
   episodeDates: string[];
   release?: Release;
   setlists: SongSetlist[];
-  articles: { slug: string; media: string; date: string; title: string; text: string }[];
+  articles: Article[];
   videos: SongVideo[];
   newer?: HistorySong;
   older?: HistorySong;
