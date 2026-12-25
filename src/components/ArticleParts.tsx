@@ -1,98 +1,121 @@
-import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { Article, ArticleDossier } from '@/lib/articles-types';
 import { formatArticleDate } from '@/lib/articles-types';
-import { MUTED, PROSE, RULE, SOLID_BUTTON, TEXT_BUTTON, TINT } from './PageParts';
+import { CARD, CARD_LINK, GOLD_LINK, MUTED, PROSE, RULE, SOLID_BUTTON, TILE, Words } from './PageParts';
+import VideoThumb from './VideoThumb';
 
-/* 報導三頁（列表、專訪、跨篇總整）共用的零件 */
+/* 報導三頁（列表、專訪、專訪總整）共用的零件 */
 
 export function BackToArticles() {
   return (
-    <Link href="/articles" className={`${TEXT_BUTTON} -mt-3 -ml-3 mb-1`}>
+    <Link href="/articles" className={`-mt-3 mb-1 md:mb-2 ${GOLD_LINK}`}>
       <ArrowLeft size={16} aria-hidden="true" className="shrink-0" />
       報導・訪談
     </Link>
   );
 }
 
-/** 原文與存檔。原文下架時還有存檔可看，所以兩個都放 */
-export function SourceLinks({ article, className = '' }: { article: Article; className?: string }) {
-  return (
-    <div className={`flex items-start ${className}`}>
-      <a href={article.url} target="_blank" rel="noopener noreferrer" aria-label={`${article.media} 原文`} className={TEXT_BUTTON}>
-        原文
-        <ArrowUpRight size={16} aria-hidden="true" className="shrink-0" />
-      </a>
-      <a href={`https://web.archive.org/web/${article.url}`} target="_blank" rel="noopener noreferrer" aria-label={`${article.media} 的 Wayback 存檔`} className={TEXT_BUTTON}>
-        存檔
-      </a>
-    </div>
-  );
+export const archiveUrl = (article: Article) => `https://web.archive.org/web/${article.url}`;
+
+/** 作品的 MV 當封面；對不到 MV 就寫作品名稱 */
+export function WorkCover({ id, work, frame }: { id?: string; work?: string; frame: string }) {
+  if (id) return <VideoThumb id={id} shape="lead" eager frame={frame} />;
+  return <span className={`flex items-center justify-center p-4 text-center text-item break-keep ${TILE} ${frame}`}>{work}</span>;
 }
 
-/** 標題：本站有整理稿就連過去，沒有就是純文字 */
-function ArticleTitle({ article }: { article: Article }) {
-  const text = article.headline || article.title;
-  if (!article.slug) return text;
-  return (
-    <Link href={`/articles/${article.slug}`} className="hover:text-brand-ochre dark:hover:text-brand-yellow">
-      {text}
-    </Link>
-  );
-}
-
-/** 一篇一列：左邊媒體與日期，中間標題與切角，右邊原文連結。lite 給珠里依沒受訪的，以及跨篇總整底下的收錄清單 */
+/** 一篇一列：左邊媒體與日期，中間標題與切角，右邊原文連結。lite 給珠里依沒受訪的，以及總整底下的收錄清單 */
 export function ArticleRow({ article, lite = false }: { article: Article; lite?: boolean }) {
-  const tags = article.tags ?? [];
+  const { slug, tags = [] } = article;
   const Title = lite ? 'h4' : 'h3';
+  const title = <Words parts={article.titleParts} />;
+  // 「全團最完整｜涵蓋主打…」只留後半，前半是整理時分類用的
+  const angle = article.angle?.split('｜').at(-1);
   return (
     <article
-      className={`grid grid-cols-1 gap-x-8 gap-y-1 border-b md:grid-cols-[11rem_minmax(0,1fr)_auto] md:gap-y-2 ${RULE} ${lite ? 'py-4 md:py-3' : 'py-5 md:py-6'}`}
+      className={`grid grid-cols-[104px_minmax(0,1fr)] gap-x-3 md:grid-cols-[150px_minmax(0,1fr)_auto] md:items-center md:gap-x-5 ${
+        lite ? `relative border-b py-3.5 last:border-b-0 ${RULE}` : `mt-2 p-3.5 md:px-5 md:py-4.5 ${slug ? CARD_LINK : CARD}`
+      }`}
     >
-      <div className="flex items-baseline gap-3 md:block">
-        <div className="text-body leading-7 font-bold">{article.media}</div>
-        <time dateTime={article.date} className={`font-mono text-meta tabular-nums ${MUTED}`}>
+      <div className={`flex min-h-19 flex-col items-center justify-center self-start rounded-[10px] px-1 py-2 text-center md:self-center md:px-2.5 ${lite ? '' : 'md:min-h-21'} ${TILE}`}>
+        <b className="text-meta break-keep md:text-body">{article.media}</b>
+        <time dateTime={article.date} className={`font-mono text-meta tracking-tight tabular-nums ${MUTED}`}>
           {formatArticleDate(article.date)}
         </time>
       </div>
       <div className="min-w-0">
-        <Title className={lite ? 'text-body leading-7 font-medium' : 'text-item'}>
-          <ArticleTitle article={article} />
+        <Title className={lite ? 'text-body font-bold' : 'text-item'}>
+          {slug ? (
+            // 連結鋪滿整列，原文和存檔疊在上面
+            <Link
+              href={`/articles/${slug}`}
+              className={`transition-colors after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-brand-ochre ${lite ? 'hover:text-brand-ochre dark:hover:text-brand-yellow' : ''}`}
+            >
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
         </Title>
-        {article.angle && <p className={lite ? `text-meta ${MUTED}` : `mt-1 ${PROSE}`}>{article.angle}</p>}
+        {angle && <p className={`mt-0.5 text-zinc-700 dark:text-zinc-300 ${lite ? 'text-meta' : 'text-body'}`}>{angle}</p>}
         {!lite && tags.length > 0 && (
-          <p className={`mt-2 text-meta ${MUTED}`}>
+          <p className={`mt-1 text-meta ${MUTED}`}>
             {tags.map((tag, index) => (
               // 分隔點跟著前面的詞走，折行時才不會跑到行首
               <span key={tag} className="inline-block">
                 {tag}
-                {index < tags.length - 1 && <span aria-hidden="true" className="mx-2.5">·</span>}
+                {index < tags.length - 1 && '・'}
               </span>
             ))}
           </p>
         )}
-        {!lite && tags.length === 0 && article.summary && <p className={`mt-2 max-w-[40em] ${PROSE}`}>{article.summary}</p>}
-        {!lite && article.headline && <p className={`mt-2 text-meta ${MUTED}`}>{article.title}</p>}
+        {!lite && !angle && article.summary && <p className={`mt-1 ${PROSE}`}>{article.summary}</p>}
       </div>
-      <SourceLinks article={article} className="-ml-3 -mb-2 md:mb-0 md:ml-0 md:-mt-2 md:-mr-3" />
+      {/* 原文下架時還有存檔可看，所以兩個都放 */}
+      <div className="relative z-[1] col-start-2 -mb-2 flex w-fit gap-6 md:col-start-3 md:mb-0 md:flex-col md:gap-0">
+        <a href={article.url} target="_blank" rel="noopener noreferrer" aria-label={`${article.media} 原文`} className={GOLD_LINK}>
+          原文
+          <ArrowUpRight size={14} aria-hidden="true" className="shrink-0" />
+        </a>
+        <a href={archiveUrl(article)} target="_blank" rel="noopener noreferrer" aria-label={`${article.media} 的 Wayback 存檔`} className={GOLD_LINK}>
+          存檔
+        </a>
+      </div>
     </article>
   );
 }
 
-/** 跨篇總整的入口，整頁唯一的底色塊。children 放主題捷徑 */
-export function DossierCallout({ dossier, note, children }: { dossier: ArticleDossier; note: string; children?: ReactNode }) {
+/** 沒有大圖的清單，一張卡片裝好幾篇 */
+export function ArticleListCard({ articles }: { articles: Article[] }) {
   return (
-    <div className={`grid grid-cols-1 items-center gap-x-10 gap-y-4 p-5 md:grid-cols-[minmax(0,1fr)_auto] md:p-6 ${TINT}`}>
+    <div className={`px-3.5 py-0.5 md:px-5 md:py-1 ${CARD}`}>
+      {articles.map((article) => (
+        <ArticleRow key={article.url} article={article} lite />
+      ))}
+    </div>
+  );
+}
+
+export function DossierButton({ slug, className = '' }: { slug: string; className?: string }) {
+  return (
+    <Link href={`/articles/topics/${slug}`} className={`${SOLID_BUTTON} ${className}`}>
+      看專訪總整
+      <ArrowRight size={16} aria-hidden="true" className="shrink-0" />
+    </Link>
+  );
+}
+
+/** 專訪讀完，接到同作品的總整 */
+export function DossierCallout({ dossier }: { dossier: ArticleDossier }) {
+  return (
+    <div className={`grid grid-cols-1 items-center gap-x-10 gap-y-4 p-4 md:grid-cols-[minmax(0,1fr)_auto] md:px-7 md:py-5 ${CARD}`}>
       <div className="min-w-0">
-        <h3 className="text-item">{dossier.title}</h3>
-        <p className={`mt-1 max-w-[40em] ${PROSE}`}>{note}</p>
-        {children}
+        <h2 className="text-item">
+          <Words parts={dossier.titleParts} />
+        </h2>
+        <p className="mt-1 text-body text-zinc-700 dark:text-zinc-300">各家媒體的說法，依主題放在一起看。</p>
       </div>
-      <Link href={`/articles/topics/${dossier.slug}`} className={SOLID_BUTTON}>
-        看跨篇總整
-        <ArrowRight size={16} aria-hidden="true" className="shrink-0" />
-      </Link>
+      <DossierButton slug={dossier.slug} />
     </div>
   );
 }

@@ -3,6 +3,8 @@ import 'server-only';
 import fs from 'fs';
 import path from 'path';
 import { getMembersData } from '@/lib/members';
+import { getPortraits, getSongs } from '@/lib/songs';
+import { breakable } from '@/lib/topics';
 import type {
   Article,
   ArticleDossier,
@@ -34,8 +36,20 @@ const dossiersDir = path.join(process.cwd(), 'content', 'dossiers');
 const MENTION_ITEM_RE = /^\*\*其他成員提到她\*\*[：:]?\s*(.*)$/;
 const KV_ITEM_RE = /^\*\*(.+?)\*\*([（(][^）)]+[）)])?[：:]\s*(.+)$/;
 
+/** 作品的封面：從「6th 單曲《歌名》」取出歌名，用那首歌（或那張發行主打歌）的 MV。對不到就沒有封面 */
+function coverOf(work?: string): string | undefined {
+  const title = work?.match(/《(.+?)》/)?.[1];
+  if (!title) return undefined;
+  const { songs, releases } = getSongs();
+  const release = releases.find((item) => item.title === title)?.slug;
+  const song =
+    songs.find((item) => item.title === title) ??
+    songs.find((item) => release && item.release === release && (item.role === 'title' || item.role === 'lead'));
+  return song?.video?.id;
+}
+
 export function getArticles(): Article[] {
-  const articles: Article[] = JSON.parse(fs.readFileSync(articlesPath, 'utf8'));
+  const articles: Omit<Article, 'titleParts' | 'coverId'>[] = JSON.parse(fs.readFileSync(articlesPath, 'utf8'));
   for (const a of articles) {
     if (!a.date || !a.media || !a.title || !a.url) {
       throw new Error(`content/articles.json 有一筆缺欄位：${JSON.stringify(a)}`);
@@ -44,7 +58,9 @@ export function getArticles(): Article[] {
       throw new Error(`content/articles.json 的 slug「${a.slug}」找不到 content/articles/${a.slug}.md`);
     }
   }
-  return articles.sort((a, b) => b.date.localeCompare(a.date));
+  return articles
+    .map((article) => ({ ...article, titleParts: breakable(article.headline || article.title), coverId: coverOf(article.work) }))
+    .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export function getDossiers(): ArticleDossier[] {
@@ -53,16 +69,22 @@ export function getDossiers(): ArticleDossier[] {
     .readdirSync(dossiersDir)
     .filter((f) => f.endsWith('.json'))
     .sort();
-  return files.map((file) => {
-    const raw = fs.readFileSync(path.join(dossiersDir, file), 'utf8');
-    return JSON.parse(raw) as ArticleDossier;
-  });
+  return files.flatMap((file) => getDossier(file.replace(/\.json$/, '')) ?? []);
 }
 
 export function getDossier(slug: string): ArticleDossier | null {
   const fullPath = path.join(dossiersDir, `${slug}.json`);
   if (!fs.existsSync(fullPath)) return null;
-  return JSON.parse(fs.readFileSync(fullPath, 'utf8')) as ArticleDossier;
+  const dossier = JSON.parse(fs.readFileSync(fullPath, 'utf8')) as ArticleDossier;
+  return {
+    ...dossier,
+    titleParts: breakable(dossier.title),
+    coverId: coverOf(dossier.work),
+    topics: dossier.topics.map((topic) => ({
+      ...topic,
+      cards: topic.cards.map((card) => ({ ...card, titleParts: breakable(card.title) })),
+    })),
+  };
 }
 
 export function getArticleGroups(): ArticleGroup[] {
@@ -247,5 +269,5 @@ export function getDossierWithSources(slug: string) {
   const relatedArticles = articles.filter((a) => a.workSlug === slug);
   const hostName = getMembersData().members.find((m) => m.isHost)?.name || '逢田珠里依';
 
-  return { dossier, articleBySlug, relatedArticles, hostName };
+  return { dossier, articleBySlug, relatedArticles, hostName, portraits: getPortraits() };
 }

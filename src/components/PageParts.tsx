@@ -11,9 +11,6 @@ export function BrowsePage({ children }: { children: ReactNode }) {
   );
 }
 
-/** 閱讀頁外框的寬度與左右內距 */
-export const READING_PAGE = 'max-w-4xl mx-auto px-4';
-
 /** 次要文字：日期、讀音、出處 */
 export const MUTED = 'text-muted';
 /** 內文 */
@@ -54,6 +51,9 @@ export function tabClass(on: boolean) {
     on ? 'border-brand-yellow font-bold text-foreground' : 'border-transparent font-medium text-muted hover:text-foreground'
   }`;
 }
+
+/** 金色文字連結：回上一頁、原文、看全部 */
+export const GOLD_LINK = `inline-flex min-h-11 items-center gap-1.5 text-meta font-bold whitespace-nowrap transition-colors hover:text-foreground dark:hover:text-foreground ${TAG}`;
 
 /** 切換用的膠囊鈕：點擊範圍 44，看得見的底色由 before 畫，上下各縮 4px */
 export function chipClass(on: boolean) {
@@ -101,3 +101,19 @@ export function PageTop({ image, imageClass = '', children }: { image: ReactNode
     </header>
   );
 }
+
+/** 一頁的主打：畫面和標題在中間，相關內容排左右。跟首頁每月主打同一個排法 */
+export function LeadCard({ image, left, right, children }: { image: ReactNode; left: ReactNode; right: ReactNode; children: ReactNode }) {
+  return (
+    <div className={`px-4 pb-4 md:grid md:grid-cols-2 md:gap-x-7 md:gap-y-5 md:p-6 min-[68.75rem]:grid-cols-[minmax(0,1fr)_420px_minmax(0,1fr)] ${CARD}`}>
+      <div className="md:col-span-2 md:mx-auto md:w-full md:max-w-[560px] md:text-center min-[68.75rem]:col-span-1 min-[68.75rem]:col-start-2 min-[68.75rem]:row-start-1">
+        {image}
+        {children}
+      </div>
+      <div className="min-w-0 max-md:mt-5 min-[68.75rem]:col-start-1 min-[68.75rem]:row-start-1">{left}</div>
+      <div className="min-w-0 max-md:mt-5 min-[68.75rem]:col-start-3 min-[68.75rem]:row-start-1">{right}</div>
+    </div>
+  );
+}
+/** 主打的畫面：手機滿版貼到卡片邊 */
+export const LEAD_IMAGE = 'max-md:-mx-4 max-md:rounded-t-[15px] md:rounded-[10px]';

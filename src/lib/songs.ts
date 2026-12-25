@@ -76,6 +76,23 @@ export function getSongs() {
   return { songs, releases, facets: getCategories().songs };
 }
 
+/**
+ * 成員照片：官方每首歌會幫每個人出一支上半身的服裝短片，縮圖正好一人一張、同一套衣服。
+ * 用全員到齊的最新一套；新歌的短片還沒出完之前，維持上一套
+ */
+export function getPortraits(): Record<string, string> {
+  const names = getMembersData().members.map((member) => member.name);
+  const sets = new Map<string, { date: string; ids: Record<string, string> }>();
+  for (const video of readContent<RawVideo[]>('videos')) {
+    if (video.sub !== 'costume-half' || !video.songSlug || !video.member) continue;
+    const set = sets.get(video.songSlug) ?? { date: '', ids: {} };
+    set.ids[video.member] = video.id;
+    if (video.date > set.date) set.date = video.date;
+    sets.set(video.songSlug, set);
+  }
+  return [...sets.values()].filter(({ ids }) => names.every((name) => ids[name])).sort(newestFirst)[0]?.ids ?? {};
+}
+
 /** 標題結尾的 hashtag 和開頭的團名拿掉，卡片上只留看得出內容的部分 */
 const cleanTitle = (title: string) => title.replace(/#(ニアジョイ|shorts)(?=\s|#|$)/g, '').replace(/^≒JOY /, '').trim();
 

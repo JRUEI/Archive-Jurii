@@ -36,6 +36,7 @@ export default async function DossierPage({
       articleBySlug={data.articleBySlug}
       relatedArticles={data.relatedArticles}
       hostName={data.hostName}
+      portraits={data.portraits}
     />
   );
 }

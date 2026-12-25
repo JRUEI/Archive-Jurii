@@ -1,98 +1,103 @@
-'use client';
-
-import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import type { Article, ArticleDossier } from '@/lib/articles-types';
+import type { Article, ArticleDossier, DossierMatrix } from '@/lib/articles-types';
 import { isJuriiFeatured } from '@/lib/articles-types';
-import { useCurrentSection } from '@/lib/use-current-section';
-import { ArticleRow, BackToArticles } from './ArticleParts';
-import { BrowsePage, chipClass, MUTED, PROSE, RULE, SectionHeading, TAG } from './PageParts';
+import { ArticleListCard, BackToArticles, WorkCover } from './ArticleParts';
+import { BrowsePage, CARD, GOLD_LINK, MUTED, PageTop, PROSE, RULE, SectionHeading, TAG, Words } from './PageParts';
+import PageToc, { TOC_LAYOUT, TOC_TARGET } from './PageToc';
+import { Portrait } from './VideoThumb';
 
 interface DossierViewerProps {
   dossier: ArticleDossier;
   articleBySlug: Record<string, Article>;
   relatedArticles: Article[];
   hostName: string;
+  portraits: Record<string, string>;
 }
 
-/** 站頂之外，手機還要讓開黏在站頂底下的主題列（52px） */
-const SECTION_CLASS = 'min-w-0 scroll-mt-[calc(var(--header-h)+4.5rem)] md:scroll-mt-[calc(var(--header-h)+var(--space-300))]';
+const SECTION_CLASS = `min-w-0 not-first:mt-9 md:not-first:mt-11 ${TOC_TARGET}`;
 
-export default function DossierViewer({ dossier, articleBySlug, relatedArticles, hostName }: DossierViewerProps) {
+/** 同一題大家怎麼答。珠里依放第一個，照片也大一號 */
+function MatrixCard({ matrix, hostName, portraits }: { matrix: DossierMatrix; hostName: string; portraits: Record<string, string> }) {
+  const isHost = (name: string) => name.startsWith(hostName);
+  const rows = [...matrix.rows.filter(({ name }) => isHost(name)), ...matrix.rows.filter(({ name }) => !isHost(name))];
+  return (
+    <section className={`mt-3 px-4 pt-4 pb-1 md:px-6 md:pt-5 ${CARD}`}>
+      <h3 className="text-item">{matrix.label}</h3>
+      {matrix.note && <p className={`text-meta ${MUTED}`}>{matrix.note}</p>}
+      <ul className="mt-2 grid grid-cols-1 gap-x-8 lg:grid-cols-2">
+        {rows.map((row, index) => {
+          const host = isHost(row.name);
+          return (
+            <li key={`${row.name}-${index}`} className={`grid gap-x-3.5 ${host ? 'grid-cols-[72px_minmax(0,1fr)] items-center pb-3.5 md:grid-cols-[88px_minmax(0,1fr)] md:gap-x-5 lg:col-span-2' : `grid-cols-[56px_minmax(0,1fr)] border-t py-3.5 ${RULE}`}`}>
+              <Portrait id={portraits[row.name]} name={row.name} className={`rounded-full ${host ? 'size-18 md:size-22' : 'size-14'}`} />
+              <div className="min-w-0">
+                <h4 className="text-body font-bold">
+                  <span className={host ? TAG : ''}>{row.name}</span>
+                  <span className={`ml-2 text-meta font-normal ${MUTED}`}>{row.src}</span>
+                </h4>
+                <p className="text-body text-zinc-700 dark:text-zinc-300">{row.text}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+export default function DossierViewer({ dossier, articleBySlug, relatedArticles, hostName, portraits }: DossierViewerProps) {
   const matrices = dossier.matrices ?? [];
-  const [matrixId, setMatrixId] = useState(matrices[0]?.id);
-  const matrix = matrices.find((item) => item.id === matrixId) ?? matrices[0];
-
   const featured = relatedArticles.filter(isJuriiFeatured);
   const others = relatedArticles.filter((article) => !isJuriiFeatured(article));
 
   const nav = [
     ...dossier.topics.map(({ id, label }) => ({ id, label })),
-    ...(matrix ? [{ id: 'matrix', label: '全團同題對照' }] : []),
+    ...(matrices.length > 0 ? [{ id: 'matrix', label: '全團同題對照' }] : []),
     ...(relatedArticles.length > 0 ? [{ id: 'sources', label: '收錄的報導' }] : []),
   ];
-  const current = useCurrentSection(nav.map(({ id }) => id));
-
-  // 手機主題列是橫的：讀到哪一段，就把那一顆帶進視線。只動這一列自己的捲軸
-  const navRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const bar = navRef.current;
-    const link = bar?.querySelector<HTMLElement>('[aria-current]');
-    if (bar && link) bar.scrollLeft = link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2;
-  }, [current]);
 
   return (
     <BrowsePage>
       <BackToArticles />
-      <h1 className="text-title">{dossier.title}</h1>
-      <p className={`mt-2 max-w-[40em] ${PROSE}`}>{dossier.subtitle}</p>
-      <p className={`mt-3 flex flex-wrap gap-x-4 gap-y-1 text-meta ${MUTED}`}>
-        <span className={`font-mono font-bold tabular-nums ${TAG}`}>{dossier.period}</span>
-        <span>{relatedArticles.length} 家媒體</span>
-        <span>{featured.length} 篇珠里依受訪</span>
-      </p>
+      <PageTop image={<WorkCover id={dossier.coverId} work={dossier.work} frame="size-full" />}>
+        <p className={`flex flex-wrap gap-x-3 text-meta ${MUTED}`}>
+          <span className="font-mono tracking-tight tabular-nums">{dossier.period}</span>
+          <span>{relatedArticles.length} 家媒體</span>
+          <span>{featured.length} 篇珠里依受訪</span>
+        </p>
+        <h1 className="mt-0.5 text-title">
+          <Words parts={dossier.titleParts} />
+        </h1>
+        <p className="mt-1 text-body text-zinc-700 dark:text-zinc-300">{dossier.subtitle}</p>
+      </PageTop>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 md:mt-10 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-10 lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-14">
-        <nav
-          ref={navRef}
-          aria-label="主題"
-          className={`sticky top-(--header-h) z-20 -mx-4 flex overflow-x-auto border-b bg-background px-4 py-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:top-[calc(var(--header-h)+var(--space-300))] md:mx-0 md:-ml-3 md:grid md:gap-0.5 md:self-start md:overflow-visible md:border-0 md:p-0 ${RULE}`}
-        >
-          {nav.map(({ id, label }, index) => (
-            <a
-              key={id}
-              href={`#${id}`}
-              aria-current={index === current ? 'true' : undefined}
-              className={`inline-flex min-h-11 shrink-0 items-center rounded-[10px] px-3 text-meta whitespace-nowrap transition-colors hover:bg-brand-yellow/14 focus-visible:-outline-offset-2 aria-[current]:bg-brand-yellow/14 aria-[current]:text-brand-brown dark:aria-[current]:text-brand-yellow md:text-body md:whitespace-normal ${MUTED}`}
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
+      <div className={TOC_LAYOUT}>
+        <PageToc label="這一頁的內容" items={nav} />
 
-        <div className="grid min-w-0 grid-cols-1 gap-12 md:gap-14">
+        <div className="min-w-0">
           {dossier.topics.map((topic) => (
-            <section key={topic.id} id={topic.id} className={SECTION_CLASS}>
+            <section key={topic.id} id={topic.id} tabIndex={-1} className={SECTION_CLASS}>
               <SectionHeading>{topic.label}</SectionHeading>
-              <div className="mt-4 grid grid-cols-1 gap-x-12 lg:grid-cols-2">
-                {topic.cards.map((card) => (
-                  <article key={card.title} className={`border-t pt-5 pb-4 ${RULE} ${card.wide ? 'lg:col-span-2' : ''}`}>
-                    <h3 className="text-item">{card.title}</h3>
-                    <p className={`mt-2 ${PROSE}`}>{card.body}</p>
-                    <p className={`flex flex-wrap items-center gap-x-3 text-meta ${MUTED}`}>
+              {/* 第一則整列、標題大一級；剩下兩欄，最後落單的也給整列 */}
+              <div className="mt-3 grid grid-cols-1 gap-2.5 md:gap-3 lg:grid-cols-2">
+                {topic.cards.map((card, index) => (
+                  <article
+                    key={card.title}
+                    className={`flex flex-col px-4 pt-4 pb-2 md:px-6 md:pt-5 md:pb-2.5 lg:first:col-span-2 lg:last:nth-[even]:col-span-2 ${CARD}`}
+                  >
+                    <h3 className={index === 0 ? 'text-section' : 'text-item'}>
+                      <Words parts={card.titleParts} />
+                    </h3>
+                    <p className={`mt-1.5 ${PROSE}`}>{card.body}</p>
+                    <p className={`mt-auto flex flex-wrap items-center gap-x-2.5 pt-1 text-meta ${MUTED}`}>
                       出處
                       {card.sources.map((slug) =>
                         articleBySlug[slug] ? (
-                          <Link
-                            key={slug}
-                            href={`/articles/${slug}`}
-                            className="inline-flex min-h-11 items-center text-zinc-700 underline decoration-zinc-300 underline-offset-4 hover:text-foreground dark:text-zinc-300 dark:decoration-zinc-700"
-                          >
+                          <Link key={slug} href={`/articles/${slug}`} className={GOLD_LINK}>
                             {articleBySlug[slug].media}
                           </Link>
                         ) : null,
                       )}
-                      {card.merged && <span>（{card.merged}）</span>}
                     </p>
                   </article>
                 ))}
@@ -100,43 +105,21 @@ export default function DossierViewer({ dossier, articleBySlug, relatedArticles,
             </section>
           ))}
 
-          {matrix && (
-            <section id="matrix" className={SECTION_CLASS}>
+          {matrices.length > 0 && (
+            <section id="matrix" tabIndex={-1} className={SECTION_CLASS}>
               <SectionHeading>全團同題對照</SectionHeading>
-              <div className="mt-2 -ml-3.5 flex flex-wrap" role="group" aria-label="切換題目">
-                {matrices.map((item) => (
-                  <button key={item.id} type="button" aria-pressed={item === matrix} onClick={() => setMatrixId(item.id)} className={chipClass(item === matrix)}>
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-              {matrix.note && <p className={`mt-1 mb-2 text-meta ${MUTED}`}>{matrix.note}</p>}
-              {matrix.rows.map((row, index) => {
-                const isHost = row.name.startsWith(hostName);
-                return (
-                  <div
-                    key={`${row.name}-${index}`}
-                    className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 py-4 lg:grid-cols-[9rem_minmax(0,1fr)_7.5rem] lg:gap-x-8 ${
-                      isHost ? '-mx-4 rounded-xl bg-brand-yellow/8 px-4' : `border-b ${RULE}`
-                    }`}
-                  >
-                    <h3 className="text-body font-bold">{row.name}</h3>
-                    <p className={`max-lg:order-last max-lg:col-span-2 ${PROSE}`}>{row.text}</p>
-                    <span className={`text-right text-meta ${MUTED}`}>{row.src}</span>
-                  </div>
-                );
-              })}
+              {matrices.map((matrix) => (
+                <MatrixCard key={matrix.id} matrix={matrix} hostName={hostName} portraits={portraits} />
+              ))}
             </section>
           )}
 
           {relatedArticles.length > 0 && (
-            <section id="sources" className={SECTION_CLASS}>
-              <SectionHeading note={`${relatedArticles.length} 篇`}>收錄的報導</SectionHeading>
-              <div className="mt-2">
-                {[...featured, ...others].map((article) => (
-                  <ArticleRow key={article.url} article={article} lite />
-                ))}
-              </div>
+            <section id="sources" tabIndex={-1} className={SECTION_CLASS}>
+              <SectionHeading note={`${relatedArticles.length} 篇`} className="mb-3">
+                收錄的報導
+              </SectionHeading>
+              <ArticleListCard articles={[...featured, ...others]} />
             </section>
           )}
         </div>
