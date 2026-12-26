@@ -31,6 +31,16 @@ function indexAt<T extends { start: number }>(items: T[], t: number): number {
   return i;
 }
 
+/** 前端重算 FNV-1a pointsHash，對不上或非完整音檔量測結果就不畫能量曲線 */
+function computeEnergyPointsHash(points: [number, number, number?][]): string {
+  const text = points.map((p) => `${Math.floor(p[0] * 100 + 0.5)},${Math.floor(p[1] * 10 + 0.5)}`).join(';');
+  let x = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) {
+    x = Math.imul(x ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  }
+  return x.toString(16).padStart(8, '0');
+}
+
 let ytApiPromise: Promise<void> | null = null;
 function loadYouTubeIframeApi(): Promise<void> {
   if (ytApiPromise) return ytApiPromise;
@@ -84,7 +94,16 @@ interface SongAnalysisPanelProps {
 
 export default function SongAnalysisPanel({ data, songTitle, active }: SongAnalysisPanelProps) {
   const { videoId, durationSec, sections, chords, analysis, privateLyrics } = data;
-  const energy = analysis?.energy ?? null;
+  // 前端再驗證一次 pointsHash 與完整性，確保只渲染未經手改的實測能量曲線
+  const energy = useMemo(() => {
+    const e = analysis?.energy;
+    if (!e || !e.source || !Array.isArray(e.points) || e.points.length < 2) return null;
+    if (e.source.tool !== 'analyze_audio.py' || e.source.coverage !== 'full' || !e.source.file || !(e.source.durationSec > 0)) {
+      return null;
+    }
+    if (computeEnergyPointsHash(e.points) !== e.source.pointsHash) return null;
+    return e;
+  }, [analysis]);
 
   // 播放模式：預設 poster，點「播放 YouTube MV」才載入 IFrame API；亦可切「模擬時間軸」
   const [playerMode, setPlayerMode] = useState<'poster' | 'youtube' | 'sim'>('poster');
@@ -520,12 +539,22 @@ export default function SongAnalysisPanel({ data, songTitle, active }: SongAnaly
       <div className={styles.sourceBar}>
         <div className={styles.sourceRow}>
           <span className={styles.sourceSummaryDesktop}>
-            {privateLyrics
-              ? '本機完整賞析模式（含字幕時間軸同步）；所有分析數值均附來源，無完整音檔不畫能量曲線。'
-              : '僅呈現有實測或可追溯來源之曲式與和弦資料；未提供完整音檔時不畫能量曲線。'}
+            {energy
+              ? privateLyrics
+                ? '本機完整賞析模式（含字幕時間軸同步）；能量曲線由完整音檔實測，所有數值均附來源。'
+                : '能量曲線由完整音檔實測（analyze_audio.py），曲式與和弦均附可追溯來源。'
+              : privateLyrics
+                ? '本機完整賞析模式（含字幕時間軸同步）；所有分析數值均附來源，無完整音檔不畫能量曲線。'
+                : '僅呈現有實測或可追溯來源之曲式與和弦資料；未提供完整音檔時不畫能量曲線。'}
           </span>
           <span className={styles.sourceSummaryMobile}>
-            {privateLyrics ? '本機完整賞析・無完整音檔不畫曲線' : '實測曲式與和弦・無音檔不畫曲線'}
+            {energy
+              ? privateLyrics
+                ? '本機完整賞析・能量曲線實測'
+                : '實測能量・曲式與和弦分析'
+              : privateLyrics
+                ? '本機完整賞析・無完整音檔不畫曲線'
+                : '實測曲式與和弦・無音檔不畫曲線'}
           </span>
           <button
             type="button"
@@ -556,7 +585,11 @@ export default function SongAnalysisPanel({ data, songTitle, active }: SongAnaly
             {energy ? (
               <p>
                 <strong>能量曲線：</strong>
-                量測自 {energy.source.file}（{formatMmSs(energy.source.durationSec)}），{energy.source.method}，{energy.source.normalization}。
+                完整音檔實測（<code>analyze_audio.py</code>，{energy.source.file}，全長 {formatMmSs(energy.source.durationSec)}
+                {typeof energy.source.offsetSec === 'number' && energy.source.offsetSec !== 0
+                  ? `，對齊 MV 偏移 ${energy.source.offsetSec > 0 ? '+' : '−'}${Math.abs(energy.source.offsetSec).toFixed(1)}s`
+                  : ''}
+                ）。{energy.source.method}；{energy.source.normalization}。
               </p>
             ) : (
               <p>
@@ -771,10 +804,17 @@ export default function SongAnalysisPanel({ data, songTitle, active }: SongAnaly
               )}
 
               {energyPaths && (
-                <svg className={styles.energySvg} viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+                <svg
+                  className={styles.energySvg}
+                  viewBox="0 0 1000 100"
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label="完整音檔實測能量曲線，點擊可跳轉至對應時間"
+                  data-testid="sa-energy-svg"
+                >
                   <path className={styles.energyMid} d="M0 53H1000" />
                   <path className={styles.energyArea} d={energyPaths.area} />
-                  <path className={styles.energyLine} d={energyPaths.line} />
+                  <path className={styles.energyLine} d={energyPaths.line} data-testid="sa-energy-line" />
                 </svg>
               )}
 
@@ -807,7 +847,15 @@ export default function SongAnalysisPanel({ data, songTitle, active }: SongAnaly
               </div>
             )}
 
-            {!energy && (
+            {energy ? (
+              <p className={styles.energyOmittedNote}>
+                實測能量曲線（完整音檔相對振幅 0–100，偏移{' '}
+                {typeof energy.source.offsetSec === 'number'
+                  ? `${energy.source.offsetSec >= 0 ? '+' : '−'}${Math.abs(energy.source.offsetSec).toFixed(1)}s`
+                  : '0.0s'}{' '}
+                對齊 MV；點擊曲線或段落色塊即可跳轉）。
+              </p>
+            ) : (
               <p className={styles.energyOmittedNote}>
                 {analysis?.energyOmittedBecause ?? '未提供完整音檔，依規則不繪製能量曲線。'}
               </p>

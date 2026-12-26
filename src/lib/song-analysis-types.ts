@@ -16,11 +16,17 @@ export interface SongAnalysisEnergy {
   points: [number, number, number?][];
   source: {
     tool: 'analyze_audio.py';
+    version?: string;
     coverage: 'full';
     file: string;
+    sha256?: string;
     durationSec: number;
+    sampleRate?: number;
+    channels?: number;
+    measuredAt?: string;
     method: string;
     normalization: string;
+    offsetSec?: number;
     pointsHash: string;
   };
 }
