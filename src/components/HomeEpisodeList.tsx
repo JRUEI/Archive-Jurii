@@ -347,9 +347,11 @@ function EpisodePreview({ episode }: { episode: EpisodeListItem }) {
           <span className="shrink-0 font-bold">{episode.episodeLabel || `第 ${episode.episodeNumber} 回`}</span>
           {episode.guest && <span className="truncate">來賓：{episode.guest}</span>}
         </div>
+        {/* group-hover 位移會建立新的 stacking context，若沒加 pointer-events-none 會浮到底層整卡 Link 上方擋住點擊 */}
         <ArrowRight
           size={18}
-          className="shrink-0 text-muted group-hover:text-brand-ochre dark:group-hover:text-brand-yellow group-hover:translate-x-0.5 transition-all"
+          aria-hidden="true"
+          className="pointer-events-none shrink-0 text-muted group-hover:text-brand-ochre dark:group-hover:text-brand-yellow group-hover:translate-x-0.5 transition-all"
         />
       </div>
     </div>
