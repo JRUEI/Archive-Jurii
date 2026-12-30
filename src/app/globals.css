@@ -136,9 +136,8 @@
   --color-brand-ink: var(--color-brand-ink);
   /* 設定齒輪用。原本只寫了 animate-spin-slow，沒有對應的 keyframes，所以齒輪不會轉 */
   --animate-spin-slow: spin-slow 2.4s linear infinite;
-  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Helvetica Neue", var(--font-noto-sans-tc), "Microsoft JhengHei", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans", "Helvetica Neue", var(--font-noto-sans-tc), "Microsoft JhengHei", sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-serif: var(--font-noto-serif-tc), "Songti TC", "PMingLiU", serif;
 
   /* 字級，用途見 :root 的說明 */
   --text-title: var(--type-title);

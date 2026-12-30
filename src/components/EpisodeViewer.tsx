@@ -235,7 +235,15 @@ export default function EpisodeViewer({ episode, head }: { episode: EpisodeData;
           onShowListChange={changeShowList}
         />
       )}
-      {viewType === 'cards' && <CardMode episode={episode} canPlay={canPlay} onSeekSection={jumpToTranscript} />}
+      {viewType === 'cards' && (
+        <CardMode
+          episode={episode}
+          head={head}
+          canPlay={canPlay}
+          videoHidden={videoState === 'hidden'}
+          onSeekSection={jumpToTranscript}
+        />
+      )}
       {(viewType === 'summary' || viewType === 'lossless') && (
         <TextMode episode={episode} head={head} isLossless={viewType === 'lossless'} canPlay={canPlay} onSeekSection={jumpToTranscript} onOpenSection={openSection} />
       )}

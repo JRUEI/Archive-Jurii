@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { EpisodeData, EpisodeCard } from '@/lib/markdown';
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { EpisodeData, EpisodeCard, EpisodeHead } from '@/lib/markdown';
 import { ChevronLeft, ChevronRight, Download, LoaderCircle, Maximize, Play } from 'lucide-react';
-import { clock, timeToSeconds } from '@/lib/format';
+import { clock, extractYouTubeId, formatDuration, parseDate, timeToSeconds, weekdayOf } from '@/lib/format';
 import ReactMarkdown from 'react-markdown';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTheme } from 'next-themes';
+import { MISSING_THUMB_WIDTH } from './EpisodeThumb';
 import { MUTED, OUTLINE_BUTTON, ROUND_BUTTON, ROW_LINK, SideHeading, SOLID_BUTTON, TAG, TAG_ON_TINT } from './PageParts';
 
 interface PaginatedCard {
@@ -19,6 +20,22 @@ interface PaginatedCard {
   scale: number;
   /** 該段在影片的開始時間碼，一段切成幾張時每張都帶 */
   time?: string;
+  /** 版面有餘裕時從當段抽出的代表引文 */
+  pullQuote?: string;
+}
+
+interface SummaryPage {
+  points: { num: string; text: string }[];
+  scale: number;
+  page: number;
+  total: number;
+  showTailNote: boolean;
+}
+
+interface CoverTopic {
+  time: string;
+  tag: string;
+  title: string;
 }
 
 interface RenderableCard {
@@ -30,119 +47,225 @@ interface RenderableCard {
   contentChunk?: string[];
   displayTitle?: string;
   scale?: number;
+  pullQuote?: string;
+  summaryPage?: SummaryPage;
 }
 
 interface ExportableCardProps {
   card: RenderableCard;
-  index: number;
+  contentIndex: number;
+  totalContent: number;
   isPreview?: boolean;
   episode: EpisodeData;
+  headlineText: string;
+  coverTopics: CoverTopic[];
+  thumbDataUrl: string | null;
   isDark: boolean;
-  totalCards: number;
 }
 
-// --- Card Style Constants (inline styles required for html-to-image export) ---
-const CARD_STYLES = {
-  // Shared
-  // 這是要分享出去的圖：#aaa 在亮色卡底 #F9FAFB 上只有 2.22，手機上幾乎看不到。
-  // 深色卡底 #1a1a1a 的 7.49 沒問題，所以只換亮色那一側（#6F6961 → 5.19）
-  footer: (isDark: boolean) => ({ fontSize: '30px', fontWeight: 300 as const, color: isDark ? '#aaa' : '#6F6961', margin: 0, letterSpacing: '0.03em' }),
-  footerDivider: (isDark: boolean) => ({ borderTop: `1px solid ${isDark ? '#444' : '#E5E7EB'}`, paddingTop: '32px', flexShrink: 0 as const }),
-  // Cover
-  coverGoldBar: { width: '56px', height: '4px', background: '#E8C97A', marginTop: '60px', marginBottom: '24px' },
-  coverBadge: { background: 'rgba(232,201,122,0.12)', border: '1px solid rgba(232,201,122,0.3)', color: '#E8C97A', padding: '10px 22px', borderRadius: '6px', fontSize: '26px', fontWeight: 700 as const, letterSpacing: '0.05em' },
-  // Quote block
-  quoteBlock: (isDark: boolean) => ({
-    background: isDark ? '#333' : '#F3F4F6',
-    borderLeft: `6px solid ${isDark ? '#E8C97A' : '#8A6A4B'}`,
-    padding: '28px 36px', borderRadius: '0 12px 12px 0', margin: '24px 0',
-  }),
-  quoteText: (isDark: boolean) => ({
-    fontFamily: 'var(--font-serif)', fontSize: '34px', fontWeight: 700 as const,
-    color: isDark ? '#eee' : '#444', lineHeight: 1.65 as const, margin: 0,
-  }),
-  // Content card
-  contentBody: (isDark: boolean) => ({
-    background: isDark ? '#262626' : '#FFFFFF', borderRadius: '16px', padding: '48px 56px',
-    boxShadow: '0 4px 20px rgba(0,0,0,0.03)', marginBottom: '32px', flex: 1 as const,
-    display: 'flex' as const, flexDirection: 'column' as const, justifyContent: 'flex-start' as const,
-  }),
-  paragraph: (color: string) => ({ fontSize: '36px', color, lineHeight: 1.8 as const, marginBottom: '28px' }),
-  bigNumber: (isDark: boolean) => ({
-    position: 'absolute' as const, top: '140px', right: '60px',
-    fontFamily: 'var(--font-serif)', fontSize: '320px', fontWeight: 900 as const,
-    color: isDark ? '#222' : '#EBEBEB', lineHeight: 1, zIndex: 0, userSelect: 'none' as const,
-  }),
-} as const;
+// --- Fonts & Brand Palette (inline styles required for html-to-image export) ---
+// 全套改用現代黑體，完全不混入襯線／明體；色值與 src/app/globals.css 的 --color-brand-* token 同源。
+const CARD_SANS = '-apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans", "Helvetica Neue", var(--font-noto-sans-tc), "Microsoft JhengHei", sans-serif';
+const CARD_MONO = 'var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace';
 
-// --- Color System Mapping ---
-const getTagStyle = (isDark: boolean) => {
+function getCardPalette(isDark: boolean) {
+  if (isDark) {
+    return {
+      bg: '#111111',
+      surface: '#17171a',
+      tileBg: '#1a1613',
+      tileBorder: '#352b22',
+      fg: '#fafafa',
+      body: '#ececef',
+      muted: '#b4b4bd',
+      rule: '#2e2e33',
+      ruleSubtle: '#222226',
+      yellow: '#E8C97A', // --color-brand-yellow (dark)
+      ochre: '#D2B48C',  // --color-brand-ochre (dark)
+      brown: '#8A6647',  // --color-brand-brown (dark)
+      cream: '#F3E3A6',  // --color-brand-cream
+      quoteText: '#F3E3A6',
+    };
+  }
   return {
-    background: isDark ? '#27272a' : 'rgba(169,124,43,0.12)', // zinc-800 或淡金底
-    color: isDark ? '#E8C97A' : '#5C4433', // 金 / 深棕
+    bg: '#FFFFFF',
+    surface: '#F7F5F0',
+    tileBg: '#F3EAE0',   // bg-brand-tan/30
+    tileBorder: '#D9B48F', // --color-brand-tan
+    fg: '#111111',
+    body: '#27272a',
+    muted: '#52525c',    // --muted (light, 7.7:1)
+    rule: '#E4E4E7',
+    ruleSubtle: '#ECECEF',
+    yellow: '#A97C2B',   // --color-brand-yellow (light)
+    ochre: '#8A6A4B',    // --color-brand-ochre (light)
+    brown: '#5C4433',    // --color-brand-brown (light)
+    cream: '#2E2118',    // --color-brand-ink (high contrast on light tile)
+    quoteText: '#5C4433',
   };
-};
+}
 
-// --- Auto Pagination ---
-// 依實際排版高度估算分頁。舊版用字數權重（maxWeight 260 + 最多 3 條），
-// 導致一張 1920px 的卡只放 1~2 條，下半部整片留白。
-const CARD_CONTENT_WIDTH = 920; // 1080 - 卡片左右內距 80*2
-const BODY_BOX_WIDTH = 808;     // 920 - 內文框左右內距 56*2
-const BODY_FONT = 42;
-const BODY_LH = 1.8;
-const QUOTE_FONT = 40;
-const QUOTE_LH = 1.65;
-const TITLE_FONT = 64;
-const SUMMARY_FONT = 37;
+// --- Auto Pagination Constants (1080 x 1920 canvas, padding 84/80/72 -> width 920) ---
+const CARD_CONTENT_WIDTH = 920; // 1080 - 左右內距 80*2
+const SUMMARY_TEXT_WIDTH = 838; // 920 - 編號欄 62 - 間距 20
+const SUMMARY_BASE_FONT = 34;
+const SUMMARY_LH = 1.72;
+const BODY_FONT = 36;
+const BODY_LH = 1.74;
+const QUOTE_FONT = 35;
+const QUOTE_LH = 1.6;
+const TITLE_FONT = 62;
+const STRUCTURAL_TAGS = new Set(['開場', '結尾', '感謝']);
 
-// 全形字寬算 1，半形（ASCII、半形假名）約 0.55
+// 全形字寬算 1，半形（ASCII、半形假名）約 0.56
 function widthInChars(text: string) {
   let w = 0;
-  for (const ch of text) w += /[\u0020-\u00FF\uFF61-\uFF9F]/.test(ch) ? 0.55 : 1;
+  for (const ch of text) w += /[\u0020-\u00FF\uFF61-\uFF9F]/.test(ch) ? 0.56 : 1;
   return w;
 }
 
-// 一行只排得下整數個字；標點不能放行首（禁則）時會把前一字擠到下一行，
-// 平均每行再扣半字才不會低估（36～44px 實測）
-// ponytail: 英文字不能拆，SHOWROOM 這種長字整個掉到下一行時會少估一行（808 欄寬實測 3 條，
-// 所在的卡都還空 260px 以上）。真的撐破卡片再改成逐字模擬換行
+// 一行只排得下整數個字；標點禁則與英文不拆詞時會多折行，每行預留 0.55 字餘裕
 function lineCount(text: string, fontSize: number, boxWidth: number) {
-  return Math.max(1, Math.ceil(widthInChars(text) / (Math.floor(boxWidth / fontSize) - 0.5)));
+  const perLine = Math.max(1, Math.floor(boxWidth / fontSize) - 0.55);
+  return Math.max(1, Math.ceil(widthInChars(text) / perLine));
 }
 
 function stripMarks(p: string) {
   return p.replace(/^QUOTE:\s*/, '').replace(/^>\s*/, '').replace(/^\*\s+/, '').replace(/\*\*/g, '');
 }
 
-// 單一段落實際佔用的高度（含下方 margin）；scale 是字級縮放，margin 不跟著縮。
-// 字級照渲染端的 px() 四捨五入，差 0.5px 就可能讓每行少排一個字
-function blockHeight(p: string, scale = 1) {
-  const plain = stripMarks(p);
-  if (p.startsWith('QUOTE:') || p.startsWith('>')) {
-    // 引用框：內距 28*2 + 上下 margin 24*2 = 104
-    const fs = Math.round(QUOTE_FONT * scale);
-    return lineCount(`「${plain}」`, fs, BODY_BOX_WIDTH - 78) * fs * QUOTE_LH + 104;
-  }
-  // 條列沒有項目符號也不縮排，算法同段落。loose list 的 li 內層多一包 <p>，
-  // li 自己的 margin 16 會跟 <p> 的 28 合併取大，所以條目間距也是 28 不是 44（實測）。
-  // ul 自己的 margin-bottom 32 整串只算一次，併在 bodyBudget 的安全邊界裡。
-  const fs = Math.round(BODY_FONT * scale);
-  return lineCount(plain, fs, BODY_BOX_WIDTH) * fs * BODY_LH + 28;
-}
-
-// 字級每次縮 1%，縮到估算高度放得進預算為止。不能用平方根一次算：
-// 行數是整數，縮完常還多一行，精簡總結會因此上下被裁
+// 字級每次縮 1%，縮到估算高度放得進預算為止
 function fitScale(heightAt: (s: number) => number, budget: number, min: number) {
   let s = 1;
-  while (s > min && heightAt(s) > budget) s -= 0.01;
+  while (s > min && heightAt(s) > budget) s = Number((s - 0.01).toFixed(2));
   return Math.max(min, s);
 }
 
-// 內文框可用高度：1920 - 卡片上下內距 144 - 標籤列 141 - 標題 - 金線 56
-//                 - 內文框內距 96 - 白框與頁尾間距 32 - 頁尾 69 - 安全邊界 72
+// --- Summary Auto-Pagination (1 card for short, 2 for standard/long, max 3 for very long) ---
+function summaryBudget(headline: string) {
+  const titleLines = lineCount(headline, 62, CARD_CONTENT_WIDTH);
+  const titleH = titleLines * 62 * 1.28 + 56;
+  // 1920 - 上下內距 156 - 眉標 42 - 大標 - 金線 45 - 頁尾 84 - 安全邊界 64
+  return 1920 - 156 - 42 - titleH - 45 - 84 - 64;
+}
+
+function summaryChunkHeight(points: string[], scale: number) {
+  const fs = Math.round(SUMMARY_BASE_FONT * scale);
+  const pad = Math.round(28 * Math.max(0.75, scale));
+  return points.reduce((sum, pt, idx) => {
+    const lines = lineCount(pt, fs, SUMMARY_TEXT_WIDTH);
+    const vPad = idx === 0 ? pad + 4 : pad * 2;
+    return sum + lines * fs * SUMMARY_LH + vPad;
+  }, 0);
+}
+
+/** 把陣列盡量依估算高度均分成 count 份（每份至少 1 條） */
+function splitBalanced(items: { text: string; h: number }[], count: number): { text: string; h: number }[][] {
+  if (count <= 1 || items.length <= 1) return [items];
+  const n = items.length;
+  const k = Math.min(count, n);
+  const total = items.reduce((s, it) => s + it.h, 0);
+
+  // 找切點使每頁最大高度最小（n <= 30，直接 DP 精確解）
+  const prefix = [0];
+  for (const it of items) prefix.push(prefix[prefix.length - 1] + it.h);
+
+  const dp: number[][] = Array.from({ length: k + 1 }, () => new Array<number>(n + 1).fill(Infinity));
+  const parent: number[][] = Array.from({ length: k + 1 }, () => new Array<number>(n + 1).fill(0));
+  dp[0][0] = 0;
+
+  for (let p = 1; p <= k; p++) {
+    for (let i = p; i <= n; i++) {
+      for (let j = p - 1; j < i; j++) {
+        const seg = prefix[i] - prefix[j];
+        const cost = Math.max(dp[p - 1][j], seg);
+        if (cost < dp[p][i] || (cost === dp[p][i] && Math.abs(seg - total / k) < 1)) {
+          dp[p][i] = cost;
+          parent[p][i] = j;
+        }
+      }
+    }
+  }
+
+  const slices: { text: string; h: number }[][] = [];
+  let cur = n;
+  for (let p = k; p >= 1; p--) {
+    const prev = parent[p][cur];
+    slices.unshift(items.slice(prev, cur));
+    cur = prev;
+  }
+  return slices;
+}
+
+function paginateSummary(points: string[], headline: string): SummaryPage[] {
+  if (points.length === 0) return [];
+  const budget = summaryBudget(headline);
+  const weighted = points.map((text) => ({
+    text,
+    h: lineCount(text, SUMMARY_BASE_FONT, SUMMARY_TEXT_WIDTH) * SUMMARY_BASE_FONT * SUMMARY_LH + 56,
+  }));
+
+  let chosen: { text: string; h: number }[][] = [weighted];
+
+  if (summaryChunkHeight(points, 1) > budget && points.length >= 2) {
+    const two = splitBalanced(weighted, 2);
+    const twoFitsComfortably = two.every((group) => summaryChunkHeight(group.map((g) => g.text), 0.92) <= budget);
+    if (twoFitsComfortably || points.length < 3) {
+      chosen = two;
+    } else {
+      chosen = splitBalanced(weighted, 3);
+    }
+  }
+
+  let runningIndex = 1;
+  const total = chosen.length;
+  return chosen.map((group, idx) => {
+    const texts = group.map((g) => g.text);
+    const scale = fitScale((s) => summaryChunkHeight(texts, s), budget, 0.72);
+    const usedH = summaryChunkHeight(texts, scale);
+    const numbered = texts.map((text) => ({
+      num: String(runningIndex++).padStart(2, '0'),
+      text,
+    }));
+    return {
+      points: numbered,
+      scale,
+      page: idx + 1,
+      total,
+      showTailNote: total > 1 && idx === total - 1 && usedH + 220 <= budget,
+    };
+  });
+}
+
+// --- Section / Content Card Pagination + Safe Pull-Quote Extraction ---
+function splitLeadBody(raw: string): { lead?: string; body: string } | null {
+  const cleaned = raw.replace(/^\*\s+/, '').trim();
+  const match = /^\*\*(.+?)\*\*[：:]\s*([\s\S]+)$/.exec(cleaned);
+  if (!match) return null;
+  return { lead: match[1].trim(), body: match[2].trim() };
+}
+
+function blockHeight(p: string, scale = 1, isFirst = false) {
+  if (p.startsWith('QUOTE:') || p.startsWith('>')) {
+    const plain = stripMarks(p);
+    const fs = Math.round(QUOTE_FONT * scale);
+    return lineCount(`「${plain}」`, fs, CARD_CONTENT_WIDTH - 48) * fs * QUOTE_LH + 72;
+  }
+  const fs = Math.round(BODY_FONT * scale);
+  const split = splitLeadBody(p);
+  if (split) {
+    const leadFs = Math.round(32 * scale);
+    const leadH = lineCount(split.lead ?? '', leadFs, CARD_CONTENT_WIDTH) * leadFs * 1.35 + 14;
+    const bodyH = lineCount(stripMarks(split.body), fs, CARD_CONTENT_WIDTH) * fs * BODY_LH;
+    return leadH + bodyH + (isFirst ? 34 : 68);
+  }
+  return lineCount(stripMarks(p), fs, CARD_CONTENT_WIDTH) * fs * BODY_LH + (isFirst ? 32 : 56);
+}
+
 function bodyBudget(title: string) {
-  const titleH = lineCount(`${title}（1/9）`, TITLE_FONT, CARD_CONTENT_WIDTH) * TITLE_FONT * 1.35 + 48;
-  return 1776 - 141 - 56 - 96 - 32 - 69 - 72 - titleH;
+  const titleH = lineCount(`${title} (1/9)`, TITLE_FONT, CARD_CONTENT_WIDTH) * TITLE_FONT * 1.28 + 56;
+  // 1920 - 上下內距 156 - 眉標 42 - 標題 - 金線 45 - 頁尾 84 - 安全邊界 72
+  return 1920 - 156 - 42 - titleH - 45 - 84 - 72;
 }
 
 function packChunks(blocks: { text: string; height: number }[], budget: number) {
@@ -150,7 +273,7 @@ function packChunks(blocks: { text: string; height: number }[], budget: number) 
   let cur: string[] = [];
   let curH = 0;
 
-  blocks.forEach(b => {
+  blocks.forEach((b) => {
     if (cur.length > 0 && curH + b.height > budget) {
       chunks.push(cur);
       cur = [];
@@ -164,28 +287,42 @@ function packChunks(blocks: { text: string; height: number }[], budget: number) 
   return chunks;
 }
 
-// 精簡總結只有一張卡、不能分頁，條目多時會被 1920px 裁掉，所以照估算高度縮字級。
-// 可用高度：1920 - 上下內距 160 - 標籤列 118 - 標題 - 卡框內距與框線 130 - 頁尾 102 - 安全邊界 24（各區塊皆實測）。
-// 長的總結要縮到 18px 左右才放得下，下限因此設 0.45
-function summaryScale(title: string, points: string[]) {
-  const titleLines = lineCount(title, 64, 840);
-  const budget = 1920 - 160 - 118 - (titleLines * 64 * 1.4 + 60) - 130 - 102 - 24;
-  return fitScale(s => {
-    const fs = Math.round(SUMMARY_FONT * s); // 同 spx() 四捨五入
-    return points.reduce((sum, point, i) => sum + lineCount(point, fs, 748) * fs * 1.65 + (i === points.length - 1 ? 0 : 36 * s), 0);
-  }, budget, 0.45);
+/** 從該段文字抽出最具代表性的「」引文（已有獨立引用塊則不重複抽） */
+function extractPullQuote(chunk: string[]): string | undefined {
+  if (chunk.some((p) => p.startsWith('QUOTE:') || p.startsWith('>'))) return undefined;
+  const joined = chunk.join('\n');
+  const candidates: { text: string; idx: number }[] = [];
+  const regex = /「([^「」\n]{10,36})」/g;
+  let match: RegExpExecArray | null;
+  let order = 0;
+  while ((match = regex.exec(joined)) !== null) {
+    const q = match[1].trim();
+    if (q.length >= 10 && !/^(?:さん|くん|ちゃん)$/.test(q)) {
+      candidates.push({ text: q, idx: order++ });
+    }
+  }
+  if (candidates.length === 0) return undefined;
+  // 優先挑選 14~26 字耐讀句子；同分取後半句（通常為收束金句）
+  candidates.sort((a, b) => {
+    const score = (s: string) => (s.length >= 14 && s.length <= 26 ? 0 : -Math.abs(s.length - 20));
+    return score(b.text) - score(a.text) || b.idx - a.idx;
+  });
+  return candidates[0].text;
+}
+
+function pullQuoteHeight(quote: string) {
+  const lines = lineCount(`「${quote}」`, 34, CARD_CONTENT_WIDTH - 48);
+  return 38 + lines * 34 * 1.55 + 40 + 44;
 }
 
 function paginateCards(cards: EpisodeCard[]) {
   const paginated: PaginatedCard[] = [];
 
-  cards.forEach(card => {
+  cards.forEach((card) => {
     const budget = bodyBudget(card.title);
-    const blocks = card.content.map(text => ({ text, height: blockHeight(text) }));
+    const blocks = card.content.map((text, idx) => ({ text, height: blockHeight(text, 1, idx === 0) }));
     let chunks = packChunks(blocks, budget);
 
-    // 貪婪切法會把內容全塞進前幾張、最後一張只剩一兩條留一大片白。
-    // 張數已經固定了，就二分搜出「還能維持同樣張數的最小高度上限」，讓每張攤得平均。
     if (chunks.length > 1) {
       const count = chunks.length;
       let lo = blocks.reduce((max, b) => Math.max(max, b.height), 0);
@@ -198,24 +335,25 @@ function paginateCards(cards: EpisodeCard[]) {
       chunks = packChunks(blocks, lo);
     }
 
-    chunks.forEach(chunk => {
-      const scale = fitScale(s => chunk.reduce((sum, text) => sum + blockHeight(text, s), 0), budget, 0.7);
-      paginated.push({ ...card, contentChunk: chunk, displayTitle: '', scale });
+    chunks.forEach((chunk) => {
+      const calcH = (s: number) => chunk.reduce((sum, text, idx) => sum + blockHeight(text, s, idx === 0), 0);
+      const scale = fitScale(calcH, budget, 0.72);
+      const usedH = calcH(scale);
+      const candidate = scale >= 0.95 ? extractPullQuote(chunk) : undefined;
+      const pullQuote = candidate && usedH + pullQuoteHeight(candidate) + 72 <= budget ? candidate : undefined;
+      paginated.push({ ...card, contentChunk: chunk, displayTitle: '', scale, pullQuote });
     });
   });
 
-  // Number them if split
   const titleCounts: Record<string, number> = {};
-  paginated.forEach(card => {
+  paginated.forEach((card) => {
     titleCounts[card.title] = (titleCounts[card.title] || 0) + 1;
   });
 
   const titleCurrentIndex: Record<string, number> = {};
-
   for (let i = 0; i < paginated.length; i++) {
     const title = paginated[i].title;
     const totalForTitle = titleCounts[title];
-
     if (totalForTitle > 1) {
       titleCurrentIndex[title] = (titleCurrentIndex[title] || 0) + 1;
       paginated[i].displayTitle = `${title} (${titleCurrentIndex[title]}/${totalForTitle})`;
@@ -227,10 +365,117 @@ function paginateCards(cards: EpisodeCard[]) {
   return paginated;
 }
 
-// 全螢幕檢視的縮放。手機（< sm）左右不留白；頂列按鈕底緣在 53px，讓出 56px（遮罩的 pt-14）、底部留 8px。
-// 桌機維持左右 48、上下 140 的留白。
-// 手機多半比 9:16 細長、寬度先頂到，這時貼齊兩側拿掉圓角（容差 2px）；
-// 高度先頂到（如 Safari 工具列展開）就留著圓角，免得兩側剩幾 px 細縫像跑版
+/** 封面卡的 4 則重點話題：優先沿用主站挑出的重點段，不足 4 則再依段落長度補滿並照播出順序排 */
+function pickCoverTopics(episode: EpisodeData, head: EpisodeHead, headlineText: string): CoverTopic[] {
+  const endSec = head.endSeconds || timeToSeconds(episode.transcript?.at(-1)?.time ?? '');
+  const durations = episode.cards.map((card, i) => {
+    const start = timeToSeconds(card.time ?? '');
+    const next = i + 1 < episode.cards.length ? timeToSeconds(episode.cards[i + 1].time ?? '') : endSec;
+    return Math.max(0, next - start);
+  });
+
+  const chosen = new Set<number>();
+  for (const idx of head.mainSections) {
+    const c = episode.cards[idx];
+    if (c && c.title !== headlineText && chosen.size < 4) chosen.add(idx);
+  }
+
+  const extras = episode.cards
+    .map((card, idx) => ({ card, idx, dur: durations[idx] }))
+    .filter(({ card, idx }) => !chosen.has(idx) && card.title !== headlineText && !STRUCTURAL_TAGS.has(card.tag))
+    .sort((a, b) => b.dur - a.dur || a.idx - b.idx);
+
+  for (const item of extras) {
+    if (chosen.size >= 4) break;
+    chosen.add(item.idx);
+  }
+
+  // 極短集數如果非結構段不足，允許補入其他有標題段落
+  if (chosen.size < 2) {
+    episode.cards.forEach((card, idx) => {
+      if (chosen.size < 4 && !chosen.has(idx) && card.title !== headlineText) chosen.add(idx);
+    });
+  }
+
+  return Array.from(chosen)
+    .sort((a, b) => a - b)
+    .map((idx) => {
+      const card = episode.cards[idx];
+      return {
+        time: card.time ? clock(card.time) : '',
+        tag: card.tag || '話題',
+        title: card.title,
+      };
+    });
+}
+
+interface LoadedCoverThumb {
+  dataUrl: string;
+  canvas: HTMLCanvasElement;
+}
+
+/** 載入縮圖並以同源離屏 Canvas 裁成 920x518 16:9：同時保留 canvas 供匯出直繪，避開 Safari/WebKit foreignObject 漏畫 img 問題 */
+async function loadCleanCoverThumb(candidates: string[]): Promise<LoadedCoverThumb | null> {
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url, { mode: 'cors' });
+      if (!res.ok) continue;
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      try {
+        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = () => reject(new Error('image decode failed'));
+          el.src = objectUrl;
+        });
+        if (img.naturalWidth <= MISSING_THUMB_WIDTH || img.naturalHeight <= 0) continue;
+
+        const targetW = 920;
+        const targetH = 518;
+        const targetRatio = targetW / targetH;
+        const srcRatio = img.naturalWidth / img.naturalHeight;
+        let sx = 0;
+        let sy = 0;
+        let sw = img.naturalWidth;
+        let sh = img.naturalHeight;
+        if (srcRatio > targetRatio) {
+          sw = img.naturalHeight * targetRatio;
+          sx = (img.naturalWidth - sw) / 2;
+        } else {
+          sh = img.naturalWidth / targetRatio;
+          sy = (img.naturalHeight - sh) / 2;
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) continue;
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        return { dataUrl, canvas };
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    } catch {
+      // CORS / 404 / 離線皆安靜退回下一個候選或純排印封面
+    }
+  }
+  return null;
+}
+
+/** 繪製圓角矩形路徑，供匯出封面縮圖時貼合 DOM 圓角 */
+function drawRoundedRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
 function fullscreenFit() {
   const isPhone = window.innerWidth < 640;
   const availW = window.innerWidth - (isPhone ? 0 : 48);
@@ -239,220 +484,744 @@ function fullscreenFit() {
   return { scale, fullBleed: isPhone && 1080 * scale > availW - 2 };
 }
 
+// --- Shared Structural Pieces inside 1080x1920 Exportable Card ---
+function GoldRule({ ruleColor, goldColor, marginBottom = 42 }: { ruleColor: string; goldColor: string; marginBottom?: number }) {
+  return (
+    <div style={{ position: 'relative', height: '1px', background: ruleColor, marginBottom: `${marginBottom}px`, flexShrink: 0 }}>
+      <div style={{ position: 'absolute', left: 0, top: '-1px', width: '76px', height: '3px', background: goldColor }} />
+    </div>
+  );
+}
+
 // --- Reusable Component for 1080x1920 Card ---
-const ExportableCard = ({ card, index, isPreview = false, episode, isDark, totalCards }: ExportableCardProps) => {
+const ExportableCard = ({
+  card,
+  contentIndex,
+  totalContent,
+  isPreview = false,
+  episode,
+  headlineText,
+  coverTopics,
+  thumbDataUrl,
+  isDark,
+}: ExportableCardProps) => {
   if (!card) return null;
 
-  // Cover Card
-  if (card.type === 'cover') {
+  const p = getCardPalette(isDark);
+  const { year, month, day } = parseDate(episode.date);
+  const dateFormatted = episode.date.replaceAll('-', '/');
+  const mmdd = `${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`;
+  const weekday = weekdayOf(episode.date);
+  const episodeLabel = episode.episodeLabel || `第 ${episode.episodeNumber} 回`;
+  const duration = formatDuration(episode.durationMinutes);
+  const baseCanvasStyle = {
+    background: p.bg,
+    color: p.fg,
+    fontFamily: CARD_SANS,
+    padding: '84px 80px 72px',
+  } as const;
+
+  const headlineFontSize = widthInChars(headlineText) > 13 ? 58 : 66;
+
+  // --- 1. Summary Card (Auto-paginated 1~3 cards) ---
+  if (card.type === 'summary' && card.summaryPage) {
+    const sp = card.summaryPage;
+    const s = sp.scale;
+    const fs = Math.round(SUMMARY_BASE_FONT * s);
+    const itemPad = Math.round(28 * Math.max(0.75, s));
+    const pageLabel = sp.total > 1 ? `精簡總結 ${sp.page}/${sp.total}` : '精簡總結';
+
     return (
-      <div className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] bg-[#111111] overflow-hidden box-border flex flex-col p-[80px]`}>
-        <div style={CARD_STYLES.coverGoldBar}></div>
-        <div style={{ marginBottom: 'auto' }}>
-          <span className="whitespace-nowrap" style={CARD_STYLES.coverBadge}>
-            節目拆解 / 完整收錄
+      <div
+        className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] overflow-hidden box-border flex flex-col`}
+        style={baseCanvasStyle}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '20px', flexShrink: 0 }}>
+          <div style={{ fontSize: '28px', fontWeight: 700, color: p.yellow, letterSpacing: '0.04em', fontVariantNumeric: 'tabular-nums' }}>
+            {dateFormatted}
+            <span style={{ color: p.brown, margin: '0 10px' }}>・</span>
+            {episodeLabel}
+            <span style={{ color: p.brown, margin: '0 10px' }}>・</span>
+            {pageLabel}
+          </div>
+        </div>
+
+        <h1
+          style={{
+            fontFamily: CARD_SANS,
+            fontSize: `${headlineFontSize}px`,
+            fontWeight: 900,
+            color: p.fg,
+            lineHeight: 1.26,
+            letterSpacing: '-0.02em',
+            margin: '24px 0 30px',
+            flexShrink: 0,
+          }}
+        >
+          {headlineText}
+        </h1>
+
+        <GoldRule ruleColor={p.rule} goldColor={p.yellow} marginBottom={40} />
+
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' }}>
+          {sp.points.map((pt, idx) => (
+            <li
+              key={pt.num}
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '62px minmax(0, 1fr)',
+                gap: '20px',
+                paddingTop: idx === 0 ? '4px' : `${itemPad}px`,
+                paddingBottom: `${itemPad}px`,
+                borderTop: idx === 0 ? 'none' : `1px solid ${p.ruleSubtle}`,
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: CARD_MONO,
+                  fontSize: `${Math.max(24, Math.round(28 * s))}px`,
+                  fontWeight: 700,
+                  color: p.yellow,
+                  lineHeight: 1.65,
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                {pt.num}
+              </span>
+              <p
+                style={{
+                  fontFamily: CARD_SANS,
+                  fontSize: `${fs}px`,
+                  fontWeight: 400,
+                  lineHeight: SUMMARY_LH,
+                  color: p.body,
+                  margin: 0,
+                  letterSpacing: '0.01em',
+                }}
+              >
+                {pt.text}
+              </p>
+            </li>
+          ))}
+        </ul>
+
+        {sp.showTailNote && (
+          <div
+            style={{
+              marginTop: '44px',
+              padding: '26px 32px',
+              borderLeft: `4px solid ${p.ochre}`,
+              background: p.surface,
+              color: p.muted,
+              fontSize: '28px',
+              lineHeight: 1.6,
+            }}
+          >
+            <div style={{ fontWeight: 700, color: p.fg, marginBottom: '6px' }}>
+              {duration ? `本集全長 ${duration}・` : ''}共 {episode.cards.length} 段話題
+            </div>
+            <div>各段詳細對話、時間碼與重點引文，請往後滑看「段落紀錄」圖卡。</div>
+          </div>
+        )}
+
+        <div
+          style={{
+            marginTop: 'auto',
+            borderTop: `1px solid ${p.rule}`,
+            paddingTop: '28px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'baseline',
+            gap: '24px',
+            flexShrink: 0,
+          }}
+        >
+          <span style={{ fontSize: '28px', fontWeight: 400, color: p.muted, letterSpacing: '0.02em', whiteSpace: 'nowrap' }}>
+            逢田珠里依（≒JOY）｜SHOWROOM
+          </span>
+          <span
+            style={{
+              fontFamily: CARD_MONO,
+              fontSize: '26px',
+              fontWeight: 700,
+              color: p.ochre,
+              letterSpacing: '0.05em',
+              fontVariantNumeric: 'tabular-nums',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {sp.total > 1 ? `${sp.page} / ${sp.total}` : 'SUMMARY'}
           </span>
         </div>
-        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '84px', fontWeight: 900, color: '#FFFFFF', lineHeight: 1.35, margin: '0 0 40px 0' }}>
-          {episode.title}
-        </h1>
-        <div style={{ borderLeft: '4px solid #E8C97A', paddingLeft: '32px', marginBottom: '120px' }}>
-          <p style={{ fontSize: '32px', fontWeight: 300, color: '#aaa', margin: 0, lineHeight: 1.6 }}>
-            {episode.episodeLabel || `第 ${episode.episodeNumber} 回`}精華完整收錄。
-          </p>
-        </div>
-        <div style={{ borderTop: '1px solid #2A2A2A', paddingTop: '36px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          {/* 封面卡底寫死 #111111，不跟主題，所以固定用深色那一套 */}
-          <p style={CARD_STYLES.footer(true)}>逢田珠里依（≒JOY）｜SHOWROOM</p>
-        </div>
       </div>
     );
   }
 
-  // Ending Card
-  if (card.type === 'ending') {
+  // --- 2. Cover Card (16:9 Thumbnail or Pure Typography Date Fallback) ---
+  if (card.type === 'cover') {
+    const coverTitleSize = widthInChars(headlineText) > 12 ? 62 : 72;
     return (
-      <div className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] bg-[#111111] overflow-hidden box-border flex flex-col justify-center p-[80px]`}>
-        <div style={{ border: '1px solid rgba(232,201,122,0.3)', borderRadius: '16px', padding: '52px', marginBottom: '80px' }}>
-          <div style={{ fontFamily: 'var(--font-serif)', fontSize: '80px', color: 'rgba(232,201,122,0.2)', lineHeight: 0.8, marginBottom: '20px', fontWeight: 900 }}>&ldquo;</div>
-          <p style={{ fontFamily: 'var(--font-serif)', fontSize: '38px', fontWeight: 700, color: '#E8C97A', lineHeight: 1.7, margin: '0 0 28px 0' }}>
-            本集內容到此結束。
-          </p>
-          <p style={{ fontSize: '26px', fontWeight: 300, color: '#888', margin: 0 }}>— 逢田珠里依｜SHOWROOM</p>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
-          <div style={{ flex: 1, height: '1px', background: '#2A2A2A' }}></div>
-          <span style={{ fontSize: '24px', fontWeight: 700, color: '#555', letterSpacing: '0.2em' }}>END</span>
-          <div style={{ flex: 1, height: '1px', background: '#2A2A2A' }}></div>
-        </div>
-      </div>
-    );
-  }
-
-  // Summary Card (Standalone Poster Style)
-  if (card.type === 'summary') {
-    const s = card.scale ?? 1;
-    const spx = (base: number) => `${Math.round(base * s)}px`;
-    return (
-      <div className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] overflow-hidden box-border flex flex-col justify-center p-[80px]`} style={{ background: isDark ? '#111' : '#F9FAFB' }}>
-        <div style={{ position: 'absolute', top: '-10%', right: '-10%', width: '800px', height: '800px', background: isDark ? 'radial-gradient(circle, rgba(232,201,122,0.10) 0%, transparent 70%)' : 'radial-gradient(circle, rgba(169,124,43,0.10) 0%, transparent 70%)', borderRadius: '50%' }}></div>
-        <div style={{ position: 'absolute', bottom: '-10%', left: '-10%', width: '800px', height: '800px', background: isDark ? 'radial-gradient(circle, rgba(210,180,140,0.08) 0%, transparent 70%)' : 'radial-gradient(circle, rgba(138,106,75,0.08) 0%, transparent 70%)', borderRadius: '50%' }}></div>
-
-        <div style={{ zIndex: 10 }}>
-          <div style={{ textAlign: 'center', marginBottom: '50px' }}>
-            <span style={{ display: 'inline-block', background: isDark ? 'rgba(232,201,122,0.15)' : 'rgba(169,124,43,0.12)', border: isDark ? '1px solid rgba(232,201,122,0.4)' : '1px solid rgba(169,124,43,0.4)', color: isDark ? '#E8C97A' : '#A97C2B', padding: '12px 28px', borderRadius: '8px', fontSize: '28px', fontWeight: 700, letterSpacing: '0.1em' }}>
-              {episode.episodeLabel || `第 ${episode.episodeNumber} 回`}精華
-            </span>
+      <div
+        className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] overflow-hidden box-border flex flex-col`}
+        style={baseCanvasStyle}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '20px', flexShrink: 0 }}>
+          <div style={{ fontSize: '28px', fontWeight: 700, color: p.yellow, letterSpacing: '0.04em', fontVariantNumeric: 'tabular-nums' }}>
+            {dateFormatted}（{weekday}）
+            <span style={{ color: p.brown, margin: '0 10px' }}>・</span>
+            {episodeLabel}
+            {duration && (
+              <>
+                <span style={{ color: p.brown, margin: '0 10px' }}>・</span>
+                {duration}
+              </>
+            )}
           </div>
+          <div style={{ fontSize: '26px', fontWeight: 700, color: p.muted, letterSpacing: '0.08em', whiteSpace: 'nowrap' }}>
+            段落紀錄
+          </div>
+        </div>
 
-          <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '64px', fontWeight: 900, color: isDark ? '#FFFFFF' : '#111111', lineHeight: 1.4, marginBottom: '60px', textAlign: 'center', padding: '0 40px' }}>
-            {episode.title}
-          </h1>
+        {/* 16:9 Hero Frame: 920 x 518 */}
+        <div
+          data-cover-hero="true"
+          data-cover-border={p.tileBorder}
+          style={{
+            position: 'relative',
+            width: '920px',
+            height: '518px',
+            marginTop: '34px',
+            borderRadius: '12px',
+            overflow: 'hidden',
+            border: `1px solid ${p.tileBorder}`,
+            background: p.tileBg,
+            flexShrink: 0,
+          }}
+        >
+          {thumbDataUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- 已透過離屏 canvas 轉成同源 920x518 dataURL，確保 PNG/ZIP 匯出無 CORS 問題
+            <img
+              src={thumbDataUrl}
+              alt=""
+              style={{ width: '920px', height: '518px', display: 'block' }}
+            />
+          ) : (
+            <div
+              style={{
+                width: '100%',
+                height: '100%',
+                padding: '44px 56px',
+                boxSizing: 'border-box',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'baseline',
+                  fontFamily: CARD_MONO,
+                  fontSize: '28px',
+                  fontWeight: 700,
+                  color: p.ochre,
+                  letterSpacing: '0.08em',
+                }}
+              >
+                <span>{year}</span>
+                <span>EP.{episode.episodeNumber} ・ {episodeLabel}</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: '28px' }}>
+                <span
+                  style={{
+                    fontFamily: CARD_MONO,
+                    fontSize: '180px',
+                    fontWeight: 800,
+                    lineHeight: 1,
+                    letterSpacing: '-0.04em',
+                    color: p.cream,
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
+                  {mmdd}
+                </span>
+                <span style={{ fontFamily: CARD_SANS, fontSize: '42px', fontWeight: 700, color: p.ochre }}>
+                  週{weekday}
+                </span>
+              </div>
+              <div
+                style={{
+                  borderTop: `1px solid ${p.tileBorder}`,
+                  paddingTop: '22px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontSize: '26px',
+                  color: p.muted,
+                  letterSpacing: '0.03em',
+                }}
+              >
+                <span>逢田珠里依 SHOWROOM</span>
+                <span>共 {episode.cards.length} 段文字紀錄</span>
+              </div>
+            </div>
+          )}
+        </div>
 
-          <div style={{ background: isDark ? '#222' : '#FFFFFF', borderRadius: '24px', padding: '64px 56px', border: isDark ? '1px solid #333' : '1px solid #E5E7EB', boxShadow: isDark ? '0 20px 40px rgba(0,0,0,0.4)' : '0 20px 40px rgba(0,0,0,0.05)' }}>
-            <ul style={{ listStyleType: 'none', padding: 0, margin: 0 }}>
-              {(card.contentChunk || []).map((point: string, i: number) => (
-                <li key={i} style={{ fontSize: spx(SUMMARY_FONT), color: isDark ? '#EBEBEB' : '#333333', lineHeight: 1.65, marginBottom: i === (card.contentChunk || []).length - 1 ? 0 : spx(36), display: 'flex', gap: spx(24) }}>
-                  <span style={{ color: isDark ? '#E8C97A' : '#A97C2B', fontSize: spx(36), lineHeight: 1.4, flexShrink: 0 }}>✦</span>
-                  <div>{point}</div>
+        <h1
+          style={{
+            fontFamily: CARD_SANS,
+            fontSize: `${coverTitleSize}px`,
+            fontWeight: 900,
+            color: p.fg,
+            lineHeight: 1.24,
+            letterSpacing: '-0.02em',
+            margin: '44px 0 28px',
+            flexShrink: 0,
+          }}
+        >
+          {headlineText}
+        </h1>
+
+        <GoldRule ruleColor={p.rule} goldColor={p.yellow} marginBottom={32} />
+
+        {coverTopics.length > 0 && (
+          <div style={{ flex: 1, minHeight: 0 }}>
+            <p style={{ fontSize: '28px', fontWeight: 700, color: p.ochre, letterSpacing: '0.04em', margin: '0 0 22px' }}>
+              本集重點話題速覽（全 {episode.cards.length} 段）
+            </p>
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' }}>
+              {coverTopics.map((topic, idx) => (
+                <li
+                  key={`${topic.time}-${topic.title}`}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '116px 96px minmax(0, 1fr)',
+                    alignItems: 'baseline',
+                    gap: '16px',
+                    paddingTop: idx === 0 ? '6px' : '20px',
+                    paddingBottom: '20px',
+                    borderTop: idx === 0 ? 'none' : `1px solid ${p.ruleSubtle}`,
+                    fontSize: '32px',
+                    lineHeight: 1.4,
+                  }}
+                >
+                  <span style={{ fontFamily: CARD_MONO, fontSize: '28px', color: p.muted, fontVariantNumeric: 'tabular-nums' }}>
+                    {topic.time || '--:--'}
+                  </span>
+                  <span style={{ fontSize: '28px', fontWeight: 700, color: p.yellow, whiteSpace: 'nowrap' }}>
+                    {topic.tag}
+                  </span>
+                  <span
+                    style={{
+                      color: p.fg,
+                      fontWeight: 500,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {topic.title}
+                  </span>
                 </li>
               ))}
             </ul>
           </div>
+        )}
 
-          <div style={{ textAlign: 'center', marginTop: '60px' }}>
-            <p style={{ fontSize: '28px', color: isDark ? '#666' : '#9ca3af', letterSpacing: '0.05em', margin: 0 }}>
-              逢田珠里依（≒JOY）｜SHOWROOM
-            </p>
-          </div>
+        <div
+          style={{
+            marginTop: 'auto',
+            borderTop: `1px solid ${p.rule}`,
+            paddingTop: '28px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'baseline',
+            gap: '24px',
+            flexShrink: 0,
+          }}
+        >
+          <span style={{ fontSize: '28px', fontWeight: 400, color: p.muted, letterSpacing: '0.02em', whiteSpace: 'nowrap' }}>
+            逢田珠里依（≒JOY）｜SHOWROOM
+          </span>
+          <span style={{ fontFamily: CARD_MONO, fontSize: '26px', fontWeight: 700, color: p.ochre, letterSpacing: '0.1em' }}>
+            COVER
+          </span>
         </div>
       </div>
     );
   }
 
-  // Content Card
-  const cardBg = isDark ? '#1a1a1a' : '#F9FAFB';
-  const titleColor = isDark ? '#FFFFFF' : '#111111';
-  const textColor = isDark ? '#DDDDDD' : '#333333';
+  // --- 3. Ending Card ---
+  if (card.type === 'ending') {
+    return (
+      <div
+        className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] overflow-hidden box-border flex flex-col`}
+        style={baseCanvasStyle}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '20px', flexShrink: 0 }}>
+          <div style={{ fontSize: '28px', fontWeight: 700, color: p.yellow, letterSpacing: '0.04em', fontVariantNumeric: 'tabular-nums' }}>
+            {dateFormatted}（{weekday}）
+            <span style={{ color: p.brown, margin: '0 10px' }}>・</span>
+            {episodeLabel}
+          </div>
+          <div style={{ fontFamily: CARD_MONO, fontSize: '26px', fontWeight: 700, color: p.muted, letterSpacing: '0.16em' }}>
+            FIN
+          </div>
+        </div>
 
-  const contentIndex = index;
-  const totalContent = Math.max(1, totalCards - 2);
+        <div style={{ margin: 'auto 0' }}>
+          <div style={{ width: '72px', height: '4px', background: p.yellow, marginBottom: '40px' }} />
+          <h2
+            style={{
+              fontFamily: CARD_SANS,
+              fontSize: `${headlineFontSize}px`,
+              fontWeight: 900,
+              color: p.fg,
+              lineHeight: 1.26,
+              letterSpacing: '-0.02em',
+              margin: '0 0 24px',
+            }}
+          >
+            {headlineText}
+          </h2>
+          <p style={{ fontSize: '30px', fontWeight: 500, color: p.ochre, lineHeight: 1.6, margin: '0 0 54px', fontVariantNumeric: 'tabular-nums' }}>
+            第 {episode.episodeNumber} 回{duration ? ` ・ 全長 ${duration}` : ''} ・ 共 {episode.cards.length} 段紀錄
+          </p>
+          <div style={{ height: '1px', background: p.rule, marginBottom: '46px' }} />
+          <p style={{ fontFamily: CARD_SANS, fontSize: '40px', fontWeight: 800, color: p.yellow, lineHeight: 1.45, margin: '0 0 18px' }}>
+            本集紀錄到此結束。
+          </p>
+          <p style={{ fontSize: '29px', fontWeight: 400, color: p.muted, lineHeight: 1.65, margin: 0 }}>
+            完整逐字稿、時間軸與精選片段，請見非公式紀錄站。
+          </p>
+        </div>
+
+        <div
+          style={{
+            marginTop: 'auto',
+            borderTop: `1px solid ${p.rule}`,
+            paddingTop: '28px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'baseline',
+            gap: '24px',
+            flexShrink: 0,
+          }}
+        >
+          <span style={{ fontSize: '25px', fontWeight: 400, color: p.muted, letterSpacing: '0.02em', whiteSpace: 'nowrap' }}>
+            逢田珠里依（≒JOY）｜SHOWROOM 非公式紀錄站
+          </span>
+          <span style={{ fontFamily: CARD_MONO, fontSize: '26px', fontWeight: 700, color: p.ochre, letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
+            Archive-Jurii
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  // --- 4. Content / Section Card (No pill, no watermark, no inner box) ---
   const scale = card.scale ?? 1;
   const px = (base: number) => `${Math.round(base * scale)}px`;
+  const timeClock = card.time ? clock(card.time) : '';
+  const items = card.contentChunk || [];
 
   return (
-    <div className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] overflow-hidden box-border flex flex-col p-[72px_80px]`} style={{ background: cardBg }}>
-
-      <div className="whitespace-nowrap" style={{ position: 'absolute', top: '72px', right: '80px', fontSize: '28px', fontWeight: 300, color: '#aaa', letterSpacing: '0.05em' }}>
-        {contentIndex} / {totalContent}
+    <div
+      className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] overflow-hidden box-border flex flex-col`}
+      style={baseCanvasStyle}
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '20px', flexShrink: 0 }}>
+        <div style={{ fontSize: '30px', fontWeight: 700, color: p.yellow, letterSpacing: '0.04em', fontVariantNumeric: 'tabular-nums' }}>
+          {card.tag || '話題'}
+          {timeClock && (
+            <>
+              <span style={{ color: p.brown, margin: '0 10px' }}>・</span>
+              <span style={{ fontFamily: CARD_MONO, fontWeight: 700 }}>{timeClock}</span>
+            </>
+          )}
+        </div>
+        <div style={{ fontFamily: CARD_MONO, fontSize: '28px', fontWeight: 700, color: p.muted, letterSpacing: '0.05em', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+          {contentIndex} / {totalContent}
+        </div>
       </div>
 
-      <div style={{ marginBottom: '72px' }}>
-        {card.tag && (
-          <div className="whitespace-nowrap inline-flex items-center" style={{ ...getTagStyle(isDark), borderRadius: '8px', padding: '14px 28px' }}>
-            <span style={{ fontSize: '34px', fontWeight: 700, letterSpacing: '0.06em' }}>{card.tag}</span>
+      <h2
+        style={{
+          fontFamily: CARD_SANS,
+          fontSize: `${TITLE_FONT}px`,
+          fontWeight: 900,
+          color: p.fg,
+          lineHeight: 1.28,
+          letterSpacing: '-0.02em',
+          margin: '26px 0 30px',
+          flexShrink: 0,
+        }}
+      >
+        {card.displayTitle}
+      </h2>
+
+      <GoldRule ruleColor={p.rule} goldColor={p.yellow} marginBottom={42} />
+
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+        {items.map((raw, idx) => {
+          const isQuote = raw.startsWith('QUOTE:') || raw.startsWith('>');
+          if (isQuote) {
+            const quoteText = stripMarks(raw);
+            return (
+              <div
+                key={idx}
+                style={{
+                  borderLeft: `5px solid ${p.yellow}`,
+                  padding: '18px 0 18px 34px',
+                  marginTop: idx === 0 ? '0' : '24px',
+                  marginBottom: '24px',
+                }}
+              >
+                <p
+                  style={{
+                    fontFamily: CARD_SANS,
+                    fontSize: px(QUOTE_FONT),
+                    fontWeight: 700,
+                    color: p.quoteText,
+                    lineHeight: QUOTE_LH,
+                    margin: 0,
+                  }}
+                >
+                  「{quoteText}」
+                </p>
+              </div>
+            );
+          }
+
+          const split = splitLeadBody(raw);
+          if (split) {
+            return (
+              <div
+                key={idx}
+                style={{
+                  paddingTop: idx === 0 ? '0' : `${Math.round(34 * scale)}px`,
+                  paddingBottom: `${Math.round(34 * scale)}px`,
+                  borderTop: idx === 0 ? 'none' : `1px solid ${p.ruleSubtle}`,
+                }}
+              >
+                <h3
+                  style={{
+                    fontFamily: CARD_SANS,
+                    fontSize: px(32),
+                    fontWeight: 800,
+                    color: p.yellow,
+                    lineHeight: 1.35,
+                    margin: '0 0 14px',
+                    letterSpacing: '0.01em',
+                  }}
+                >
+                  {split.lead}
+                </h3>
+                <p
+                  style={{
+                    fontFamily: CARD_SANS,
+                    fontSize: px(BODY_FONT),
+                    fontWeight: 400,
+                    color: p.body,
+                    lineHeight: BODY_LH,
+                    margin: 0,
+                  }}
+                >
+                  <ReactMarkdown
+                    components={{
+                      p: ({ children }) => <>{children}</>,
+                      strong: ({ children }) => (
+                        <strong style={{ color: p.yellow, fontWeight: 700 }}>{children}</strong>
+                      ),
+                    }}
+                  >
+                    {split.body}
+                  </ReactMarkdown>
+                </p>
+              </div>
+            );
+          }
+
+          return (
+            <div
+              key={idx}
+              style={{
+                paddingTop: idx === 0 ? '0' : `${Math.round(28 * scale)}px`,
+                paddingBottom: `${Math.round(28 * scale)}px`,
+                borderTop: idx === 0 ? 'none' : `1px solid ${p.ruleSubtle}`,
+              }}
+            >
+              <ReactMarkdown
+                components={{
+                  p: ({ children }) => (
+                    <p style={{ fontFamily: CARD_SANS, fontSize: px(BODY_FONT), fontWeight: 400, color: p.body, lineHeight: BODY_LH, margin: 0 }}>
+                      {children}
+                    </p>
+                  ),
+                  strong: ({ children }) => (
+                    <strong style={{ color: p.yellow, fontWeight: 700 }}>{children}</strong>
+                  ),
+                  ul: ({ children }) => <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>{children}</ul>,
+                  li: ({ children }) => (
+                    <li style={{ fontFamily: CARD_SANS, fontSize: px(BODY_FONT), fontWeight: 400, color: p.body, lineHeight: BODY_LH, margin: 0, listStyle: 'none' }}>
+                      {children}
+                    </li>
+                  ),
+                  blockquote: ({ children }) => (
+                    <div style={{ borderLeft: `5px solid ${p.yellow}`, padding: '16px 0 16px 32px' }}>
+                      <p style={{ fontFamily: CARD_SANS, fontSize: px(QUOTE_FONT), fontWeight: 700, color: p.quoteText, lineHeight: QUOTE_LH, margin: 0 }}>
+                        {children}
+                      </p>
+                    </div>
+                  ),
+                }}
+              >
+                {raw}
+              </ReactMarkdown>
+            </div>
+          );
+        })}
+
+        {card.pullQuote && (
+          <div
+            style={{
+              marginTop: 'auto',
+              marginBottom: '36px',
+              borderLeft: `5px solid ${p.yellow}`,
+              padding: '18px 0 18px 34px',
+            }}
+          >
+            <p
+              style={{
+                fontFamily: CARD_SANS,
+                fontSize: '24px',
+                fontWeight: 700,
+                color: p.ochre,
+                letterSpacing: '0.08em',
+                margin: '0 0 12px',
+              }}
+            >
+              當段重點引文
+            </p>
+            <p
+              style={{
+                fontFamily: CARD_SANS,
+                fontSize: '34px',
+                fontWeight: 700,
+                color: p.quoteText,
+                lineHeight: 1.55,
+                margin: 0,
+              }}
+            >
+              「{card.pullQuote}」
+            </p>
           </div>
         )}
       </div>
 
-      <div style={CARD_STYLES.bigNumber(isDark)}>
-        {String(contentIndex).padStart(2, '0')}
-      </div>
-
-      <div style={{ position: 'relative', zIndex: 1, flex: 1, display: 'flex', flexDirection: 'column' }}>
-        <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '64px', fontWeight: 900, color: titleColor, lineHeight: 1.35, margin: '0 0 48px 0' }}>
-          {card.displayTitle}
-        </h2>
-        <div style={{ width: '48px', height: '4px', background: isDark ? '#E8C97A' : '#A97C2B', borderRadius: '2px', marginBottom: '52px' }}></div>
-
-        <div style={CARD_STYLES.contentBody(isDark)}>
-
-          <ReactMarkdown
-            components={{
-              p: ({node, ...props}) => {
-                void node;
-                if (typeof props.children === 'string' && props.children.startsWith('QUOTE:')) {
-                  const quoteText = props.children.replace('QUOTE:', '');
-                  return (
-                    <div style={CARD_STYLES.quoteBlock(isDark)}>
-                      <p style={{ ...CARD_STYLES.quoteText(isDark), fontSize: px(QUOTE_FONT) }}>
-                        「{quoteText}」
-                      </p>
-                    </div>
-                  );
-                }
-                return <p style={{ ...CARD_STYLES.paragraph(textColor), fontSize: px(BODY_FONT) }} {...props} />;
-              },
-              strong: ({node, ...props}) => {
-                void node;
-                // 標題已有顏色區分，900 在手機上太粗；用 500（layout.tsx 有載 Noto Sans TC 500）
-                return <strong style={{ color: isDark ? '#E8C97A' : '#8A6A4B', fontWeight: 500 }} {...props} />;
-              },
-              ul: ({node, ...props}) => {
-                void node;
-                // 每條開頭都有金色標題，不再加項目符號
-                return <ul style={{ margin: '0 0 32px', padding: 0 }} {...props} />;
-              },
-              li: ({node, ...props}) => {
-                void node;
-                return <li style={{ fontSize: px(BODY_FONT), color: textColor, lineHeight: 1.8, marginBottom: '16px', listStyleType: 'none' }} {...props} />;
-              },
-              blockquote: ({node, ...props}) => {
-                void node;
-                return (
-                  <div style={CARD_STYLES.quoteBlock(isDark)}>
-                    <p style={{ ...CARD_STYLES.quoteText(isDark), fontSize: px(QUOTE_FONT) }}>
-                      {props.children}
-                    </p>
-                  </div>
-                );
-              },
-            }}
-          >
-            {card.contentChunk?.join('\n\n') || ''}
-          </ReactMarkdown>
-
-        </div>
-      </div>
-
-      <div style={CARD_STYLES.footerDivider(isDark)}>
-        <p className="whitespace-nowrap" style={CARD_STYLES.footer(isDark)}>逢田珠里依（≒JOY）｜SHOWROOM</p>
+      <div
+        style={{
+          marginTop: 'auto',
+          borderTop: `1px solid ${p.rule}`,
+          paddingTop: '28px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'baseline',
+          gap: '24px',
+          flexShrink: 0,
+        }}
+      >
+        <span style={{ fontSize: '28px', fontWeight: 400, color: p.muted, letterSpacing: '0.02em', whiteSpace: 'nowrap' }}>
+          逢田珠里依（≒JOY）｜SHOWROOM
+        </span>
+        <span style={{ fontFamily: CARD_MONO, fontSize: '26px', fontWeight: 600, color: p.ochre, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+          {dateFormatted} ・ {episodeLabel}
+        </span>
       </div>
     </div>
   );
 };
 
-/** 清單上的分類與名稱。總結是單獨一張，封面起才是段落紀錄那一套，頁碼從封面算 */
+/** 清單上的分類與名稱。總結可自動拆成 1~3 張，封面起才是段落紀錄那一套 */
 function cardLabel(card: RenderableCard): [tag: string, name: string] {
-  if (card.type === 'summary') return ['總結', '精簡總結'];
+  if (card.type === 'summary') {
+    const sp = card.summaryPage;
+    if (sp && sp.total > 1) return ['總結', `精簡總結 (${sp.page}/${sp.total})`];
+    return ['總結', '精簡總結'];
+  }
   if (card.type === 'cover') return ['封面', '段落紀錄的封面'];
   if (card.type === 'ending') return ['封底', '結尾'];
   return [card.tag ?? '', card.displayTitle ?? ''];
 }
 
-export default function CardMode({ episode, canPlay, onSeekSection }: { episode: EpisodeData; canPlay: boolean; onSeekSection?: (sec: number) => void }) {
+export default function CardMode({
+  episode,
+  head,
+  canPlay,
+  videoHidden = false,
+  onSeekSection,
+}: {
+  episode: EpisodeData;
+  head: EpisodeHead;
+  canPlay: boolean;
+  videoHidden?: boolean;
+  onSeekSection?: (sec: number) => void;
+}) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const { theme } = useTheme();
+  const { resolvedTheme } = useTheme();
   const [downloading, setDownloading] = useState<'one' | 'all' | null>(null);
   const [downloadProgress, setDownloadProgress] = useState({ current: 0, total: 0 });
   const [scale, setScale] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [thumbDataUrl, setThumbDataUrl] = useState<string | null>(null);
+  const thumbCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const thumbPromiseRef = useRef<Promise<LoadedCoverThumb | null>>(Promise.resolve(null));
   const [{ scale: fullScale, fullBleed }, setFullFit] = useState(() =>
-    typeof window === 'undefined' ? { scale: 0.4, fullBleed: false } : fullscreenFit());
+    typeof window === 'undefined' ? { scale: 0.4, fullBleed: false } : fullscreenFit(),
+  );
   const containerRef = useRef<HTMLDivElement>(null);
   const hiddenContainerRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
 
-  // 系統設了「減少動態」就不要橫移換卡，淡入淡出保留：
-  // 會造成前庭不適的是位移，不是透明度
+  const headlineText = useMemo(() => head.headline.join('') || episode.title, [head.headline, episode.title]);
+  const coverTopics = useMemo(() => pickCoverTopics(episode, head, headlineText), [episode, head, headlineText]);
+
+  // 載入封面縮圖為同源 920x518 dataURL（YouTube 的 /vi/*.jpg 帶 Access-Control-Allow-Origin: *）
+  useEffect(() => {
+    let cancelled = false;
+    const candidates: string[] = [];
+    if (head.thumbFile) {
+      candidates.push(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/episode-thumbs/${head.thumbFile}`);
+    } else if (!videoHidden) {
+      const videoId = extractYouTubeId(episode.youtubeUrl);
+      if (videoId) {
+        candidates.push(
+          `https://i.ytimg.com/vi/${videoId}/sddefault.jpg`,
+          `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+        );
+      }
+    }
+
+    const promise = candidates.length > 0 ? loadCleanCoverThumb(candidates) : Promise.resolve(null);
+    thumbPromiseRef.current = promise;
+    promise.then((loaded) => {
+      if (!cancelled) {
+        thumbCanvasRef.current = loaded?.canvas ?? null;
+        setThumbDataUrl(loaded?.dataUrl ?? null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [episode.youtubeUrl, head.thumbFile, videoHidden]);
+
   const reduceMotion = useReducedMotion();
   const slideX = reduceMotion ? 0 : 60;
 
-  // Touch swipe states
   const touchStartRef = useRef<number | null>(null);
   const touchEndRef = useRef<number | null>(null);
-
-  const minSwipeDistance = 40; // Only requires a 40px swipe, very sensitive!
+  const minSwipeDistance = 40;
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchEndRef.current = null;
@@ -466,11 +1235,9 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
   const handleTouchEndAction = () => {
     if (touchStartRef.current === null || touchEndRef.current === null) return;
     const distance = touchStartRef.current - touchEndRef.current;
-    const isLeftSwipe = distance > minSwipeDistance;
-    const isRightSwipe = distance < -minSwipeDistance;
-    if (isLeftSwipe) {
+    if (distance > minSwipeDistance) {
       handleNext();
-    } else if (isRightSwipe) {
+    } else if (distance < -minSwipeDistance) {
       handlePrev();
     }
   };
@@ -480,10 +1247,7 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
       const updateFullScale = () => setFullFit(fullscreenFit());
       updateFullScale();
       window.addEventListener('resize', updateFullScale);
-
-      // Prevent scrolling on body when in fullscreen
       document.body.style.overflow = 'hidden';
-
       return () => {
         window.removeEventListener('resize', updateFullScale);
         document.body.style.overflow = '';
@@ -491,22 +1255,31 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
     }
   }, [isFullscreen]);
 
-  const cardsToRender: RenderableCard[] = [
-    { type: 'summary', contentChunk: episode.summary, scale: summaryScale(episode.title, episode.summary) },
-    { type: 'cover' },
-    ...paginateCards(episode.cards).map((card) => ({ type: 'content' as const, ...card })),
-    { type: 'ending' },
-  ];
+  const { cardsToRender, summaryCount, totalContent } = useMemo(() => {
+    const summaryPages = paginateSummary(episode.summary, headlineText);
+    const contentCards = paginateCards(episode.cards);
+    const list: RenderableCard[] = [
+      ...summaryPages.map((summaryPage) => ({ type: 'summary' as const, summaryPage })),
+      { type: 'cover' },
+      ...contentCards.map((card) => ({ type: 'content' as const, ...card })),
+      { type: 'ending' },
+    ];
+    return { cardsToRender: list, summaryCount: summaryPages.length, totalContent: contentCards.length };
+  }, [episode.summary, episode.cards, headlineText]);
+
   const total = cardsToRender.length;
-  /** 圖卡上印的頁碼：總結自成一張，其他從封面開始數 */
-  const numbering = (i: number) => (i === 0 ? { index: 0, totalCards: 1 } : { index: i - 1, totalCards: total - 1 });
+  /** 段落卡頁碼從 1 起算，不把精簡總結、封面、封底算進去 */
+  const numbering = (i: number) => ({
+    contentIndex: Math.max(1, i - summaryCount),
+    totalContent: Math.max(1, totalContent),
+  });
 
   const handleNext = () => {
-    if (currentIndex < cardsToRender.length - 1) setCurrentIndex(prev => prev + 1);
+    if (currentIndex < cardsToRender.length - 1) setCurrentIndex((prev) => prev + 1);
   };
 
   const handlePrev = () => {
-    if (currentIndex > 0) setCurrentIndex(prev => prev - 1);
+    if (currentIndex > 0) setCurrentIndex((prev) => prev - 1);
   };
 
   /** 存成圖。only 有傳就只存那一張 PNG，沒傳就整集包成 ZIP */
@@ -515,26 +1288,58 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
     setDownloading(only === undefined ? 'all' : 'one');
     setDownloadProgress({ current: 0, total: 0 });
     try {
+      const loadedThumb = await thumbPromiseRef.current;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
       const htmlToImage = await import('html-to-image');
       const { saveAs } = await import('file-saver');
 
       const cardElements = hiddenContainerRef.current.querySelectorAll<HTMLElement>('.export-card');
-
-      // 標題含有 / 等字元，不能直接當檔名
       const safeTitle = episode.title.replace(/[\\/:*?"<>|]/g, '-').trim() || 'card';
       const fileName = (i: number) => `Card-${String(i).padStart(2, '0')}`;
-      const renderCard = (node: HTMLElement) =>
-        htmlToImage.toPng(node, {
+      const renderCard = async (node: HTMLElement) => {
+        const canvas = await htmlToImage.toCanvas(node, {
           pixelRatio: 1,
-          quality: 1.0,
           style: { transform: 'scale(1)', transformOrigin: 'top left' },
-          cacheBust: true,
+          cacheBust: false,
         });
+        // Safari / WebKit 的 foreignObject 偶爾會在 img 解碼完成前就輸出空白，
+        // 對封面縮圖直接用同源離屏 canvas 補繪到精確座標，保證所有瀏覽器都有清晰縮圖。
+        const heroEl = node.querySelector<HTMLElement>('[data-cover-hero="true"]');
+        const thumbCanvas = loadedThumb?.canvas ?? thumbCanvasRef.current;
+        if (heroEl && thumbCanvas) {
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            const x = heroEl.offsetLeft;
+            const y = heroEl.offsetTop;
+            const w = heroEl.offsetWidth;
+            const h = heroEl.offsetHeight;
+            ctx.save();
+            drawRoundedRectPath(ctx, x, y, w, h, 12);
+            ctx.clip();
+            ctx.drawImage(thumbCanvas, x, y, w, h);
+            ctx.restore();
+            ctx.save();
+            drawRoundedRectPath(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 12);
+            ctx.strokeStyle = heroEl.dataset.coverBorder || '#352b22';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+        return canvas.toDataURL('image/png', 1.0);
+      };
 
       if (only !== undefined) {
         const dataUrl = await renderCard(cardElements[only]);
         const blob = await (await fetch(dataUrl)).blob();
-        saveAs(blob, only === 0 ? `${safeTitle}.png` : `${safeTitle}-${fileName(only)}.png`);
+        const outName =
+          only < summaryCount
+            ? summaryCount === 1
+              ? `${safeTitle}.png`
+              : `${safeTitle}-Summary-${only + 1}.png`
+            : `${safeTitle}-${fileName(only)}.png`;
+        saveAs(blob, outName);
         return;
       }
 
@@ -560,7 +1365,7 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
         return;
       }
 
-      const content = await zip.generateAsync({type: 'blob'});
+      const content = await zip.generateAsync({ type: 'blob' });
       saveAs(content, `${safeTitle}-Cards.zip`);
 
       if (failedCards.length > 0) {
@@ -574,13 +1379,10 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
     }
   };
 
-  // Guard against an out-of-bounds index while the card collection changes.
   const currentCard = cardsToRender[currentIndex] || cardsToRender[0];
-  const isDark = theme === 'dark';
-
+  const isDark = resolvedTheme !== 'light';
   const position = Math.min(currentIndex + 1, total);
 
-  // 換卡時清單跟著捲到那一列。只動清單自己的捲軸，不碰整頁
   const listRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const list = listRef.current;
@@ -595,7 +1397,6 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
   useEffect(() => {
     if (!containerRef.current) return;
 
-    // Fallback for older browsers
     if (typeof ResizeObserver === 'undefined') {
       const updateScale = () => {
         if (containerRef.current) {
@@ -607,7 +1408,7 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
       return () => window.removeEventListener('resize', updateScale);
     }
 
-    const observer = new ResizeObserver(entries => {
+    const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
         setScale(entry.contentRect.width / 1080);
       }
@@ -621,11 +1422,10 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
       if (e.key === 'Escape') {
         setIsFullscreen(false);
       } else if (e.key === 'ArrowRight') {
-        setCurrentIndex(prev => Math.min(prev + 1, cardsToRender.length - 1));
+        setCurrentIndex((prev) => Math.min(prev + 1, cardsToRender.length - 1));
       } else if (e.key === 'ArrowLeft') {
-        setCurrentIndex(prev => Math.max(prev - 1, 0));
+        setCurrentIndex((prev) => Math.max(prev - 1, 0));
       } else if (e.key === 'Tab' && isFullscreen && overlayRef.current) {
-        // 全螢幕是蓋住整頁的對話框，Tab 不該跑到底下那層看不見的頁面去
         const focusables = overlayRef.current.querySelectorAll<HTMLElement>(
           'button:not([disabled]), a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
         );
@@ -649,15 +1449,12 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [cardsToRender.length, isFullscreen]);
 
-  // 開啟時把焦點送進對話框，關閉時還給原本那顆按鈕，
-  // 不然鍵盤使用者關掉全螢幕後焦點會掉回 body，得從頭 Tab 一次
   useEffect(() => {
     if (!isFullscreen) return;
     const previous = document.activeElement as HTMLElement | null;
     overlayRef.current?.focus();
     return () => previous?.focus?.();
   }, [isFullscreen]);
-
 
   return (
     <>
@@ -679,17 +1476,14 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEndAction}
           >
-            {/* Top Navigation Bar - Cleanly positioned at top, zero collision with card */}
-            <div 
+            <div
               className="absolute top-0 inset-x-0 h-16 z-10 flex items-center justify-between px-6 pointer-events-none"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Progress counter badge (top-left) */}
               <div className="pointer-events-auto bg-zinc-900/90 text-zinc-100 text-meta font-bold px-4 py-1.5 rounded-full border border-zinc-700/60 shadow-lg tracking-wider">
                 {Math.min(currentIndex + 1, cardsToRender.length)} / {cardsToRender.length}
               </div>
 
-              {/* Close Button (top-right) */}
               <button
                 onClick={() => setIsFullscreen(false)}
                 className="pointer-events-auto bg-zinc-900/90 hover:bg-zinc-700 text-white p-2.5 rounded-full transition border border-zinc-700/60 hover:border-zinc-400 shadow-lg active:scale-95"
@@ -700,9 +1494,8 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
               </button>
             </div>
 
-            {/* Desktop Navigation Arrows (Side controls) */}
             {currentIndex > 0 && (
-              <button 
+              <button
                 onClick={(e) => { e.stopPropagation(); handlePrev(); }}
                 className="hidden sm:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-10 bg-zinc-900/80 hover:bg-zinc-700 text-white p-3.5 rounded-full transition border border-zinc-700/60 hover:border-zinc-400 shadow-xl active:scale-95"
                 aria-label="上一張"
@@ -711,7 +1504,7 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
               </button>
             )}
             {currentIndex < cardsToRender.length - 1 && (
-              <button 
+              <button
                 onClick={(e) => { e.stopPropagation(); handleNext(); }}
                 className="hidden sm:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-10 bg-zinc-900/80 hover:bg-zinc-700 text-white p-3.5 rounded-full transition border border-zinc-700/60 hover:border-zinc-400 shadow-xl active:scale-95"
                 aria-label="下一張"
@@ -720,13 +1513,11 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
               </button>
             )}
 
-            {/* Scaled Container for Fullscreen - 100% Mathematically Centered */}
             <div
               className={`relative overflow-hidden shadow-2xl bg-zinc-950 flex-shrink-0 ${fullBleed ? '' : 'rounded-2xl sm:rounded-[36px] border border-zinc-800/80'}`}
               style={{ width: `${Math.round(1080 * fullScale)}px`, height: `${Math.round(1920 * fullScale)}px` }}
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Tap Left/Right zones for navigation on mobile / touch */}
               <div className="absolute inset-y-0 left-0 w-1/4 z-30 cursor-w-resize" onClick={(e) => { e.stopPropagation(); handlePrev(); }} />
               <div className="absolute inset-y-0 right-0 w-1/4 z-30 cursor-e-resize" onClick={(e) => { e.stopPropagation(); handleNext(); }} />
 
@@ -743,7 +1534,16 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
                     transition={{ duration: 0.18 }}
                     className="w-full h-full"
                   >
-                    <ExportableCard card={currentCard} {...numbering(currentIndex)} isPreview={true} episode={episode} isDark={isDark} />
+                    <ExportableCard
+                      card={currentCard}
+                      {...numbering(currentIndex)}
+                      isPreview={true}
+                      episode={episode}
+                      headlineText={headlineText}
+                      coverTopics={coverTopics}
+                      thumbDataUrl={thumbDataUrl}
+                      isDark={isDark}
+                    />
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -754,8 +1554,6 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
 
       {/* 左邊選哪一張，中間大圖，右邊換卡與下載；窄一點時按鈕排到圖下面，手機由上往下排，清單放最後 */}
       <div className="grid w-full grid-cols-1 items-start gap-x-9 gap-y-4.5 md:grid-cols-[minmax(0,1fr)_340px] min-[68.75rem]:grid-cols-[minmax(0,1fr)_380px_260px]">
-
-        {/* The viewport container that scales down the 1080x1920 card */}
         <div
           ref={containerRef}
           className="group relative isolate mx-auto w-full max-w-[330px] md:col-start-2 md:row-start-1 md:max-w-none aspect-[9/16] overflow-hidden rounded-[20px] bg-zinc-950 ring-1 ring-zinc-200 dark:ring-zinc-800 select-none"
@@ -763,13 +1561,9 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEndAction}
         >
-
-
-          {/* Navigation Overlays */}
           <div className="absolute inset-y-0 left-0 w-1/6 z-50 cursor-w-resize" onClick={(e) => { e.stopPropagation(); handlePrev(); }} />
           <div className="absolute inset-y-0 right-0 w-1/6 z-50 cursor-e-resize" onClick={(e) => { e.stopPropagation(); handleNext(); }} />
 
-          {/* Visual Arrows (Only show on hover for better immersion) */}
           {currentIndex > 0 && (
             <div className="absolute left-4 top-1/2 -translate-y-1/2 z-40 bg-black/50 p-3 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
               <ChevronLeft size={28} />
@@ -781,22 +1575,31 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
             </div>
           )}
 
-          {/* Scaled Container. We use a container that is exactly 1080x1920, and scale it down to fit the parent. */}
-          <div className="absolute top-0 left-0 origin-top-left w-[1080px] h-[1920px] transition-opacity duration-300"
-               style={{ transform: `scale(${scale})`, opacity: scale > 0 ? 1 : 0 }}
+          <div
+            className="absolute top-0 left-0 origin-top-left w-[1080px] h-[1920px] transition-opacity duration-300"
+            style={{ transform: `scale(${scale})`, opacity: scale > 0 ? 1 : 0 }}
           >
-             <AnimatePresence mode="wait">
-               <motion.div
-                 key={currentIndex}
-                 initial={{ opacity: 0, x: slideX ? 100 : 0 }}
-                 animate={{ opacity: 1, x: 0 }}
-                 exit={{ opacity: 0, x: slideX ? -100 : 0 }}
-                 transition={{ duration: 0.2 }}
-                 className="w-full h-full"
-               >
-                 <ExportableCard card={currentCard} {...numbering(currentIndex)} isPreview={true} episode={episode} isDark={isDark} />
-               </motion.div>
-             </AnimatePresence>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentIndex}
+                initial={{ opacity: 0, x: slideX ? 100 : 0 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: slideX ? -100 : 0 }}
+                transition={{ duration: 0.2 }}
+                className="w-full h-full"
+              >
+                <ExportableCard
+                  card={currentCard}
+                  {...numbering(currentIndex)}
+                  isPreview={true}
+                  episode={episode}
+                  headlineText={headlineText}
+                  coverTopics={coverTopics}
+                  thumbDataUrl={thumbDataUrl}
+                  isDark={isDark}
+                />
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
 
@@ -863,10 +1666,19 @@ export default function CardMode({ episode, canPlay, onSeekSection }: { episode:
         aria-hidden="true"
       >
         {cardsToRender.map((card, i) => (
-          <ExportableCard key={i} card={card} {...numbering(i)} isPreview={false} episode={episode} isDark={isDark} />
+          <ExportableCard
+            key={i}
+            card={card}
+            {...numbering(i)}
+            isPreview={false}
+            episode={episode}
+            headlineText={headlineText}
+            coverTopics={coverTopics}
+            thumbDataUrl={thumbDataUrl}
+            isDark={isDark}
+          />
         ))}
       </div>
-
     </>
   );
 }
