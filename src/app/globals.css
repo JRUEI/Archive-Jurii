@@ -32,6 +32,8 @@
   /* 站頂固定列的高度（含 1px 底線）。手機的站內頁另排一列、跟著頁面捲走，不算在內。
      錨點、播放器定位都從這裡推算，改高度只改這裡 */
   --header-h: 53px;
+  /* 單集頁凍結分頁列高度（min-h-12 與 1px 底線齊平） */
+  --episode-tabs-h: 48px;
 
   /* 字級。全站只用下面這幾個名字（class 是 text-title、text-section…），不要再寫 text-sm 或 text-[13px]。
      級距取自首頁最新一集大卡、月曆與單集頁標題。
@@ -71,6 +73,7 @@
   --muted: #52525c;
 
   /* 疊層級距。之前散落 z-50 / z-[100] / z-[9999]，Header 跟抽屜還撞在同一層 */
+  --z-substicky: 30; /* 單集頁凍結分頁列（低於 Header 與其下拉選單） */
   --z-sticky: 50;   /* 站頂 Header */
   --z-drawer: 60;   /* 逐字稿側邊抽屜與它的遮罩 */
   --z-overlay: 70;  /* 圖卡全螢幕 */
@@ -108,6 +111,22 @@
     --type-hero-open: 1.125rem;
     --type-hero-brief: 1.375rem;
     --type-hero-brief-lh: 1.8;
+  }
+}
+
+/* 單集頁凍結分頁列高度與位移：桌機（lg 起）常駐凍結，手機僅於捲過且上滑浮現時加上位移 */
+.episode-viewer {
+  --episode-sticky-h: var(--header-h);
+  --episode-tabs-offset: 0px;
+}
+.episode-viewer[data-mobile-tabs-revealed="true"] {
+  --episode-tabs-offset: var(--episode-tabs-h);
+}
+@media (min-width: 64rem) {
+  .episode-viewer,
+  .episode-viewer[data-mobile-tabs-revealed="true"] {
+    --episode-sticky-h: calc(var(--header-h) + var(--episode-tabs-h));
+    --episode-tabs-offset: var(--episode-tabs-h);
   }
 }
 

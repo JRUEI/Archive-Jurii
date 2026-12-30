@@ -1,12 +1,13 @@
 'use client';
 
-import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import type { EpisodeData, EpisodeHead } from '@/lib/markdown';
 import { extractYouTubeId, formatDuration, parseDate, timeToSeconds, weekdayOf } from '@/lib/format';
 import { LAST_OPENED_KEY, readStoredBoolean, useHydrated, writeStoredBoolean, writeStoredString } from '@/lib/client-state';
 import { scrollBehavior } from '@/lib/motion';
+import { useStickyTabs } from '@/lib/use-sticky-tabs';
 import EpisodeThumb, { MISSING_THUMB_WIDTH } from './EpisodeThumb';
 import { MUTED, OUTLINE_BUTTON, PageTop, TAB_ROW, tabClass, TAG, Words } from './PageParts';
 import TextMode from './TextMode';
@@ -151,28 +152,63 @@ export default function EpisodeViewer({ episode, head }: { episode: EpisodeData;
   const [videoState, markVideoBlocked] = useVideoState(extractYouTubeId(episode.youtubeUrl));
   const canPlay = !!episode.youtubeUrl && videoState === 'ok';
 
+  // 分頁列凍結狀態：桌機固定在站頂下方；手機下滑收起、上滑浮現
+  const tabsSentinelRef = useRef<HTMLDivElement>(null);
+  const {
+    stuck,
+    mobileHidden,
+    isScrolledPastTabs,
+    scrollToTabsTop,
+    suppressAndHideMobile,
+    revealMobile,
+  } = useStickyTabs(tabsSentinelRef);
+
+  // 手動點分頁且目前已捲過分頁列時，切換後立刻拉回分頁列頂端（不影響點時間碼或外部錨點跳轉）
+  const pendingScrollToTabsRef = useRef(false);
+  const handleTabClick = (view: View) => {
+    if (view === viewType) return;
+    if (isScrolledPastTabs()) pendingScrollToTabsRef.current = true;
+    setViewType(view);
+  };
+  useLayoutEffect(() => {
+    if (!pendingScrollToTabsRef.current) return;
+    pendingScrollToTabsRef.current = false;
+    scrollToTabsTop();
+  }, [viewType, scrollToTabsTop]);
+
   // 段落紀錄點時間碼 → 切到逐字稿：有影片就跳到那一秒開播，沒影片就捲到那一段。n 遞增，同一段連點也會再跳一次
   const [seekRequest, setSeekRequest] = useState<{ sec: number; section: number; n: number } | null>(null);
+  const [returnRequest, setReturnRequest] = useState(0);
   const canJumpToTranscript = (episode.transcript?.length ?? 0) > 0;
   const jumpToTranscript = canJumpToTranscript
     ? (sec: number) => {
+        suppressAndHideMobile();
         setViewType('transcript');
         const section = episode.cards.findIndex((card) => timeToSeconds(card.time ?? '') === sec);
         setSeekRequest(prev => ({ sec, section, n: (prev?.n ?? 0) + 1 }));
       }
     : undefined;
 
+  const returnToTranscript = () => {
+    suppressAndHideMobile();
+    setViewType('transcript');
+    setReturnRequest((n) => n + 1);
+  };
+
   // 點目錄：切到段落紀錄、落在那一段，網址也換成那一段的，複製出去就能直接開到這裡。
   // 用 replaceState，連點好幾段也不會在返回鍵裡塞一串紀錄
   const [sectionRequest, setSectionRequest] = useState<{ section: number; n: number } | null>(null);
   const openSection = (section: number) => {
+    suppressAndHideMobile();
     setViewType('lossless');
     setSectionRequest(prev => ({ section, n: (prev?.n ?? 0) + 1 }));
     window.history.replaceState(null, '', `#section-${section}`);
   };
   useEffect(() => {
-    if (sectionRequest) document.getElementById(`section-${sectionRequest.section}`)?.scrollIntoView({ block: 'start' });
-  }, [sectionRequest]);
+    if (!sectionRequest) return;
+    suppressAndHideMobile();
+    document.getElementById(`section-${sectionRequest.section}`)?.scrollIntoView({ block: 'start' });
+  }, [sectionRequest, suppressAndHideMobile]);
 
   // 影片很高，第一眼看不到底下的逐字稿：分頁列右邊放一顆按鈕寫明有幾句，按了直接捲過去
   const lineCount = episode.transcript?.length ?? 0;
@@ -184,6 +220,7 @@ export default function EpisodeViewer({ episode, head }: { episode: EpisodeData;
     writeStoredBoolean(TRANSCRIPT_LIST_STORAGE_KEY, on);
   };
   const goToLines = () => {
+    suppressAndHideMobile();
     changeShowList(true);
     // 逐字稿可能剛從隱藏打開，等它畫出來再捲
     setTimeout(() => document.getElementById('transcript-lines')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }), 0);
@@ -191,35 +228,55 @@ export default function EpisodeViewer({ episode, head }: { episode: EpisodeData;
 
   useEffect(() => {
     if (!anchoredSection) return;
+    suppressAndHideMobile();
     // 直接落點，不用滑的：從首頁點進來本來就等同開新頁，捲個五千像素只是拖時間
     document.getElementById(`section-${anchoredSection}`)?.scrollIntoView({ block: 'start' });
-  }, [anchoredSection]);
+  }, [anchoredSection, suppressAndHideMobile]);
 
   // 首頁列表的「上次看的」
   useEffect(() => writeStoredString(LAST_OPENED_KEY, episode.id), [episode.id]);
 
+  const mobileTabsRevealed = stuck && !mobileHidden;
+
   return (
-    <>
+    <div className="episode-viewer" data-mobile-tabs-revealed={mobileTabsRevealed ? 'true' : 'false'}>
       <EpisodeTop episode={episode} head={head} videoHidden={videoState === 'hidden'} hideImageOnPhone={viewType === 'transcript' && canPlay} />
 
-      <div className={`mt-4 mb-(--space-300) md:mt-6 ${TAB_ROW}`} role="group" aria-label="這一集的內容">
-        {VIEW_TABS.map(({ view, label }) => (
-          <button key={view} type="button" onClick={() => setViewType(view)} aria-pressed={viewType === view} className={tabClass(viewType === view)}>
-            {label}
-          </button>
-        ))}
+      <div ref={tabsSentinelRef} aria-hidden="true" className="mt-4 h-0 md:mt-6" />
+      <div
+        data-episode-tabs=""
+        data-stuck={stuck ? 'true' : 'false'}
+        data-mobile-hidden={stuck && mobileHidden ? 'true' : 'false'}
+        onFocus={revealMobile}
+        className={`sticky top-(--header-h) z-[var(--z-substicky)] -mx-4 mb-(--space-300) px-4 sm:-mx-6 sm:px-6 max-lg:transition-[transform,opacity] max-lg:duration-200 max-lg:ease-out lg:translate-y-0 lg:opacity-100 lg:pointer-events-auto ${
+          stuck
+            ? 'bg-white/96 dark:bg-zinc-950/96 backdrop-blur-xl after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-zinc-200 dark:after:bg-zinc-800'
+            : ''
+        } ${
+          stuck && mobileHidden
+            ? 'max-lg:-translate-y-full max-lg:opacity-0 max-lg:pointer-events-none'
+            : 'max-lg:translate-y-0 max-lg:opacity-100'
+        }`}
+      >
+        <div className={`relative z-[1] ${TAB_ROW}`} role="group" aria-label="這一集的內容">
+          {VIEW_TABS.map(({ view, label }) => (
+            <button key={view} type="button" onClick={() => handleTabClick(view)} aria-pressed={viewType === view} className={tabClass(viewType === view)}>
+              {label}
+            </button>
+          ))}
 
-        {viewType === 'transcript' && canPlay && lineCount > 0 && (
-          <button
-            type="button"
-            onClick={goToLines}
-            aria-label={`捲到下方的完整逐字稿，共 ${lineCount} 句`}
-            className="ml-auto inline-flex min-h-12 cursor-pointer items-center gap-1.5 text-meta font-bold whitespace-nowrap text-brand-ochre transition-colors hover:text-foreground dark:text-brand-yellow dark:hover:text-foreground max-md:hidden"
-          >
-            <span className="tabular-nums">{lineCount} 句逐字稿</span>
-            <ArrowDown size={16} aria-hidden="true" className="shrink-0" />
-          </button>
-        )}
+          {viewType === 'transcript' && canPlay && lineCount > 0 && (
+            <button
+              type="button"
+              onClick={goToLines}
+              aria-label={`捲到下方的完整逐字稿，共 ${lineCount} 句`}
+              className="-mb-px ml-auto inline-flex min-h-12 cursor-pointer items-center gap-1.5 text-meta font-bold whitespace-nowrap text-brand-ochre transition-colors hover:text-foreground dark:text-brand-yellow dark:hover:text-foreground max-md:hidden"
+            >
+              <span className="tabular-nums">{lineCount} 句逐字稿</span>
+              <ArrowDown size={16} aria-hidden="true" className="shrink-0" />
+            </button>
+          )}
+        </div>
       </div>
 
       {transcriptVisited && (
@@ -229,7 +286,9 @@ export default function EpisodeViewer({ episode, head }: { episode: EpisodeData;
           videoState={videoState}
           onVideoBlocked={markVideoBlocked}
           active={viewType === 'transcript'}
-          onReturn={() => setViewType('transcript')}
+          onReturn={returnToTranscript}
+          returnRequest={returnRequest}
+          onProgrammaticScroll={suppressAndHideMobile}
           seekRequest={seekRequest}
           showList={showList}
           onShowListChange={changeShowList}
@@ -247,6 +306,6 @@ export default function EpisodeViewer({ episode, head }: { episode: EpisodeData;
       {(viewType === 'summary' || viewType === 'lossless') && (
         <TextMode episode={episode} head={head} isLossless={viewType === 'lossless'} canPlay={canPlay} onSeekSection={jumpToTranscript} onOpenSection={openSection} />
       )}
-    </>
+    </div>
   );
 }

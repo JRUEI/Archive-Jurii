@@ -85,6 +85,8 @@ export default function TranscriptMode({
   onVideoBlocked,
   active = true,
   onReturn,
+  returnRequest = 0,
+  onProgrammaticScroll,
   seekRequest,
   showList,
   onShowListChange,
@@ -97,6 +99,10 @@ export default function TranscriptMode({
   /** 不在逐字稿分頁時為 false：整塊藏起來但不卸載（卸載會銷毀播放器、聲音就斷了），並在角落浮出「回逐字稿」鈕 */
   active?: boolean;
   onReturn?: () => void;
+  /** 按角落「回逐字稿」鈕時遞增，捲到播放器舞台 */
+  returnRequest?: number;
+  /** 程式主動捲動前呼叫，避免手機分頁列誤判為上滑而浮現 */
+  onProgrammaticScroll?: () => void;
   /** 段落紀錄點時間碼丟過來的跳轉要求；n 每次遞增，同一秒連點也會再觸發 */
   seekRequest?: { sec: number; section: number; n: number } | null;
   /** 影片下方的完整逐字稿要不要顯示；狀態在上層，分頁列那顆「N 句」按鈕也會用到 */
@@ -193,9 +199,10 @@ export default function TranscriptMode({
   const playerReadyRef = useRef(false);
   const pendingSeekRef = useRef<number | null>(seekRequest?.sec ?? null);
 
-  // 畫面定位：影片貼到站頂底下，下面剛好接工具列與逐字稿。
+  // 畫面定位：影片貼到站頂（桌機含凍結分頁列）底下，下面剛好接工具列與逐字稿。
   // 視窗矮到逐字稿露不出三句時再往下捲一點，寧可切掉影片上緣（時間軸在下緣，一定看得到）
   const scrollToTheaterView = useCallback(() => {
+    onProgrammaticScroll?.();
     const playerEl = document.getElementById('transcript-player-stage');
     const listEl = document.getElementById('transcript-list-box');
     if (!playerEl) {
@@ -213,14 +220,12 @@ export default function TranscriptMode({
       top = Math.max(top, Math.min(showList, keepVideo));
     }
     window.scrollTo({ top: Math.max(0, top), behavior: scrollBehavior() });
-  }, []);
+  }, [onProgrammaticScroll]);
 
-  // 從別的分頁切回來（頂端分頁鈕或角落的「回逐字稿」鈕）時，落在播放器與逐字稿：別的分頁捲得很深，回來頁面變短，視窗不一定剛好對到播放器
-  const wasActive = useRef(active);
+  // 按角落的「回逐字稿」鈕回來時，落在播放器與逐字稿；手動按上方分頁列則交由上層回分頁頂端
   useEffect(() => {
-    if (active && !wasActive.current && videoId) scrollToTheaterView();
-    wasActive.current = active;
-  }, [active, videoId, scrollToTheaterView]);
+    if (returnRequest > 0 && active && videoId) scrollToTheaterView();
+  }, [returnRequest, active, videoId, scrollToTheaterView]);
 
   // 加上列序號。seconds 在 markdown.ts 就解析好了（含 0.1 秒小數），這裡不能拿 time 重算：time 是整秒，會把小數洗掉
   const parsedLines = useMemo(() => {
@@ -527,6 +532,7 @@ export default function TranscriptMode({
           video={videoState === 'ok' ? 'none' : videoState}
           active={active}
           jump={seekRequest}
+          onProgrammaticScroll={onProgrammaticScroll}
         />
       </div>
     );
@@ -542,7 +548,7 @@ export default function TranscriptMode({
       {/* 左邊影片與逐字稿，右邊段落 */}
       {/* 有影片時整塊（播放器起算）至少撐到視窗高：捲到最底時影片剛好能貼在固定列正下方。
           扣掉的是固定列（--header-h）＋7px 空隙＋頁面底距最少 64px；lvh 取最大視窗高，行動版網址列收起時也不會差一截 */}
-      <div className="flex min-h-[calc(100lvh-var(--header-h)-71px)] min-w-0 flex-col gap-(--space-150)">
+      <div className="flex min-h-[calc(100lvh-var(--episode-sticky-h,var(--header-h))-71px)] min-w-0 flex-col gap-(--space-150)">
 
         {/* 1. 居中 YouTube 播放器 (16:9)，底下接字幕設定列。
             字幕疊層預設關閉；開了也是 pointer-events-none，影片上的操作與時間軸都不受影響。
@@ -551,7 +557,7 @@ export default function TranscriptMode({
             <div
               id="transcript-player-stage"
               ref={theaterRef}
-              className={`@container scroll-mt-[calc(var(--header-h)+15px)] relative aspect-video bg-black max-md:-mx-4 max-md:sm:-mx-6 md:rounded-2xl overflow-hidden [&:fullscreen]:rounded-none [&:fullscreen]:border-0 ${landscape ? 'stage-landscape' : ''}`}
+              className={`@container scroll-mt-[calc(var(--episode-sticky-h,var(--header-h))+15px)] relative aspect-video bg-black max-md:-mx-4 max-md:sm:-mx-6 md:rounded-2xl overflow-hidden [&:fullscreen]:rounded-none [&:fullscreen]:border-0 ${landscape ? 'stage-landscape' : ''}`}
             >
               <div id="transcript-yt-player" className="w-full h-full"></div>
               {subtitle.on && (
@@ -676,7 +682,7 @@ export default function TranscriptMode({
           </div>
 
         {/* 2. 完整逐字稿：搜尋列＋有自己捲軸的清單，播放時跟著走 */}
-        <div id="transcript-lines" className={`flex flex-col gap-1 scroll-mt-[calc(var(--header-h)+var(--space-150))] ${showList ? '' : 'hidden'}`}>
+        <div id="transcript-lines" className={`flex flex-col gap-1 scroll-mt-[calc(var(--episode-sticky-h,var(--header-h))+var(--space-150))] ${showList ? '' : 'hidden'}`}>
           <div className="flex items-center gap-1">
             <SearchField
               value={searchKeyword}
@@ -690,7 +696,7 @@ export default function TranscriptMode({
             </button>
           </div>
           {/* 高度跟著視窗縮：手機橫拿時清單比畫面還高的話，手指放哪裡都捲不動整頁 */}
-          <div id="transcript-list-box" className="h-[27.5rem] max-h-[max(12rem,calc(100svh-var(--header-h)-6rem))] md:h-[35rem] [--list-bg:var(--background)]">
+          <div id="transcript-list-box" className="h-[27.5rem] max-h-[max(12rem,calc(100svh-var(--episode-sticky-h,var(--header-h))-6rem))] md:h-[35rem] [--list-bg:var(--background)]">
             <TranscriptList
               lines={filteredLines}
               sectionOf={sectionOf}

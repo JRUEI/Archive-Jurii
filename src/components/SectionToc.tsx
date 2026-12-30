@@ -82,8 +82,9 @@ function TocBox({ label, current, className, children }: { label: string; curren
   );
 }
 
-/** 跟著頁面停在站頂底下，最多一個視窗高 */
-const STICKY = 'sticky top-[calc(var(--header-h)+var(--space-200))] max-h-[calc(100svh-var(--header-h)-var(--space-500))] self-start px-1.5';
+/** 跟著頁面停在站頂（與凍結分頁列）底下，最多一個視窗高 */
+const STICKY =
+  'sticky top-[calc(var(--header-h)+var(--episode-tabs-offset,0px)+var(--space-200))] max-h-[calc(100svh-var(--header-h)-var(--episode-tabs-offset,0px)-var(--space-500))] self-start px-1.5 transition-[top] duration-200 ease-out';
 
 /** 段落紀錄左欄：前半、後半兩組 */
 export default function SectionToc({ className = '', ...toc }: TocData & { className?: string }) {
@@ -142,7 +143,7 @@ export function MobileToc({ className = '', ...toc }: TocData & { current: numbe
   };
 
   return (
-    <div ref={rootRef} className={`sticky top-(--header-h) z-20 -mx-4 border-b bg-background sm:-mx-6 ${RULE} ${className}`}>
+    <div ref={rootRef} className={`sticky top-[calc(var(--header-h)+var(--episode-tabs-offset,0px))] z-20 -mx-4 border-b bg-background transition-[top] duration-200 ease-out sm:-mx-6 ${RULE} ${className}`}>
       <button
         ref={buttonRef}
         type="button"

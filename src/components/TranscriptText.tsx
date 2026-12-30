@@ -39,6 +39,7 @@ export default function TranscriptText({
   video,
   active,
   jump,
+  onProgrammaticScroll,
 }: {
   lines: NumberedLine[];
   sectionOf: number[];
@@ -51,13 +52,16 @@ export default function TranscriptText({
   active: boolean;
   /** 從段落紀錄或圖卡點時間碼過來，要落在第幾段（從 0 起算） */
   jump?: { section: number; n: number } | null;
+  onProgrammaticScroll?: () => void;
 }) {
   const groups = useMemo(() => groupBySection(lines, sectionOf), [lines, sectionOf]);
   const current = Math.min(useCurrentSection(cards.map((_, index) => `lines-${index + 1}`)), Math.max(0, cards.length - 1));
 
   useEffect(() => {
-    if (jump) document.getElementById(`lines-${jump.section + 1}`)?.scrollIntoView({ block: 'start' });
-  }, [jump]);
+    if (!jump) return;
+    onProgrammaticScroll?.();
+    document.getElementById(`lines-${jump.section + 1}`)?.scrollIntoView({ block: 'start' });
+  }, [jump, onProgrammaticScroll]);
 
   // 搜尋時沒有結果的段落不在畫面上，目錄跟著收起來
   const toc = !keyword && active && cards.length > 0 && {
@@ -65,7 +69,10 @@ export default function TranscriptText({
     endSeconds,
     current,
     anchor: 'lines',
-    onOpen: (section: number) => document.getElementById(`lines-${section}`)?.scrollIntoView({ block: 'start' }),
+    onOpen: (section: number) => {
+      onProgrammaticScroll?.();
+      document.getElementById(`lines-${section}`)?.scrollIntoView({ block: 'start' });
+    },
   };
 
   return (
@@ -80,11 +87,11 @@ export default function TranscriptText({
         </div>
         <div className="mt-3.5 mb-1">{search}</div>
         {toc && <MobileToc className="min-[68.75rem]:hidden" {...toc} />}
-        <div id="transcript-lines" className="scroll-mt-[calc(var(--header-h)+var(--space-200))]">
+        <div id="transcript-lines" className="scroll-mt-[calc(var(--episode-sticky-h,var(--header-h))+var(--space-200))]">
           {groups.map(({ section, lines: rows }, index) => {
             const card = cards[section];
             return (
-              <section key={`${section}-${index}`} id={card && `lines-${section + 1}`} className="scroll-mt-[calc(var(--header-h)+40px)] pt-6 min-[68.75rem]:scroll-mt-(--header-h)">
+              <section key={`${section}-${index}`} id={card && `lines-${section + 1}`} className="scroll-mt-[calc(var(--header-h)+40px)] pt-6 lg:scroll-mt-[calc(var(--episode-sticky-h,var(--header-h))+40px)] min-[68.75rem]:scroll-mt-(--episode-sticky-h)">
                 {card && (
                   <h3 className="mb-1.5 text-body font-bold">
                     {card.tag && <span className={`mr-2.5 font-normal ${TAG}`}>{card.tag}</span>}

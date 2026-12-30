@@ -65,8 +65,8 @@ function SectionBlock({ card, index, isMain, isFocusMode, canPlay, onSeek }: { c
     <section
       ref={ref}
       id={`section-${index + 1}`}
-      // 手機頂端多一條目錄（52px），落點要再往下讓
-      className={`scroll-mt-[calc(var(--header-h)+62px)] px-4 pt-3.5 pb-4.5 transition-[opacity,border-color] duration-500 ease-out md:scroll-mt-[calc(var(--header-h)+var(--space-200))] md:px-7 md:pt-5 md:pb-6 ${CARD} ${focusClass}`}
+      // 手機頂端多一條目錄（52px），桌機頂端多凍結分頁列（48px），落點都要往下讓
+      className={`scroll-mt-[calc(var(--header-h)+62px)] px-4 pt-3.5 pb-4.5 transition-[opacity,border-color] duration-500 ease-out md:scroll-mt-[calc(var(--header-h)+var(--space-200))] lg:scroll-mt-[calc(var(--episode-sticky-h,var(--header-h))+var(--space-200))] md:px-7 md:pt-5 md:pb-6 ${CARD} ${focusClass}`}
       onClick={() => isFocusMode && ref.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })}
     >
       <div className={`flex min-h-6 items-center gap-3 text-meta ${TAG}`}>
