@@ -83,6 +83,8 @@ python -I -X utf8 scripts/episode-tools/q.py content/episodes/<ID>.md
 
 `q.py` 不看【精簡總結】，那一段的「」引文要另外對過逐字稿。
 
+push 前若已完成 `npm run build`，可在本機執行 `npm run check:site`（`python3 scripts/check_site.py`）做部署前檢查（GitHub Actions 部署前也會強制跑這道關卡）。
+
 ## 5. 上線與回報
 
 - 只 commit `content/episodes/<ID>.md` 和 `content/<ID>.ja.vtt`，不加其他未追蹤檔案。訊息 `新增 M/D 集數`（同日第二場可寫 `新增 M/D 第2場集數`），然後 push 到 `origin main`。

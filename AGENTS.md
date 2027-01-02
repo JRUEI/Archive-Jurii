@@ -11,7 +11,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 ## 指令
 - 本機預覽：`npm run dev`（預設 port 3000，要用 3100 就跑 `npm run dev -- -p 3100`）。主工作區的 `dev_jurii.bat` 是 Windows 用的，這台 Mac 跑不了，也沒進版控。網址一定要帶 `/Archive-Jurii`，開根目錄會 404。
 - 改內容：`npm run validate:content`。error 會擋部署，warning 不擋。
-- 改程式：`npm run verify`（lint + typecheck + `test:subtitle` + build）。
+- 改程式：`npm run verify`（lint + typecheck + `test:subtitle` + build + `check:site`）。
+- 部署前本機檢查：build 後可單獨跑 `npm run check:site`（`python3 scripts/check_site.py`），GitHub Actions 部署前也會強制執行。
 
 ## 部署與 push
 - push 到 `main` 就會由 GitHub Actions 靜態匯出、發佈到 GitHub Pages（不走 Vercel）。

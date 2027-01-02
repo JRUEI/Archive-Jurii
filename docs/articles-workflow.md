@@ -62,7 +62,7 @@
 
 ## 7. 驗證
 
-`npm run verify` 要通過（會同時檢查 `articles.json`、`articles/*.md` 與 `dossiers/*.json` 的所有 `sources` 對應），沒過就修好重跑。
+`npm run verify` 要通過（會同時檢查 `articles.json`、`articles/*.md`、`dossiers/*.json` 的所有 `sources` 對應，並在 `npm run build` 後執行 `npm run check:site`／`python3 scripts/check_site.py` 部署前檢查），沒過就修好重跑；也可在 build 後單獨跑 `npm run check:site`。
 
 ## 8. 上線與回報
 
